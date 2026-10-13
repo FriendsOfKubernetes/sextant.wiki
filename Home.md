@@ -7,10 +7,11 @@
 ## What it does
 
 - **Clusters from your kubeconfig**: `KUBECONFIG`, `~/.kube/config`, files you add and kubeconfig text you paste; several clusters connected at once.
+- **Cloud clusters**: find your Amazon EKS, Google GKE and Azure AKS clusters through the `aws`, `gcloud` and `az` you already use, and add them in a few clicks.
 - **Every resource in live tables**: workloads, config, network, storage, namespaces, events, access control, nodes and custom resources, kept up to date by watches.
 - **Details and YAML**: metadata, kind-specific fields, conditions, events, links between objects, a YAML editor with conflict detection.
 - **Changes**: edit, create from multi-document YAML, delete, scale, restart, cordon, drain, trigger and suspend CronJobs.
-- **Logs, shells and port forwarding**: container logs with search, a shell in any container, a local terminal already pointed at the cluster, port forwards you can open in the browser.
+- **Logs, shells and port forwarding**: container logs with search, a shell in any container, a shell on a node, a local terminal already pointed at the cluster, port forwards you can open in the browser.
 - **Metrics**: CPU and memory from metrics-server, last-hour charts from Prometheus.
 - **Helm, Flux and Argo CD**: releases, charts and values; Flux sources, Kustomizations and HelmReleases; Argo CD applications with sync and diff.
 - **An MCP server for AI agents**: let Claude Code, Claude Desktop or Cursor look at your clusters, with rules you set per cluster, confirmations in the window and an activity log.
@@ -20,8 +21,8 @@
 | Page | What is in it |
 |---|---|
 | [Installation](Installation) | Installers for Linux, macOS and Windows, unsigned installers, optional tools, updates |
-| [Getting started](Getting-started) | Where Sextant finds clusters, adding a kubeconfig, connecting, the layout |
-| [Using Sextant](Using-Sextant) | Tables, details, editing, logs, shells, port forwarding, metrics, Helm, Flux, Argo CD |
+| [Getting started](Getting-started) | Where Sextant finds clusters, adding a kubeconfig or cloud clusters (EKS, GKE, AKS), connecting, the layout |
+| [Using Sextant](Using-Sextant) | Tables, details, editing, logs, shells (containers and nodes), port forwarding, metrics, Helm, Flux, Argo CD |
 | [MCP server](MCP-server) | Connecting AI agents: setup, per-cluster permissions, confirmations, the tool list, security |
 | [Settings](Settings) | Application settings, cluster settings, where the files live |
 | [Troubleshooting](Troubleshooting) | Common problems and what to do about them |

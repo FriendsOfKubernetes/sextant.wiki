@@ -30,6 +30,26 @@ It should appear within a second or two without reconnecting. If it does not, **
 **Everything is slow, or the first load takes long.**
 On a big cluster (hundreds of CRDs, thousands of pods) the first discovery takes time; the built-in kinds open without waiting for it. A line "The cluster is slow to respond" with a seconds counter means the API server is answering slowly. Sextant retries `429`, `503` and `504` answers a few times by itself. Narrowing the namespace selector makes tables lighter.
 
+## Cloud clusters
+
+**"aws is not installed" (or `gcloud`, `az`) in the From cloud tab.**
+Sextant looks for the tool in the `PATH` of the program itself, which for a program started from a launcher or the Dock can be shorter than your terminal's. Install the tool (**Installation guide** links to the vendor's page) or start Sextant from a terminal. A tool installed while Sextant is running is found the next time you open the tab or press **Find clusters**.
+
+**"… is not signed in, or the sign-in expired", with a command.**
+Sextant does not sign in for you. Run the command shown (**Copy command**, or **Open terminal**, which opens a local terminal tab in the dock with the command typed and waits for you to press Enter): `aws sso login --profile <profile>` (`aws configure --profile <profile>` for a profile with access keys), `gcloud auth login` or `az login`. Then press **Find clusters** again. The same command and buttons appear under "Cannot connect to <name>" when an already added cloud cluster fails with "The cluster did not accept the credentials (401)" or "The authentication plugin from the kubeconfig is missing or failed" because its sign-in expired; after signing in, press **Reconnect**. An SSO session usually lasts a few hours, so expect this after a night.
+
+**"The sign-in plugin for gcloud is not installed" (or for `az`).**
+GKE needs `gke-gcloud-auth-plugin` and AKS needs `kubelogin`; the tab shows the command to install them (`gcloud components install gke-gcloud-auth-plugin`, `az aks install-cli`). You can add the clusters without the plugin, but connecting fails with "The authentication plugin from the kubeconfig is missing or failed" until it is installed and is in the `PATH` Sextant sees.
+
+**An EKS search finds nothing.**
+EKS clusters are searched per region. Tick the regions the clusters live in (only the profile's own region is preselected), and check that the profile may call `eks:ListClusters` and `eks:DescribeCluster`.
+
+**An AKS cluster is found but will not connect.**
+Sextant signs in to AKS with the token of `az login`, which works only for clusters with Microsoft Entra ID integration. Also make sure the account you are signed in with has access to the cluster (an Azure Kubernetes Service RBAC role, or a Kubernetes role binding for your Entra ID user or group).
+
+**The cloud tool says something else.**
+Other errors of the tools are shown as they are ("`aws` failed", with the tool's own words). A tool that does not answer within 60 seconds is stopped; check your network and try again.
+
 ## Metrics
 
 **CPU and memory show `n/a`, or "Metrics are unavailable".**
@@ -49,7 +69,21 @@ The stored data of that revision cannot be decoded. Sextant shows the latest rev
 ## Shells, logs and port forwarding
 
 **The shell says it failed.**
-Sextant tries `bash` and then `sh` in the container. A minimal image (distroless, scratch) has neither; use a debug container or `kubectl debug`.
+Sextant tries `bash` and then `sh` in the container. A minimal image (distroless, scratch) has neither; use a debug container or `kubectl debug`. For a shell on a node, see the next point.
+
+**The node shell does not start.**
+The message under the tab says why:
+
+| Message | What it means and what to do |
+|---|---|
+| You need permission to create privileged pods in kube-system | Your account may not create pods there. Ask the administrator, or use a kubeconfig that may. |
+| Pod Security admission does not allow privileged pods in kube-system | The `kube-system` namespace enforces the `baseline` or `restricted` Pod Security level, and a node shell is a privileged pod. The administrator has to allow it (label the namespace with `pod-security.kubernetes.io/enforce=privileged`, or use an exemption); Sextant does not change the cluster for you. |
+| The node shell pod could not start / did not start on node … in 60 seconds: <reason> | The reason comes from the pod's events. Typical ones: the image cannot be pulled (a registry that is not reachable from the node, or a wrong name in **Settings → Terminal → Node shell image**), no room on the node, or the image has no `nsenter`. Sextant deletes the pod. |
+
+Admission policies of your own (Kyverno, Gatekeeper) may also refuse a privileged pod; their message is shown. If the cluster has no access to Docker Hub, set the node shell image to one in your registry (see [[Settings]]).
+
+**A node shell pod is left in `kube-system`.**
+Sextant deletes it when the tab, the cluster or the application closes, and cleans up leftovers (yours from earlier runs, and anyone's older than 8 hours) when a cluster connects. If one stays, look for pods with `sextant.dev/node-shell=true`: `kubectl -n kube-system get pods -l sextant.dev/node-shell=true`. They end by themselves after 8 hours and are safe to delete.
 
 **The local terminal uses the wrong cluster.**
 The shell's startup files may export their own `KUBECONFIG`, which wins. Run `kubectl config current-context` before changing anything.

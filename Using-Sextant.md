@@ -1,6 +1,6 @@
 # Using Sextant
 
-Contents: [Resource tables](#resource-tables) · [Details](#details) · [Changing things](#changing-things) · [Logs](#logs) · [Shells and the terminal](#shells-and-the-terminal) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Events](#events) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [AI agents](#ai-agents)
+Contents: [Resource tables](#resource-tables) · [Details](#details) · [Changing things](#changing-things) · [Logs](#logs) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Events](#events) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [AI agents](#ai-agents)
 
 ## Resource tables
 
@@ -35,7 +35,7 @@ Custom resources, including ones installed after you connected (Flux, Argo CD, a
 
 Click an object to open the details panel on the right: metadata (labels, annotations, owners), fields specific to the kind (a pod's containers, a service's ports, a node's capacity, an ingress's rules...), conditions, events and the YAML. References are links: from a pod to its owner, node, service account and volumes, and from a node, a service or a volume back. Pods with several containers show one container at a time, init containers first and marked, and their requests and limits next to current usage.
 
-At the top of the panel are the actions for the object: **Logs**, **Shell**, **Port forward…**, **Edit**, **Delete** and whatever else applies (Scale, Restart, Cordon, Drain, Trigger, Suspend).
+At the top of the panel are the actions for the object: **Logs**, **Shell** (on a pod, or on a node: see [Shell on a node](#shell-on-a-node)), **Port forward…**, **Edit**, **Delete** and whatever else applies (Scale, Restart, Cordon, Drain, Trigger, Suspend).
 
 **Secrets** show their keys but not their values. A value is read from the cluster only when you press **Show** next to a key, and hidden again with **Hide**. The same applies to the YAML view of a Secret. Sextant does not keep Secret values in the table or in the watch.
 
@@ -64,6 +64,24 @@ Press **Logs** on a pod (or on a workload, then choose a pod) to open a tab in t
 - **Terminal** in the dock's bar opens a **local terminal** on your computer: your `$SHELL` on Linux and macOS, PowerShell on Windows. `kubectl` in it already points at the selected cluster, because Sextant gives the shell a private single-context kubeconfig. If your shell profile exports its own `KUBECONFIG`, it can win; check with `kubectl config current-context` before changing anything.
 
 Terminal tabs end when you disconnect the cluster or close the window.
+
+### Shell on a node
+
+**Shell** on a node (in the details of a node, or in the **⋮** menu of its row in the **Nodes** table) opens a shell on the node itself, as Lens does. It works by running a temporary privileged pod on that node, so Sextant asks first: "Sextant will create a privileged pod on node <name> in kube-system. It is deleted when you close the shell." Press **Open** to go on. The shell opens in a dock tab titled "Node: <name>"; its shell is the node's `bash`, or `sh` if the node has no `bash`. **Reconnect** in that tab asks again and makes a new pod.
+
+What Sextant creates in the cluster:
+
+- one pod named `sextant-node-shell-<node>-<random>` in the **`kube-system`** namespace, pinned to the node (`nodeName`), tolerating every taint, with `hostPID`, `hostNetwork` and a **privileged** container. Its first process enters the node's namespaces (`nsenter -t 1 …`), and the shell you get joins them, so you see the node's processes, network and file system. It does not mount a service account token.
+- the labels `app.kubernetes.io/managed-by=sextant` and `sextant.dev/node-shell=true`, plus `sextant.dev/session` (one value per run of Sextant) and `sextant.dev/owner` (a hash of your OS user name and the computer's name, so the names themselves never reach the cluster).
+- an `activeDeadlineSeconds` of 8 hours, so the cluster ends the pod by itself even if Sextant cannot.
+
+**Permissions.** You need to be allowed to create pods in `kube-system`, and the namespace must admit privileged pods: a cluster whose Pod Security admission enforces `baseline` or `restricted` there refuses them (see [[Troubleshooting]]). The pod uses the image set in **Settings → Terminal → Node shell image** (default `busybox:stable`; it must contain `nsenter`).
+
+**When the pod goes away.** Sextant deletes it when you close the tab, disconnect the cluster or quit Sextant (quitting waits a few seconds for the deletions to be answered). A shell closed while its pod is still starting leaves nothing behind either. As a safety net, whenever you connect a cluster Sextant deletes node shell pods of your user left over from earlier runs (for example after a crash), and anyone's node shell pods older than 8 hours; a colleague's live shell is never touched. Only pods in `kube-system` carrying both Sextant labels are ever deleted.
+
+If the pod does not become `Running` within 60 seconds (the image cannot be pulled, the node is full), Sextant deletes it and shows the reason from the pod's events.
+
+**AI agents never get a node shell.** The MCP server cannot open one, and it refuses to run commands in a node shell pod whatever the cluster's access rules say. See [[MCP server|MCP-server]].
 
 ## Port forwarding
 

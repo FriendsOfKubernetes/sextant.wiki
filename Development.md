@@ -2,7 +2,7 @@
 
 This page is for people who change Sextant. To just build it, see [[Building from source|Building-from-source]].
 
-> The internal project notes (`AGENTS.md`, `CONTEXT.md`, `docs/architecture.md` and the decision records in `docs/adr/`) are written in Russian. They are the detailed source for architecture and conventions; this page summarizes what you need to get going.
+> The internal project notes (`AGENTS.md`, `CONTEXT.md`, `docs/architecture.md` and the decision records in `docs/adr/`) are written in English. They are the detailed source for architecture and conventions; this page summarizes what you need to get going.
 
 ## Layout
 
