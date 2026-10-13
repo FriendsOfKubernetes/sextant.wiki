@@ -1,1 +1,36 @@
-Welcome to the sextant wiki!
+# Sextant
+
+**Sextant** is a desktop application for managing Kubernetes clusters, an alternative to Lens. It reads your kubeconfig, shows the resources of every cluster in live tables, and lets you inspect, edit and operate them in one window. It runs on Linux, macOS and Windows, is written in Rust on [Tauri 2](https://tauri.app), and has no account, no server and no telemetry.
+
+![Sextant: the overview of a kind cluster](images/overview.png)
+
+## What it does
+
+- **Clusters from your kubeconfig**: `KUBECONFIG`, `~/.kube/config`, files you add and kubeconfig text you paste; several clusters connected at once.
+- **Every resource in live tables**: workloads, config, network, storage, namespaces, events, access control, nodes and custom resources, kept up to date by watches.
+- **Details and YAML**: metadata, kind-specific fields, conditions, events, links between objects, a YAML editor with conflict detection.
+- **Changes**: edit, create from multi-document YAML, delete, scale, restart, cordon, drain, trigger and suspend CronJobs.
+- **Logs, shells and port forwarding**: container logs with search, a shell in any container, a local terminal already pointed at the cluster, port forwards you can open in the browser.
+- **Metrics**: CPU and memory from metrics-server, last-hour charts from Prometheus.
+- **Helm, Flux and Argo CD**: releases, charts and values; Flux sources, Kustomizations and HelmReleases; Argo CD applications with sync and diff.
+- **An MCP server for AI agents**: let Claude Code, Claude Desktop or Cursor look at your clusters, with rules you set per cluster, confirmations in the window and an activity log.
+
+## Pages
+
+| Page | What is in it |
+|---|---|
+| [Installation](Installation) | Installers for Linux, macOS and Windows, unsigned installers, optional tools, updates |
+| [Getting started](Getting-started) | Where Sextant finds clusters, adding a kubeconfig, connecting, the layout |
+| [Using Sextant](Using-Sextant) | Tables, details, editing, logs, shells, port forwarding, metrics, Helm, Flux, Argo CD |
+| [MCP server](MCP-server) | Connecting AI agents: setup, per-cluster permissions, confirmations, the tool list, security |
+| [Settings](Settings) | Application settings, cluster settings, where the files live |
+| [Troubleshooting](Troubleshooting) | Common problems and what to do about them |
+| [Building from source](Building-from-source) | Requirements and commands to build and run Sextant |
+| [Development](Development) | Repository layout, checks, the test cluster, end-to-end tests, releases |
+
+## Links
+
+- Source code and issues: <https://github.com/FriendsOfKubernetes/sextant>
+- Latest release: <https://github.com/FriendsOfKubernetes/sextant/releases/latest>
+- Plans: [milestones](https://github.com/FriendsOfKubernetes/sextant/milestones)
+- License: MIT or Apache-2.0, at your option
