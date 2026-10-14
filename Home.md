@@ -15,6 +15,7 @@
 - **Metrics**: CPU and memory from metrics-server, last-hour charts from Prometheus.
 - **Helm, Flux and Argo CD**: releases, charts and values; Flux sources, Kustomizations and HelmReleases; Argo CD applications with sync and diff.
 - **An MCP server for AI agents**: let Claude Code, Claude Desktop or Cursor look at your clusters, with rules you set per cluster, confirmations in the window and an activity log.
+- **Extensions**: add your own pages, details sections, actions, table columns and dock buttons, for your custom resources and processes; each extension runs isolated and reaches a cluster only with the permissions you agree to.
 
 ## Pages
 
@@ -24,6 +25,8 @@
 | [Getting started](Getting-started) | Where Sextant finds clusters, adding a kubeconfig or cloud clusters (EKS, GKE, AKS), connecting, the layout |
 | [Using Sextant](Using-Sextant) | Tables, details, editing, logs, shells (containers and nodes), port forwarding, metrics, Helm, Flux, Argo CD |
 | [MCP server](MCP-server) | Connecting AI agents: setup, per-cluster permissions, confirmations, the tool list, security |
+| [Extensions](Extensions) | Installing extensions from a file, a GitHub release or a folder; permissions and consent, confirmations, the activity log, security |
+| [Writing extensions](Writing-extensions) | For authors: the SDK and template, the manifest, contributions, the API, packaging and publishing, two examples |
 | [Settings](Settings) | Application settings, cluster settings, where the files live |
 | [Troubleshooting](Troubleshooting) | Common problems and what to do about them |
 | [Building from source](Building-from-source) | Requirements and commands to build and run Sextant |

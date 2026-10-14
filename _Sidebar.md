@@ -5,6 +5,8 @@
 - [[Getting started|Getting-started]]
 - [[Using Sextant|Using-Sextant]]
 - [[MCP server|MCP-server]]
+- [[Extensions]]
+- [[Writing extensions|Writing-extensions]]
 - [[Settings]]
 - [[Troubleshooting]]
 
