@@ -4,7 +4,7 @@ This page is for authors. An extension is a folder (or a `.sextant-ext` archive 
 
 The SDK lives in the Sextant repository, in [`sdk/`](https://github.com/FriendsOfKubernetes/sextant/tree/main/sdk): the package `@sextant/extension-sdk` (types, the client for the frame, the theme helper, a test host), the command `sextant-ext` (build, pack, check), a template and two examples. It is not published to npm; you use it from a checkout of the repository.
 
-> **Use the SDK build.** It puts your scripts and styles inside the HTML page. On Linux (WebKitGTK) an extension's own `<script src>` and stylesheet files are currently blocked by the frame's content policy ([#95](https://github.com/FriendsOfKubernetes/sextant/issues/95)); if you write the HTML by hand, keep scripts and styles inline for now.
+> **Use the SDK build.** It bundles your TypeScript and puts the scripts and styles inside the HTML page. A hand-written page may also load its own files with `<script src>` and `<link rel="stylesheet">` — only from its own package.
 
 Contents: [Quick start](#quick-start) · [The package](#the-package) · [The manifest](#the-manifest) · [Contributions](#contributions) · [Views and the context](#views-and-the-context) · [The API](#the-api) · [Watching objects](#watching-objects) · [Errors](#errors) · [Theme and language](#theme-and-language) · [Storage](#storage) · [Permissions and confirmations](#permissions-and-confirmations) · [Development mode and debugging](#development-mode-and-debugging) · [Testing](#testing) · [Packaging and publishing](#packaging-and-publishing) · [API versions](#api-versions-and-compatibility) · [The wire protocol](#the-wire-protocol) · [Example: hello-page](#example-hello-page) · [Example: crd-view](#example-crd-view)
 
@@ -72,7 +72,7 @@ Rules (checked by Sextant at install and by `sextant-ext pack`):
 - plain relative paths only: no `..`, no absolute paths, no `\` `:` `*` `?` `"` `<` `>` `|`, no names ending with `.` or a space, no Windows device names (`nul`, `con.txt`, `com1`, …), no two names that differ only by case, no symbolic links;
 - entries whose name starts with `.` and `node_modules` folders are left out of a package and never served;
 - the files are served by Sextant at `sextant-ext://<id>/<path>` (Windows: `http://sextant-ext.localhost/<id>/<path>`), with `Content-Type` by extension (`.html`, `.js`, `.mjs`, `.css`, `.json`, `.svg`, `.png`, `.jpg`, `.gif`, `.webp`, `.avif`, `.ico`, `.woff`, `.woff2`, `.ttf`, `.otf`, `.txt`, `.md`; anything else is `application/octet-stream`) and never cached;
-- every response carries the content policy `default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'`: no network at all (`fetch`, `XMLHttpRequest` and WebSockets fail), no scripts, styles, images or fonts from elsewhere. Images and fonts may be `data:` URLs (the SDK build turns small ones, up to 64 KB, into `data:` URLs).
+- every response carries the content policy `default-src 'none'; script-src <base> 'unsafe-inline'; style-src <base> 'unsafe-inline'; img-src <base> data:; font-src <base> data:; connect-src 'none'; form-action 'none'; sandbox allow-scripts allow-forms allow-popups-to-escape-sandbox`, where `<base>` is the extension's own address (`sextant-ext://<id>/`, on Windows `http://sextant-ext.localhost/<id>/`): no network at all (`fetch`, `XMLHttpRequest` and WebSockets fail), no scripts, styles, images or fonts from elsewhere. Images and fonts may be `data:` URLs (the SDK build turns small ones, up to 64 KB, into `data:` URLs).
 
 ## The manifest
 
@@ -564,7 +564,7 @@ npm run sdk:pack -- path/to/dist --dry-run             # check and list only
 
 | Command | Does |
 |---|---|
-| `sextant-ext build <project> [--out <dir>] [--no-inline]` | Checks the manifest, bundles the project's `entry` page and what it imports (TypeScript included) with Vite into `<project>/dist`, puts scripts and styles inside the HTML (unless `--no-inline`; see [#95](https://github.com/FriendsOfKubernetes/sextant/issues/95)), turns small assets into `data:` URLs, copies `public/` and the manifest |
+| `sextant-ext build <project> [--out <dir>] [--no-inline]` | Checks the manifest, bundles the project's `entry` page and what it imports (TypeScript included) with Vite into `<project>/dist`, puts scripts and styles inside the HTML (unless `--no-inline`, which keeps them as separate files), turns small assets into `data:` URLs, copies `public/` and the manifest |
 | `sextant-ext pack <folder> [--out <dir>] [--dry-run]` | Checks and packs a folder |
 | `sextant-ext check <folder or manifest>` | Checks a manifest as Sextant does |
 
@@ -602,7 +602,7 @@ The SDK hides this; read it if you write the frame side yourself. The frame talk
 
 The method names and parameters are those of [The API](#the-api) (`clusterId` is required on the wire for cluster methods). A new document in the frame (a reload, another page of the package) has its own calls and watches; Sextant closes those of a document that is gone. A frame may have 8 documents going at once.
 
-A page without the SDK, with its script inline (see the note at the top):
+A page without the SDK, with its script inline:
 
 ```html
 <!doctype html>
