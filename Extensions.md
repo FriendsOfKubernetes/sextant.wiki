@@ -162,7 +162,7 @@ Every call an extension makes to a cluster is recorded. **Extension activity** i
 | Extension | `Extension <name>` |
 | Cluster | The cluster it was about (empty for `clusters.list`) |
 | Method | The API method, such as `resources.list` or `resources.patch` |
-| Target | What it was about, such as `Pod in namespaces default` or `Widget sextant-demo/demo-widget` |
+| Target | What it was about, such as `Pod in namespace default` or `Widget sextant-demo/demo-widget` |
 | Decision | **Allowed** (the rules allow it without asking), **Denied** (no rule covers it, or the extension is not active), **Approved by you**, **Declined by you**, **No answer** |
 | Result | `ok`, or the error code (`denied`, `notFound`, `forbidden`, …) |
 | Took | How long it took |
