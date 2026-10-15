@@ -264,13 +264,14 @@ One HTML page serves every view; the context tells it where it is. With the SDK 
 | `view` | `page`, `details`, `action`, `dock` or `settings` |
 | `contribution` | The manifest id of the contribution shown (`settings` for the settings section) |
 | `clusterId` | The cluster the frame is about; pass it as `clusterId` (the SDK does). `null` when none is open |
+| `namespaces` | The namespaces selected in Sextant's namespace filter for that cluster; `null` for all namespaces (and when no cluster is open). Read-only: an extension cannot change the filter |
 | `theme` | `light` or `dark` |
 | `language` | The UI language, such as `en` |
 | `tokens` | Sextant's CSS variables and their values (see [Theme and language](#theme-and-language)) |
 | `selection` | Details: the shown object; action: the objects it runs on; otherwise empty. `ObjectRef`s only: `{kind: {group, version, kind}, namespace, name}` |
 | `resourceVersion` | Details: the shown object's `metadata.resourceVersion`; otherwise `null` |
 
-Sextant sends the context when the page says it is ready, and again whenever any of it changes (theme, language, cluster, selection, a changed object). Sextant never sends object data on its own: read objects through the API, which checks the extension's permissions.
+Sextant sends the context when the page says it is ready, and again whenever any of it changes (theme, language, cluster, namespace filter, selection, a changed object). Sextant never sends object data on its own: read objects through the API, which checks the extension's permissions.
 
 A typical `main.ts`:
 
@@ -473,7 +474,7 @@ A failed call rejects with a `SextantError` (`code`, `message`, `method`); `isSe
 
 ## Theme and language
 
-`connect()` applies Sextant's look to your page and follows its changes: it sets the context's `tokens` as CSS variables on `<html>`, `data-theme` (`light` or `dark`), `data-view` (the view) and `lang`, and adds a few base styles (body font and colour, buttons, inputs, tables, links; classes `primary`, `danger`, `muted`, `error`) first in `<head>`, so your own styles win. `connect({theme: false})` turns it off; `applyTheme(context, options)` and `addBaseStyles()` do it by hand; `sextant.onThemeChange(listener)` is called when the theme, language or tokens change.
+`connect()` applies Sextant's look to your page and follows its changes: it sets the context's `tokens` as CSS variables on `<html>`, `data-theme` (`light` or `dark`) and the matching `color-scheme` (so native controls and scrollbars follow the theme), `data-view` (the view) and `lang`, and adds a few base styles (body font and colour, buttons, inputs, tables, links; classes `primary`, `danger`, `muted`, `error`) first in `<head>`, so your own styles win. `connect({theme: false})` turns it off; `applyTheme(context, options)` and `addBaseStyles()` do it by hand; `sextant.onThemeChange(listener)` is called when the theme, language or tokens change.
 
 The variables: `--color-bg`, `--color-rail`, `--color-sidebar`, `--color-main`, `--color-panel`, `--color-dock`, `--color-dock-header`, `--color-text`, `--color-text-muted`, `--color-border`, `--color-hover`, `--color-selected`, `--color-accent`, `--color-accent-text`, `--color-danger`, `--color-warning`, `--color-success`, `--shadow-panel`, `--control-height`, `--control-height-compact`, `--control-font-size`, `--icon-size`, `--font-family`, `--font-mono`.
 
@@ -600,7 +601,9 @@ The SDK hides this; read it if you write the frame side yourself. The frame talk
 | frame → Sextant | `{sextant: 1, doc, type: "resize", height}` | The content's height in CSS pixels (details sections and the settings section; at most 5000). |
 | frame → Sextant | `{sextant: 1, doc, type: "error", message}` | An uncaught error: Sextant shows "Extension failed". |
 
-The method names and parameters are those of [The API](#the-api) (`clusterId` is required on the wire for cluster methods). A new document in the frame (a reload, another page of the package) has its own calls and watches; Sextant closes those of a document that is gone. A frame may have 8 documents going at once.
+The method names and parameters are those of [The API](#the-api) (`clusterId` is required on the wire for cluster methods). A new document in the frame (a reload, another page of the package) has its own calls and watches; Sextant closes those of a document that is gone. A frame may have 8 documents going at once; a ninth ends the oldest one that is neither the current document nor the one the last load kept.
+
+`doc` keeps well-behaved documents apart; it is not a secret between the documents of one frame. Answers and watch updates still on their way to a document that unloads can reach the next document in the same frame until the frame's next `load` ends the old one. Ignore messages for another `doc` (the SDK does) and do not rely on `doc` for anything else.
 
 A page without the SDK, with its script inline:
 
@@ -649,7 +652,7 @@ A page without the SDK, with its script inline:
 
 ## Example: hello-page
 
-[`sdk/examples/hello-page`](https://github.com/FriendsOfKubernetes/sextant/tree/main/sdk/examples/hello-page) adds a page **Hello pods** to the **Workloads** section: the pods of one namespace, kept live by a watch, in Sextant's theme.
+[`sdk/examples/hello-page`](https://github.com/FriendsOfKubernetes/sextant/tree/main/sdk/examples/hello-page) adds a page **Hello pods** to the **Workloads** section: pods of the namespaces selected in Sextant's namespace filter (or of one namespace picked on the page), kept live by a watch, in Sextant's theme.
 
 ![The "Hello pods" page](images/extension-page.png)
 
@@ -673,11 +676,11 @@ Its manifest asks to read Pods and Namespaces everywhere and adds one page:
 
 `src/pods.ts`, step by step:
 
-1. Reads the namespace it showed last from `storage` (`storage.get("namespace")`, default `default`).
-2. Opens `resources.watch({kind: {group: "", kind: "Pod"}, namespaces: [namespace]})` and draws the table with `trackObjects`; `reconnecting`, `error` and `forbidden` updates become a status line.
-3. Lists namespaces with `resources.list({kind: {group: "", kind: "Namespace"}})` for the selector; choosing another one saves it with `storage.set` and starts a new watch (after `unwatch()` of the old one).
+1. By default it shows the namespaces of Sextant's filter, `context.namespaces` (`null`: every namespace). A namespace picked on the page overrides the filter; it is read back from `storage` (`storage.get("namespace")`).
+2. Opens `resources.watch({kind: {group: "", kind: "Pod"}, namespaces})` (without `namespaces` for all of them) and draws the table with `trackObjects`; `reconnecting`, `error` and `forbidden` updates become a status line.
+3. Lists namespaces with `resources.list({kind: {group: "", kind: "Namespace"}})` for the selector, whose first entry is "Sextant's filter"; picking a namespace saves it with `storage.set`, picking "Sextant's filter" forgets it with `storage.remove`, and either starts a new watch (after `unwatch()` of the old one).
 4. A pod's name is a button: `ui.openDetails({kind: {group: "", version: "v1", kind: "Pod"}, namespace, name})`.
-5. `onContextChange` restarts the watch when the user switches to another cluster.
+5. `onContextChange` restarts the watch when the user switches to another cluster, and when the namespace filter changes while no namespace is picked on the page.
 
 `src/pods.test.ts` drives it with the test host. Build and load it:
 
