@@ -46,7 +46,7 @@ On Windows a left click on the icon shows the window (the menu is on the right b
 
 **Closing the window keeps Sextant in the tray** (**Settings → Window**, off by default). With it on, the window's close button only **hides** the window. Nothing is closed: cluster connections, watches, port forwards, terminals and the [MCP server](MCP-server) keep running, so an agent keeps its server. Bring the window back from the tray icon, and quit with **Quit Sextant** in its menu (or Cmd+Q on macOS). With it off, closing the window quits Sextant, as before.
 
-Sextant runs **once per user**: starting it again (from the application menu, a launcher or the command line) while it runs, also hidden in the tray, brings the running window back and the new launch ends. A development build (`npm run tauri dev`) and an installed copy count as the same Sextant, so quit one before starting the other.
+Sextant runs **once per user**: starting it again (from the application menu, a launcher or the command line) while it runs, also hidden in the tray, brings the running window back and the new launch ends.
 
 A request for your confirmation from an AI agent or an extension (see [MCP server](MCP-server#confirmations) and [Extensions](Extensions#confirmations)) brings the window back, unminimizes it and focuses it, with the dialog already open, so you do not miss it while Sextant sits in the tray. It is refused automatically only when there is no window at all.
 
