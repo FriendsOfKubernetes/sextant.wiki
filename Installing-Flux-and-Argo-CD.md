@@ -9,9 +9,9 @@ Contents: [Where to find it](#where-to-find-it) · [What gets installed](#what-g
 The offer lives with the cluster, because the **Flux** and **Argo CD** sections of the sidebar stay hidden while the tool is missing (see [Flux](Using-Sextant#flux) and [Argo CD](Using-Sextant#argo-cd)):
 
 - Right-click a connected cluster in the cluster rail (or use its menu) and choose **Install Flux…** or **Install Argo CD…**.
-- Or open the cluster's settings (right-click the cluster → **Settings**) and look at the **GitOps** section at the bottom. It shows **Installed** or **Not installed** for each tool, and **Install Flux…** / **Install Argo CD…** next to a missing one.
+- Or open the cluster's settings (right-click the cluster → **Settings**) and look at the **GitOps** section at the bottom. It shows **Installed**, **Partly installed** or **Not installed** for each tool, and **Install Flux…** / **Install Argo CD…** next to one that is not fully installed.
 
-The entries appear only for a **connected** cluster, and only for a tool the cluster does not serve yet (Flux is recognized by the `Kustomization` kind of `kustomize.toolkit.fluxcd.io`, Argo CD by the `Application` kind of `argoproj.io`). When the install has finished, the new section appears in the sidebar by itself, without reconnecting.
+The entries appear only for a **connected** cluster, and only for a tool that is not fully installed (see [how Sextant tells](#stop-disconnect-and-partial-installs)). When the install has finished, the new section appears in the sidebar by itself, without reconnecting.
 
 ## What gets installed
 
@@ -92,7 +92,9 @@ The dialog also lists what was **applied** and, after a failure or a stop, what 
 
 Nothing is ever rolled back. A failed, stopped or timed-out install leaves what it applied, so the tool can be **partly installed**. To finish, run the install again: the preview then warns that the tool is partly installed, and the second run updates what exists and adds the rest. To abandon it, remove what is there by hand (next section).
 
-Sextant decides whether a tool is installed by what the cluster serves: once the `Kustomization` (Flux) or `Application` (Argo CD) kind exists, the tool counts as installed, its section appears in the sidebar and the **Install** entries are no longer offered. If an install stopped after that point, remove it by hand and install again, or apply the official file yourself with `kubectl apply --server-side --force-conflicts -f install.yaml` (for Argo CD add `-n argocd` and create the namespace first; for Flux the file also contains image automation and the source watcher, which Sextant leaves out). If it stopped before that point, the entries are still there and running the install again is enough.
+Sextant asks the cluster whether a tool is installed. It counts as **installed** when all of its CustomResourceDefinitions exist and every controller of the standard set is in its namespace: for Flux the Deployments `source-controller`, `kustomize-controller`, `helm-controller` and `notification-controller` in `flux-system`; for Argo CD the Deployments `argocd-server`, `argocd-repo-server`, `argocd-applicationset-controller`, `argocd-notifications-controller`, `argocd-dex-server` and the StatefulSet `argocd-application-controller` in `argocd` (an Argo CD installed with its Helm chart is recognized by the `app.kubernetes.io/name` labels, and Redis is not checked, so a high-availability install counts too). It is **partly installed** when only some of that exists: the namespace, some of the CRDs, or all the CRDs but not every controller, which is what an install that stopped or failed part way leaves. A partly installed tool keeps its **Install** entries, and the **GitOps** section says **Partly installed**, even when its section already shows in the sidebar (the sidebar only needs the CRDs). Running the install again is enough to finish it.
+
+Two cases count as installed although Sextant cannot see the controllers: the CRDs exist but the namespace `flux-system` or `argocd` does not (the tool was installed into another namespace), and you may not list Deployments in that namespace. Until the cluster answers, or when it cannot be asked, the cluster menu and the section fall back to the kinds the cluster serves (`Kustomization` of `kustomize.toolkit.fluxcd.io` for Flux, `Application` of `argoproj.io` for Argo CD).
 
 ## After Argo CD
 
