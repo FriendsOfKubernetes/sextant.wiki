@@ -30,11 +30,11 @@ Right-click a cluster in the rail and choose **Settings**.
 | **General** | **Display name** (empty: the context name), **Icon** (letters, an emoji or a picture, **Reset icon**), **Color label**, and read-only information: context, cluster, server, user and the kubeconfig the cluster comes from. |
 | **Metrics** | **Prometheus**: **Find automatically** (default), **Manual address** (a Service as `namespace/service:port` with an optional path prefix, or an `http://` / `https://` URL) or **Off**. **Current CPU and memory from**: Automatic (metrics-server, else Prometheus), metrics-server, Prometheus or Off. Shows what was found. Prometheus is used for the last-hour charts. |
 | **AI agent access** | What agents connected through the MCP server may do in this cluster: **Off** (default), **Read-only**, **Read + write (no delete)**, **Full** or **Custom** rules. See [MCP server](MCP-server). |
-| **GitOps** | Whether **Flux** and **Argo CD** are installed in this cluster (**Installed** / **Not installed**), and **Install Flux…** / **Install Argo CD…** for a missing one. Needs a connected cluster. See [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]. |
+| **GitOps** | Whether **Flux** and **Argo CD** are installed in this cluster (**Installed** / **Partly installed** / **Not installed**), and **Install Flux…** / **Install Argo CD…** for a missing one. Needs a connected cluster. See [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]. |
 
 ## The tray icon and closing the window
 
-While Sextant runs it shows an icon in the system tray: the notification area on Windows, the menu bar on macOS, and on Linux the tray of a StatusNotifier (AppIndicator) host. Its tooltip is "Sextant". On macOS the icon is a monochrome template image that follows the menu bar's colors. The icon's menu has:
+While Sextant runs it shows an icon in the system tray: the notification area on Windows, the menu bar on macOS, and on Linux the tray of a StatusNotifier (AppIndicator) host. On Windows and macOS its tooltip is "Sextant". On macOS the icon is a monochrome template image that follows the menu bar's colors. The icon's menu has:
 
 | Item | What it does |
 |---|---|
@@ -56,7 +56,7 @@ A request for your confirmation from an AI agent or an extension (see [MCP serve
 
 Open it from **About Sextant…** in the tray icon's menu, or from the **About Sextant** button at the end of **Settings** (it works from the Settings page and from the Settings dialog that opens without a cluster). It shows:
 
-- the icon, the name, the **version**, and **how this copy was installed**: AppImage, `.deb` package, `.rpm` package, macOS app (`.dmg`), Windows installer (`.msi` or NSIS), "development build", or "not installed from a release package";
+- the icon, the name, the **version**, and **how this copy was installed**: AppImage, `.deb` package, `.rpm` package, macOS app (`.dmg`), Windows installer (`.msi` or NSIS), "development build" (a Vite dev run), or "not installed from a release package" (for example a binary built locally);
 - the license (MIT OR Apache-2.0) and the copyright line;
 - links that open in your browser: **Repository**, **Wiki**, **Releases**, **Discussions** and **Report an issue**;
 - **Check for updates**, the same check as in **Settings → Updates** (see [[Installation]]), with its result and, where the build supports it, the install button;

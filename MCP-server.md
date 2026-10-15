@@ -203,7 +203,7 @@ Everything an agent asks is recorded. Open **Agent activity** from the button in
 
 ![The activity log](images/activity-log.png)
 
-Each entry has the time, the client, the cluster, the tool, the target, the decision (**Allowed**, **Denied**, **Approved by you**, **Declined by you**, **No answer**), the result (`ok` or an error code such as `denied` or `forbidden`; a call you declined also shows `denied`) and how long it took (including the time you took to answer). You can filter by cluster and **Clear** the log. New entries appear immediately in an open log.
+Each entry has the time, the client, the cluster, the tool, the target, the decision (**Allowed**, **Denied**, **Approved by you**, **Declined by you**, **No answer**, or **Not checked** for a call that ended before any access check — malformed arguments, an unknown cluster, or a tool that needs no cluster such as listing clusters), the result (`ok` or an error code such as `denied` or `forbidden`; a call you declined also shows `denied`) and how long it took (including the time you took to answer). You can filter by cluster and **Clear** the log. New entries appear immediately in an open log.
 
 The last **2000** entries are kept between runs in **`mcp-audit.jsonl`** in Sextant's data folder (see [[Settings]]). The log holds only a summary: it never stores Secret values, YAML or command output.
 
