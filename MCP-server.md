@@ -175,7 +175,7 @@ Helm releases are treated as a kind named **Helm releases** (`helm.sh/Release`).
 
 ## Confirmations
 
-When a call needs your approval, Sextant shows a dialog on top of everything and asks the operating system to draw your attention to the window:
+When a call needs your approval, Sextant shows a dialog on top of everything and asks the operating system to draw your attention to the window. If the window is minimized or hidden in the tray (see [Settings](Settings#the-tray-icon-and-closing-the-window)), it is brought back and focused first:
 
 ![The confirmation dialog](images/mcp-confirm.png)
 

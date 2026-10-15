@@ -9,6 +9,7 @@ Open **Settings** with the gear at the bottom of the cluster rail, or the **Sett
 | Section | What it does |
 |---|---|
 | **Appearance** | **Theme**: System (follows your operating system), Light or Dark. **Language**: the interface is in English; translations live in `src/locales/<language>/`, so a new language is a new folder there. |
+| **Window** | **Closing the window keeps Sextant in the tray** (off by default). See [The tray icon and closing the window](#the-tray-icon-and-closing-the-window). |
 | **Editor** | **Color scheme** of YAML in the editor, the details panel and Helm: Auto (One Dark in the dark theme, GitHub Light in the light theme), One Dark, GitHub Dark, GitHub Light, Dracula, Nord, Solarized Dark, Solarized Light. |
 | **Helm** | Where the `helm` program is: **Find helm in PATH**, or **Use this binary** with a path (**Browse…**). Shows the version found. Installing and changing Helm releases needs it; viewing releases does not. |
 | **Kubeconfig** | The sources of clusters (`KUBECONFIG` or `~/.kube/config`, files you added, pasted ones, and the ones Sextant made for cloud clusters), with **Remove** for added, pasted and cloud ones. See [Getting started](Getting-started). |
@@ -16,6 +17,7 @@ Open **Settings** with the gear at the bottom of the cluster rail, or the **Sett
 | **AI agents (MCP)** | The MCP server: on and off, port, token, ready-made configuration for Claude Code, Claude Desktop and Cursor, the activity log. See [MCP server](MCP-server). |
 | **Extensions** | Installed extensions (enable, disable, permissions, reload, activity, remove, their own settings sections), **Install from file…**, **Install from URL…**, **Load unpacked folder…** and **Extension activity**. See [Extensions](Extensions). |
 | **Updates** | The running version, **Check for updates when Sextant starts**, **Check for updates**. See [[Installation]]. |
+| **About** | **About Sextant** opens the window with the version, how this copy was installed, links and **Copy version info**. See [About Sextant](#about-sextant). |
 
 ![Settings: AI agents (MCP)](images/settings-mcp.png)
 
@@ -28,6 +30,46 @@ Right-click a cluster in the rail and choose **Settings**.
 | **General** | **Display name** (empty: the context name), **Icon** (letters, an emoji or a picture, **Reset icon**), **Color label**, and read-only information: context, cluster, server, user and the kubeconfig the cluster comes from. |
 | **Metrics** | **Prometheus**: **Find automatically** (default), **Manual address** (a Service as `namespace/service:port` with an optional path prefix, or an `http://` / `https://` URL) or **Off**. **Current CPU and memory from**: Automatic (metrics-server, else Prometheus), metrics-server, Prometheus or Off. Shows what was found. Prometheus is used for the last-hour charts. |
 | **AI agent access** | What agents connected through the MCP server may do in this cluster: **Off** (default), **Read-only**, **Read + write (no delete)**, **Full** or **Custom** rules. See [MCP server](MCP-server). |
+| **GitOps** | Whether **Flux** and **Argo CD** are installed in this cluster (**Installed** / **Not installed**), and **Install Flux…** / **Install Argo CD…** for a missing one. Needs a connected cluster. See [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]. |
+
+## The tray icon and closing the window
+
+While Sextant runs it shows an icon in the system tray: the notification area on Windows, the menu bar on macOS, and on Linux the tray of a StatusNotifier (AppIndicator) host. Its tooltip is "Sextant". On macOS the icon is a monochrome template image that follows the menu bar's colors. The icon's menu has:
+
+| Item | What it does |
+|---|---|
+| **Show Sextant** / **Hide Sextant** | The text follows the window. **Show** brings the window back from the tray or from a minimized state, on top of other windows and focused; **Hide** hides it. |
+| **About Sextant…** | Brings the window back and opens [About Sextant](#about-sextant). |
+| **Quit Sextant** | Quits Sextant: the same exit as closing the last window, so connections, port forwards, terminals and the MCP server end and the temporary node shell pods are removed. |
+
+On Windows a left click on the icon shows the window (the menu is on the right button); elsewhere a click opens the menu. On macOS a click on the Dock icon also brings a hidden window back.
+
+**Closing the window keeps Sextant in the tray** (**Settings → Window**, off by default). With it on, the window's close button only **hides** the window. Nothing is closed: cluster connections, watches, port forwards, terminals and the [MCP server](MCP-server) keep running, so an agent keeps its server. Bring the window back from the tray icon, and quit with **Quit Sextant** in its menu (or Cmd+Q on macOS). With it off, closing the window quits Sextant, as before.
+
+A request for your confirmation from an AI agent or an extension (see [MCP server](MCP-server#confirmations) and [Extensions](Extensions#confirmations)) brings the window back, unminimizes it and focuses it, with the dialog already open, so you do not miss it while Sextant sits in the tray. It is refused automatically only when there is no window at all.
+
+**Linux without a tray.** The option needs a tray icon that you can actually see. On Linux that means a StatusNotifier/AppIndicator host: KDE, Xfce and most others have one, GNOME does not unless you install an extension (the "AppIndicator and KStatusNotifierItem Support" extension), and Sextant needs the `libayatana-appindicator` library installed on the computer (on Debian and Ubuntu the package `libayatana-appindicator3-1`). When Sextant finds no tray, the checkbox is **disabled** and says "No system tray was found, so closing the window quits Sextant." Sextant works as it always did. It asks again at the moment you close the window: if the host has disappeared since start (a restarted panel, a disabled extension), the window closes and Sextant quits instead of hiding where you could not bring it back.
+
+## About Sextant
+
+Open it from **About Sextant…** in the tray icon's menu, or from the **About Sextant** button at the end of **Settings** (it works from the Settings page and from the Settings dialog that opens without a cluster). It shows:
+
+- the icon, the name, the **version**, and **how this copy was installed**: AppImage, `.deb` package, `.rpm` package, macOS app (`.dmg`), Windows installer (`.msi` or NSIS), "development build", or "not installed from a release package";
+- the license (MIT OR Apache-2.0) and the copyright line;
+- links that open in your browser: **Repository**, **Wiki**, **Releases**, **Discussions** and **Report an issue**;
+- **Check for updates**, the same check as in **Settings → Updates** (see [[Installation]]), with its result and, where the build supports it, the install button;
+- **Copy version info**.
+
+**Copy version info** puts text like this on the clipboard, for a bug report:
+
+```
+Sextant 0.7.0 (AppImage)
+OS: Linux Ubuntu 24.04.1 LTS x86_64
+WebView: 2.44.1
+Tauri: 2.12.3
+```
+
+It holds the version and install kind, the operating system with its version and architecture, and the versions of the web view and of Tauri. It does not contain paths, user names, cluster names or anything from your settings. Paste it into the issue form; see [[Troubleshooting]].
 
 ## Where Sextant keeps its files
 
@@ -41,7 +83,7 @@ Sextant has no account and no server. Everything stays on your computer, in two 
 
 | File | Folder | What it holds |
 |---|---|---|
-| `settings.json` | settings | Theme, language, editor scheme, `helm` path, node shell image, kubeconfig sources, per-cluster settings (names, colors, icons, Prometheus, agent access rules), window size, MCP on/off and port, installed extensions and the permissions you granted them |
+| `settings.json` | settings | Theme, language, whether closing the window keeps Sextant in the tray, editor scheme, `helm` path, node shell image, kubeconfig sources, per-cluster settings (names, colors, icons, Prometheus, agent access rules), window size, MCP on/off and port, installed extensions and the permissions you granted them |
 | `mcp-token` | settings | The MCP token (readable only by you on Linux and macOS) |
 | `kubeconfigs/` | data | Private copies of pasted kubeconfigs, and `cloud-aws.yaml`, `cloud-gcp.yaml`, `cloud-azure.yaml` with the cloud clusters you added (addresses and certificate authorities, no credentials; readable only by you on Linux and macOS) |
 | `mcp-audit.jsonl` | data | The agent activity log (last 2000 entries) |
@@ -62,4 +104,4 @@ If `settings.json` cannot be read or parsed, Sextant copies it to `settings.json
 | `SHELL` | The shell of the local terminal on Linux and macOS (otherwise `/bin/sh`) |
 | `XDG_CONFIG_HOME`, `XDG_DATA_HOME` | Move the settings and data folders on Linux; handy for a throwaway profile |
 
-Sextant sends no telemetry. Apart from your clusters (and Argo CD, through the cluster), the only server it contacts is GitHub, for the update check, which you can turn off in **Settings → Updates**.
+Sextant sends no telemetry. Apart from your clusters (and Argo CD, through the cluster), the only servers it contacts are GitHub's: for the update check, which you can turn off in **Settings → Updates**, and, only when you open **Install Flux…** or **Install Argo CD…**, for the list of versions and the manifest (see [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]).

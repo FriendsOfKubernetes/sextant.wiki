@@ -18,7 +18,7 @@ The **Sections** tree on the left has a section per group of kinds:
 | **Events** | Events of the selected namespaces |
 | **Helm** | Charts and Releases |
 | **Access Control** | Service Accounts, Roles, Cluster Roles, Role Bindings, Cluster Role Bindings |
-| **Flux**, **Argo CD** | Their kinds, shown only when the tool is installed in the cluster |
+| **Flux**, **Argo CD** | Their kinds, shown only when the tool is installed in the cluster (Sextant can install a missing one: see [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]) |
 | **Custom Resources** | Every CRD of the cluster, with its resources |
 
 Tables update live through Kubernetes watches, so a pod that restarts or a deployment that rolls out changes in front of you, and they stay smooth with thousands of rows. Sextant handles clusters where you can list only some namespaces: it shows what you may see and says where permission is missing.
@@ -112,6 +112,8 @@ When Flux is installed, a **Flux** section lists its sources (Git, OCI and Helm 
 
 Actions: **Reconcile now**, **Reconcile with source** (reconciles the source first, then the object), **Suspend** and **Resume**.
 
+Flux is not in the cluster? Right-click the cluster and choose **Install Flux…**: see [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]].
+
 ## Argo CD
 
 When Argo CD is installed, an **Argo CD** section lists Applications, ApplicationSets and AppProjects. An Application's details show sync status and health, source, destination, sync policy, the tree of its resources (managed objects and what they own, as links) and the sync history.
@@ -120,12 +122,14 @@ Actions: **Sync…** (revision, prune, dry run), **Refresh**, **Hard refresh**, 
 
 **Diff** shows, per resource, what Argo CD would apply next to what is in the cluster. It needs a session in Argo CD's API, which Sextant opens through a port forward to `argocd-server`. Sextant looks for credentials in this order: the login you saved, the `admin` password in `argocd-initial-admin-secret`, an API token in a Secret labelled `app.kubernetes.io/part-of=argocd` with a `token` key, and finally asks you for a user and password or an API token. **Remember on this computer** saves the login in your system keychain. Single sign-on through the browser is not supported. Argo CD passwords and tokens stay in Sextant's backend and are not logged; Secret values in the diff are hidden.
 
+Argo CD is not in the cluster? Right-click the cluster and choose **Install Argo CD…**: see [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]; Sextant then signs in with the initial admin secret by itself.
+
 ## Cluster icons and colors
 
 Each cluster has an icon and a color in the cluster rail. The default is a color with the initials of the cluster name. In the cluster's settings (right-click the cluster → **Settings**, or **Change icon…**) you can set a display name, a color label, one or two letters or an emoji, or a picture (PNG, JPEG, SVG or WebP, up to 5 MB). **Reset icon** returns to the initials. The button at the bottom of the rail widens it to show cluster names.
 
 ## AI agents
 
-Sextant can serve your clusters to AI agents such as Claude Code, Claude Desktop and Cursor, with permissions you set per cluster. See [[MCP server|MCP-server]].
+Sextant can serve your clusters to AI agents such as Claude Code, Claude Desktop and Cursor, with permissions you set per cluster. See [[MCP server|MCP-server]]. The server runs only while Sextant does; to keep it running with the window closed, turn on **Settings → Window → Closing the window keeps Sextant in the tray** (see [Settings](Settings#the-tray-icon-and-closing-the-window)).
 
 Next: [[Settings]], [[Troubleshooting]].

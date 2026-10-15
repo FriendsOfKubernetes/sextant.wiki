@@ -13,8 +13,9 @@
 - **Changes**: edit, create from multi-document YAML, delete, scale, restart, cordon, drain, trigger and suspend CronJobs.
 - **Logs, shells and port forwarding**: container logs with search, a shell in any container, a shell on a node, a local terminal already pointed at the cluster, port forwards you can open in the browser.
 - **Metrics**: CPU and memory from metrics-server, last-hour charts from Prometheus.
-- **Helm, Flux and Argo CD**: releases, charts and values; Flux sources, Kustomizations and HelmReleases; Argo CD applications with sync and diff.
+- **Helm, Flux and Argo CD**: releases, charts and values; Flux sources, Kustomizations and HelmReleases; Argo CD applications with sync and diff. Missing Flux or Argo CD can be installed from their official manifests, with a preview and a confirmation.
 - **An MCP server for AI agents**: let Claude Code, Claude Desktop or Cursor look at your clusters, with rules you set per cluster, confirmations in the window and an activity log.
+- **A tray icon**: keep Sextant running in the tray when you close the window (an option), and an **About Sextant** window with the version and a button that copies version info for bug reports.
 - **Extensions**: add your own pages, details sections, actions, table columns and dock buttons, for your custom resources and processes; each extension runs isolated and reaches a cluster only with the permissions you agree to.
 
 ## Pages
@@ -24,10 +25,11 @@
 | [Installation](Installation) | Installers for Linux, macOS and Windows, unsigned installers, optional tools, updates |
 | [Getting started](Getting-started) | Where Sextant finds clusters, adding a kubeconfig or cloud clusters (EKS, GKE, AKS), connecting, the layout |
 | [Using Sextant](Using-Sextant) | Tables, details, editing, logs, shells (containers and nodes), port forwarding, metrics, Helm, Flux, Argo CD |
+| [Installing Flux and Argo CD](Installing-Flux-and-Argo-CD) | Installing them into a cluster from the app: sources and checks, rights, the preview, progress, partial installs, removing them by hand |
 | [MCP server](MCP-server) | Connecting AI agents: setup, per-cluster permissions, confirmations, the tool list, security |
 | [Extensions](Extensions) | Installing extensions from a file, a GitHub release or a folder; permissions and consent, confirmations, the activity log, security |
 | [Writing extensions](Writing-extensions) | For authors: the SDK and template, the manifest, contributions, the API, packaging and publishing, two examples |
-| [Settings](Settings) | Application settings, cluster settings, where the files live |
+| [Settings](Settings) | Application settings, the tray icon, About Sextant, cluster settings, where the files live |
 | [Troubleshooting](Troubleshooting) | Common problems and what to do about them |
 | [Building from source](Building-from-source) | Requirements and commands to build and run Sextant |
 | [Development](Development) | Repository layout, checks, the test cluster, end-to-end tests, releases |

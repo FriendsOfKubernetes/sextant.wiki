@@ -63,7 +63,7 @@ To remove cloud clusters, open **Settings → Kubeconfig** and press **Remove** 
 
 Click a cluster to open it; Sextant connects. The dot on its icon shows the state: disconnected, connecting, connected or connection failed. Several clusters can be connected at the same time.
 
-Right-click a cluster (or use its menu) for **Open**, **Connect** / **Reconnect**, **Disconnect**, **Settings** and **Change icon…**. Disconnecting closes everything that cluster had open: watches, logs, shells and port forwards.
+Right-click a cluster (or use its menu) for **Open**, **Connect** / **Reconnect**, **Disconnect**, **Settings** and **Change icon…**, and, for a connected cluster that has no Flux or Argo CD, **Install Flux…** and **Install Argo CD…** (see [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]). Disconnecting closes everything that cluster had open: watches, logs, shells and port forwards.
 
 If the connection fails, the window says "Cannot connect to <name>" with the reason and a **Reconnect** button. A slow cluster shows how many seconds the attempt has taken. See [[Troubleshooting]] for common causes.
 
@@ -82,5 +82,7 @@ The layout will look familiar if you have used Lens.
 ![Details panel and a log tab in the dock](images/pod-details-logs.png)
 
 A freshly connected cluster opens the **Cluster overview**: nodes ready, pods and workloads by state, current CPU and memory use, last-hour charts and warnings. Sidebar and dock sizes can be dragged. In a narrow window (down to 360 px) the cluster rail and the sections move into a menu.
+
+Sextant also puts an icon in the system tray (the menu bar on macOS) with **Show / Hide**, **About Sextant…** and **Quit**. By default, closing the window quits Sextant; an option in **Settings → Window** keeps it running in the tray instead. See [Settings](Settings#the-tray-icon-and-closing-the-window).
 
 Next: [[Using Sextant|Using-Sextant]].

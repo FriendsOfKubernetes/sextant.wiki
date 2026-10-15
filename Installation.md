@@ -35,7 +35,7 @@ Sextant talks to the Kubernetes API itself and needs no `kubectl`. These use out
 
 ## Updates
 
-Sextant 0.2.0 and later update themselves. When Sextant starts it checks the [latest release](https://github.com/FriendsOfKubernetes/sextant/releases/latest); turn this off in **Settings → Updates**, where **Check for updates** also checks on demand and the running version is shown. A newer release is offered with its notes. **Install and restart** downloads it, verifies its signature against the key built into Sextant, and restarts into the new version.
+Sextant 0.2.0 and later update themselves. When Sextant starts it checks the [latest release](https://github.com/FriendsOfKubernetes/sextant/releases/latest); turn this off in **Settings → Updates**, where **Check for updates** also checks on demand and the running version is shown; **About Sextant** (from the tray menu or **Settings**) shows the version and the same check (see [Settings](Settings#about-sextant)). A newer release is offered with its notes. **Install and restart** downloads it, verifies its signature against the key built into Sextant, and restarts into the new version.
 
 | Installed from | How it updates |
 |---|---|

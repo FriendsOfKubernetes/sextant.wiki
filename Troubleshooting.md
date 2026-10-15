@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Find your problem below. If it is not here, [open an issue](https://github.com/FriendsOfKubernetes/sextant/issues) with your system, the Sextant version (**Settings → Updates**) and what you saw.
+Find your problem below. If it is not here, [open an issue](https://github.com/FriendsOfKubernetes/sextant/issues) with your system, the Sextant version and what you saw. In **About Sextant** (the tray icon's menu, or the end of **Settings**), **Copy version info** puts the version, the install kind, the operating system, the web view and Tauri versions on the clipboard; paste it into the issue (see [About Sextant](Settings#about-sextant)).
 
 ## Clusters
 
@@ -103,6 +103,16 @@ A stream ends when the container ends. Press **Reconnect** in the log tab, or ti
 **"Updates are turned off in this build".** A build without the project's update key does not update itself. Download new versions from the [releases page](https://github.com/FriendsOfKubernetes/sextant/releases).
 
 **An update cannot be installed.** A `.deb` is updated with your package manager; a copy that is not an installed package cannot replace itself. Sextant says which one applies. "Could not reach GitHub" is a network or proxy problem.
+
+## The tray and the window
+
+**"Closing the window keeps Sextant in the tray" is disabled and says no system tray was found.** Sextant could not create a tray icon, or on Linux no StatusNotifier/AppIndicator host is running. GNOME needs the "AppIndicator and KStatusNotifierItem Support" extension; Sextant also needs the `libayatana-appindicator` library (Debian and Ubuntu: `libayatana-appindicator3-1`). Until then closing the window quits Sextant, so nothing is hidden where you cannot bring it back. Reopen Settings after enabling the extension, and restart Sextant if it still says so. See [Settings](Settings#the-tray-icon-and-closing-the-window).
+
+**The window is gone and I cannot find Sextant.** It is in the tray (the menu bar on macOS): use **Show Sextant** in the icon's menu, or click the Dock icon on macOS, or on Windows click the icon. **Quit Sextant** in the same menu really quits it. To stop it hiding, turn off **Settings → Window**.
+
+## Installing Flux or Argo CD
+
+The install dialog's problems (the list of versions, a refused download, a failed object, controllers that are not ready, a partial install) are covered on [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]; the manual steps to remove them are there too.
 
 ## Settings
 

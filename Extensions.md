@@ -137,7 +137,7 @@ How rules work, exactly as for AI agents:
 
 ## Confirmations
 
-When a call needs your approval, Sextant shows **An extension asks to act** in its window, the same dialog AI agents use:
+When a call needs your approval, Sextant shows **An extension asks to act** in its window, the same dialog AI agents use. A window that is minimized or hidden in the tray (see [Settings](Settings#the-tray-icon-and-closing-the-window)) is brought back and focused first:
 
 ![An extension asks to patch a Widget](images/extension-confirm.png)
 

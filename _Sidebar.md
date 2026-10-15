@@ -4,6 +4,7 @@
 - [[Installation]]
 - [[Getting started|Getting-started]]
 - [[Using Sextant|Using-Sextant]]
+- [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]
 - [[MCP server|MCP-server]]
 - [[Extensions]]
 - [[Writing extensions|Writing-extensions]]
