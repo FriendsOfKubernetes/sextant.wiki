@@ -13,6 +13,7 @@
 - **Changes**: edit, create from multi-document YAML, delete, scale, restart, cordon, drain, trigger and suspend CronJobs.
 - **Logs, shells and port forwarding**: container logs with search, a shell in any container, a shell on a node, a local terminal already pointed at the cluster, port forwards you can open in the browser.
 - **Metrics**: CPU and memory from metrics-server, last-hour charts from Prometheus.
+- **Gateway API**: Gateways, listeners and routes with their status explained in plain words, a topology per Gateway, the ReferenceGrant a cross-namespace reference needs, and a request check that shows where a request goes and why.
 - **Helm, Flux and Argo CD**: releases, charts and values; Flux sources, Kustomizations and HelmReleases; Argo CD applications with sync and diff. Missing Flux or Argo CD can be installed from their official manifests, with a preview and a confirmation.
 - **An MCP server for AI agents**: let Claude Code, Claude Desktop or Cursor look at your clusters, with rules you set per cluster, confirmations in the window and an activity log.
 - **A tray icon**: keep Sextant running in the tray when you close the window (an option), and an **About Sextant** window with the version and a button that copies version info for bug reports.
@@ -25,6 +26,7 @@
 | [Installation](Installation) | Installers for Linux, macOS and Windows, unsigned installers, optional tools, updates |
 | [Getting started](Getting-started) | Where Sextant finds clusters, adding a kubeconfig or cloud clusters (EKS, GKE, AKS), connecting, the layout |
 | [Using Sextant](Using-Sextant) | Tables, details, editing, logs, shells (containers and nodes), port forwarding, metrics, Helm, Flux, Argo CD |
+| [Gateway API](Gateway-API) | Gateways, routes and policies, explained problems, topology, the request check and the hostname map |
 | [Installing Flux and Argo CD](Installing-Flux-and-Argo-CD) | Installing them into a cluster from the app: sources and checks, rights, the preview, progress, partial installs, removing them by hand |
 | [MCP server](MCP-server) | Connecting AI agents: setup, per-cluster permissions, confirmations, the tool list, security |
 | [Extensions](Extensions) | Installing extensions from a file, a GitHub release or a folder; permissions and consent, confirmations, the activity log, security |

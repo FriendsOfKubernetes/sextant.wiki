@@ -70,12 +70,13 @@ A local [kind](https://kind.sigs.k8s.io) cluster named `sextant-test` with fixtu
 scripts/test-cluster.sh up                 # cluster + metrics-server + fixtures
 scripts/test-cluster.sh up --prometheus    # also Prometheus in `monitoring`
 scripts/test-cluster.sh up --gitops        # also Flux and Argo CD with fixtures (flags combine)
+scripts/test-cluster.sh up --gateway       # also the Gateway API CRDs and fixtures (see Gateway API)
 scripts/test-cluster.sh kubeconfig         # path to its admin kubeconfig
 scripts/test-cluster.sh kubeconfig limited # kubeconfig of a ServiceAccount that cannot read Secrets
 scripts/test-cluster.sh down               # delete the cluster
 ```
 
-The script never touches your `~/.kube/config`; its files live in `~/.cache/sextant-test` (override with `SEXTANT_TEST_DIR`).
+`up --gateway` needs `openssl` for a self-signed certificate; what it sets up is described in [Gateway API](Gateway-API#for-contributors-the-test-cluster). The script never touches your `~/.kube/config`; its files live in `~/.cache/sextant-test` (override with `SEXTANT_TEST_DIR`).
 
 Integration tests of the core against that cluster:
 

@@ -1,6 +1,6 @@
 # Using Sextant
 
-Contents: [Resource tables](#resource-tables) · [Details](#details) · [Changing things](#changing-things) · [Logs](#logs) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Events](#events) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [AI agents](#ai-agents)
+Contents: [Resource tables](#resource-tables) · [Details](#details) · [Changing things](#changing-things) · [Logs](#logs) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Events](#events) · [Gateway API](#gateway-api) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [AI agents](#ai-agents)
 
 ## Resource tables
 
@@ -13,6 +13,7 @@ The **Sections** tree on the left has a section per group of kinds:
 | **Workloads** | Pods, Deployments, Daemon Sets, Stateful Sets, Replica Sets, Jobs, Cron Jobs |
 | **Config** | Config Maps, Secrets, Resource Quotas, Limit Ranges, HPA, Pod Disruption Budgets, Priority Classes |
 | **Network** | Services, Endpoints, Ingresses, Ingress Classes, Network Policies, **Port Forwarding** |
+| **Gateway API** | Gateway Classes, Gateways, HTTP, GRPC, TLS, TCP and UDP Routes, Reference Grants, Backend TLS Policies, Policies, **Request check**; shown only when the cluster serves the Gateway API (see [[Gateway API|Gateway-API]]) |
 | **Storage** | Persistent Volume Claims, Persistent Volumes, Storage Classes |
 | **Namespaces** | Namespaces |
 | **Events** | Events of the selected namespaces |
@@ -97,6 +98,10 @@ Sextant finds Prometheus in the cluster automatically. If yours is somewhere els
 ## Events
 
 The **Events** page lists events of the selected namespaces with type, reason, message, involved object, source, count and last-seen time, and has a search box. Each object's details panel also shows its own events.
+
+## Gateway API
+
+When the cluster serves the Gateway API, a **Gateway API** section lists Gateway classes, Gateways, routes, ReferenceGrants and policies, with a problem counter and an **Only problems** filter. Details explain broken listeners and routes in plain words and offer the ReferenceGrant a cross-namespace reference needs; a Gateway has a **Topology** tab; **Request check** shows where a request would go and why. Services, TLS Secrets and policy targets show the Gateways and routes that use them. See [[Gateway API|Gateway-API]].
 
 ## Helm
 
