@@ -1,6 +1,6 @@
 # Using Sextant
 
-Contents: [Resource tables](#resource-tables) · [Details](#details) · [Changing things](#changing-things) · [Logs](#logs) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Events](#events) · [Gateway API](#gateway-api) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [AI agents](#ai-agents)
+Contents: [Resource tables](#resource-tables) · [Command palette](#command-palette) · [Details](#details) · [Changing things](#changing-things) · [Rollout history and rollback](#rollout-history-and-rollback) · [Logs](#logs) · [Logs of several pods](#logs-of-several-pods) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Debug containers](#debug-containers) · [Copying files](#copying-files-to-and-from-a-container) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Problems and notifications](#problems-and-notifications) · [Events](#events) · [Gateway API](#gateway-api) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [AI agents](#ai-agents)
 
 ## Resource tables
 
@@ -8,7 +8,7 @@ The **Sections** tree on the left has a section per group of kinds:
 
 | Section | Contents |
 |---|---|
-| **Cluster** | The overview: nodes, pods and workloads by state, current CPU and memory, last-hour charts, warnings |
+| **Cluster** | **Overview**: nodes, pods and workloads by state, current CPU and memory, last-hour charts, warnings. **Problems**: everything that is red in the cluster on one page (see [[Problems and notifications|Problems-and-notifications]]); the section header shows how many problems need attention |
 | **Nodes** | Nodes |
 | **Workloads** | Pods, Deployments, Daemon Sets, Stateful Sets, Replica Sets, Jobs, Cron Jobs |
 | **Config** | Config Maps, Secrets, Resource Quotas, Limit Ranges, HPA, Pod Disruption Budgets, Priority Classes |
@@ -32,6 +32,16 @@ Tables update live through Kubernetes watches, so a pod that restarts or a deplo
 
 Custom resources, including ones installed after you connected (Flux, Argo CD, any operator), show up without reconnecting.
 
+## Command palette
+
+Press **Ctrl+K** (**Cmd+K** on macOS) anywhere to open the command palette. Inside a text field, a terminal or the YAML editor, Ctrl+K belongs to them, so there use **Ctrl+Shift+K** (**Cmd+Shift+K**). Press the shortcut again or **Esc** to close it.
+
+- **Go to**: sections and pages of the open cluster (for example `pods`, `problems`, `port forwarding`), **Settings** tabs, and other clusters (switch to a connected one, or connect it).
+- **Find objects by name**: start typing and the palette lists matching objects of the open cluster, grouped by kind. It searches the common kinds (pods, workloads, jobs, services, ingresses, config maps, secrets, nodes, namespaces, volume claims, Gateways and HTTPRoutes, Flux and Argo CD objects) and the kind of the table you have open. To search another kind, start with its name or short name: `cm web`, `deploy api`, `crd:` (a colon works too). **Search all kinds** searches every kind the cluster has. Kinds you may not list are skipped.
+- **Act on an object**: **Enter** opens its details; **Tab** lists its actions (Logs, Shell, Restart, Delete…), and running one asks the same confirmation as the button would. **Shift+Tab** goes back.
+
+The palette reads only names, namespaces and labels, never specs or Secret values, and only after you type the first character. Recent choices are offered first.
+
 ## Details
 
 Click an object to open the details panel on the right: metadata (labels, annotations, owners), fields specific to the kind (a pod's containers, a service's ports, a node's capacity, an ingress's rules...), conditions, events and the YAML. References are links: from a pod to its owner, node, service account and volumes, and from a node, a service or a volume back. Pods with several containers show one container at a time, init containers first and marked, and their requests and limits next to current usage.
@@ -49,15 +59,37 @@ At the top of the panel are the actions for the object: **Logs**, **Shell** (on 
 | **Delete** | Details panel, row menu, several rows | Asks for confirmation and names what will be deleted. |
 | **Scale** | Deployments, Stateful Sets, Replica Sets | Sets the replica count. |
 | **Restart** | Deployments, Stateful Sets, Daemon Sets | Rollout restart. |
+| **Roll back…** | Deployments, Stateful Sets, Daemon Sets | Goes back to an earlier revision of the pod template, like `kubectl rollout undo`. See [Rollout history and rollback](#rollout-history-and-rollback). |
 | **Cordon / Uncordon** | Nodes | Marks the node unschedulable, or schedulable again. |
 | **Drain** | Nodes | Shows a preview first: pods to evict, pods without a controller, pods with `emptyDir` data and DaemonSet pods that stay. Pods without a controller and with `emptyDir` data are touched only if you tick **force** and **delete emptyDir data**. Behaves like `kubectl drain`. |
 | **Trigger now**, **Suspend / Resume** | Cron Jobs | Starts a Job from the CronJob's template; pauses or resumes the schedule. |
 
 Changes made through Sextant are marked with the field manager `sextant`.
 
+## Rollout history and rollback
+
+Deployments, Stateful Sets and Daemon Sets have a **History** tab in their details:
+
+- **Rollout**: whether the rollout is **Complete**, **Progressing**, **Paused** or **Stuck** (with the reason Kubernetes gives), and how many replicas are updated, ready and available.
+- **Revisions**: each revision with its number, when it was created, its change cause (the `kubernetes.io/change-cause` annotation) and its images; the current one is marked. Sextant reads them from the ReplicaSets (Deployments) or ControllerRevisions (Stateful Sets, Daemon Sets) the workload owns, as kubectl does.
+- **Compare**: tick two revisions to see their pod templates side by side, with the differences highlighted.
+- **Roll back to revision N**: opens a confirmation that shows the current template next to the one you are going back to. **Roll back…** in the action bar and the row menu does the same and offers the revision before the current one first.
+
+A rollback changes exactly what `kubectl rollout undo --to-revision=N` changes: the pod template (and, for a Deployment, the annotations kubectl copies from the ReplicaSet). The pods are then replaced as for any update, and the result gets a new revision number. A paused Deployment has to be resumed first; when the chosen revision already matches what runs, there is nothing to change and Sextant says so. Revisions Kubernetes already pruned (`revisionHistoryLimit`) are not listed.
+
 ## Logs
 
 Press **Logs** on a pod (or on a workload, then choose a pod) to open a tab in the dock. The toolbar has the container choice (init containers are marked), **Follow**, **Timestamps**, **Previous container** (the log of the container before its last restart), **Wrap lines**, **Save** to a file and **Reconnect**. The search box highlights matches and jumps between them. Streaming starts immediately; Sextant keeps the newest 100,000 lines in a tab and tells you if older ones were dropped.
+
+## Logs of several pods
+
+One tab can follow the logs of many pods at once, each line prefixed with its pod and container in a colour that stays the same for that pod:
+
+- **All pods of a workload or a Service**: the **Logs** block in the details of a Deployment, Stateful Set, Daemon Set, Replica Set, Job or Service has **Logs of all pods**; **Logs** on a workload also offers **All pods** next to the list of pods. Pods that appear later (a rollout, a scale-up) are picked up, deleted ones are marked "pod gone", and a restarted container gets a new stream.
+- **Selected pods**: tick several pods in the **Pods** table and press **Logs**. Several workloads ticked open one merged tab each.
+- **Another label selector**: a tab opened for a workload or a Service has a **Selector** field; change it to any selector of that namespace, such as `app=web,tier!=cache`, and press Enter.
+
+The tab has a list of pods and containers to tick (at most **20 streams** run at once; the others wait, and the tab says how many), a **Filter** with an optional **Regex**, **Parse JSON** with a **Level** filter (for example "WARN and above") for structured logs, and the usual **Timestamps**, **Previous container**, **Wrap lines** and **Save**. The newest 100,000 lines of all pods together are kept.
 
 ## Shells and the terminal
 
@@ -84,6 +116,33 @@ If the pod does not become `Running` within 60 seconds (the image cannot be pull
 
 **AI agents never get a node shell.** The MCP server cannot open one, and it refuses to run commands in a node shell pod whatever the cluster's access rules say. See [[MCP server|MCP-server]].
 
+## Debug containers
+
+Many images have no shell (distroless, scratch), and a container that crashes on start cannot be entered at all. **Debug** starts a debug container with a shell and tools next to it, as `kubectl debug` does. It is in the header of each container in a pod's details, and in the toolbar of a container's shell tab.
+
+The dialog asks:
+
+- **Image**: `busybox:stable` (default) or `nicolaka/netshoot:latest` (network tools), or any image you type. **Use this image by default** remembers it.
+- **Container to debug**: the debug container sees this container's processes (shared process namespace), so `ps` shows them and `/proc/<pid>/root` reaches its files. **None** shares nothing.
+- **Where**:
+  - **An ephemeral container in this pod**: added to the running pod. It needs permission to update `pods/ephemeralcontainers`. **Kubernetes never removes an ephemeral container**: when you close the tab Sextant ends its shell, but the container stays in the pod (stopped) until the pod is deleted. Starting another one adds another; **Reconnect** asks first.
+  - **A copy of the pod**: Sextant creates `<pod>-debug-<random>` in the same namespace with the same containers plus the debug container, and **Command of the container in the copy** can replace the debugged container's command, for example `sleep infinity` to keep a crashing container alive. The copy has none of the original's labels, so no Service sends it traffic and no controller adopts it; its probes are removed, and it may land on another node.
+
+The shell opens in a dock tab ("Debug: <pod>" or "Debug copy: <pod>"). Nothing is created before **Start**.
+
+**When the copy goes away.** Sextant deletes it when you close the tab, disconnect the cluster or quit Sextant. As a safety net it has an 8-hour deadline, and starting a new copy in a namespace first deletes your copies left there by earlier runs (for example after a crash) and anyone's older than 8 hours; a colleague's live copy is never touched. Copies carry the labels `app.kubernetes.io/managed-by=sextant` and `sextant.dev/debug-copy=true`, plus `sextant.dev/debug-session` and `sextant.dev/debug-owner` (a hash of your OS user and computer, not the names).
+
+If the image cannot be pulled or the container does not run within 2 minutes, Sextant shows the reason (and deletes a copy). **AI agents and extensions cannot start debug containers**, and an agent cannot run commands in a debug copy whatever its rules say (see [[MCP server|MCP-server]]).
+
+## Copying files to and from a container
+
+**Files** (next to **Debug** in a running container's header, and in its shell tab) copies files like `kubectl cp`. It runs `tar` in the container, so the container needs `tar`; if it has none, Sextant says so (a debug container or another image is the way out).
+
+- **Download**: type a path in the container and press **Download…**. Sextant checks what it is first. A **file** is saved as it is; a **folder** is saved as a `.tar.gz` archive (Sextant never unpacks it on your computer); a **symbolic link** is not followed: download the path it points to. Choose where to save it. The file appears under its name only when the download has finished; until then it is a hidden `.sextant-download-….part` file in the same folder, and a cancelled or failed download leaves nothing behind and does not touch an existing file.
+- **Upload**: **Choose file…**, type the full path in the container (its folder must exist) and press **Upload**. Sextant asks first, because this changes the running container and replaces a file already there. A cancelled or failed upload can leave a partly written file in the container.
+
+Both show progress (bytes, and a percentage when the size is known) and can be cancelled. A transfer stops when you disconnect the cluster or quit Sextant. Only regular files are uploaded, one at a time. **AI agents and extensions cannot copy files.**
+
 ## Port forwarding
 
 **Port forward…** on a pod or service opens a dialog: choose the port to forward and a local port (a random free one, or a specific one). Active forwards are listed on the **Port Forwarding** page (under **Network**) with **Open in browser** and **Stop**, and in the details of the object. Forwards listen only on `127.0.0.1`, and they stop when you disconnect the cluster or quit Sextant. If the local port is taken, Sextant says so and offers a free one.
@@ -94,6 +153,10 @@ If the pod does not become `Running` within 60 seconds (the image cannot be pull
 - **Last-hour charts** (CPU, memory, pods, disk) in the cluster overview and in details come from Prometheus.
 
 Sextant finds Prometheus in the cluster automatically. If yours is somewhere else, or you want a particular source for the current values, set it in the cluster's settings (see [[Settings]]). Without any source, metrics columns show `n/a` and a hint to open the cluster settings.
+
+## Problems and notifications
+
+The **Problems** page in the **Cluster** section lists everything that is red in the cluster, and Sextant can tell you with a desktop notification when something starts to fail. Notifications can be turned off completely, per kind of problem, per cluster or for an hour. See [[Problems and notifications|Problems-and-notifications]].
 
 ## Events
 

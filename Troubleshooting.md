@@ -94,6 +94,16 @@ Choose **Use a free port** in the port-forward dialog.
 **Logs stop.**
 A stream ends when the container ends. Press **Reconnect** in the log tab, or tick **Previous container** to see the log before a restart.
 
+**A merged logs tab says containers wait.** At most 20 log streams run at once in one tab. Untick pods or containers in the tab's list to choose which ones are read.
+
+**A debug container does not start.** "You need permission to update pods/ephemeralcontainers…": ask for that permission, or choose **A copy of the pod** (it needs permission to create pods). "This cluster does not support ephemeral containers": Kubernetes 1.25 or newer is needed; use a copy. "Pod Security admission refused the debug container": the namespace's Pod Security level does not admit it. An image that cannot be pulled (a registry the nodes cannot reach) shows the reason from the pod; choose an image from your own registry. A container that is still not running after 2 minutes is reported as a timeout.
+
+**A pod named `…-debug-…` is left in a namespace.** It is a debug copy left by a Sextant that crashed or could not reach the cluster when the tab closed. It ends by itself within 8 hours, and the next debug copy you start in that namespace deletes it. List them with `kubectl get pods -A -l sextant.dev/debug-copy=true`; they are safe to delete.
+
+**Files says the container has no tar.** Sextant copies files with `tar` in the container, like `kubectl cp`. Distroless images have none: start a [debug copy](Using-Sextant#debug-containers) or use an image that has `tar`.
+
+**A download stopped, and there is a `.sextant-download-….part` file.** Normally a cancelled or failed download removes it; one can stay only if Sextant was killed during the download. It is safe to delete.
+
 ## Updates and installers
 
 **macOS says the app "is damaged".** Run `xattr -dr com.apple.quarantine /Applications/Sextant.app`. See [[Installation]].
@@ -109,6 +119,12 @@ A stream ends when the container ends. Press **Reconnect** in the log tab, or ti
 **"Closing the window keeps Sextant in the tray" is disabled and says no system tray was found.** Sextant could not create a tray icon, or on Linux no StatusNotifier/AppIndicator host is running. GNOME needs the "AppIndicator and KStatusNotifierItem Support" extension; Sextant also needs the `libayatana-appindicator` library (Debian and Ubuntu: `libayatana-appindicator3-1`). Until then closing the window quits Sextant, so nothing is hidden where you cannot bring it back. Reopen Settings after enabling the extension, and restart Sextant if it still says so. See [Settings](Settings#the-tray-icon-and-closing-the-window).
 
 **The window is gone and I cannot find Sextant.** It is in the tray (the menu bar on macOS): use **Show Sextant** in the icon's menu, or click the Dock icon on macOS, or on Windows click the icon. **Quit Sextant** in the same menu really quits it. To stop it hiding, turn off **Settings → Window**.
+
+## Notifications
+
+**I get too many notifications, or do not want them.** Turn them off in **Settings → General → Notifications**: all of them, one kind of problem, one cluster, or **Mute for 1 hour**. See [[Problems and notifications|Problems-and-notifications]].
+
+**No notifications appear.** Check that the switch in **Settings → General → Notifications** is on, that the category and the cluster are ticked and that nothing is muted; that the cluster is connected (only connected clusters are watched); and that the problem began after the cluster connected (problems already there are not told). Then check your system: notifications for Sextant allowed, do-not-disturb off, and on Linux a running notification service. The **Recent notifications** list on the Problems page shows what Sextant tried to show.
 
 ## Installing Flux or Argo CD
 

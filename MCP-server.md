@@ -135,7 +135,7 @@ A rule has three parts and one switch:
   | Action | Allows |
   |---|---|
   | **Read** | List and get objects, read events and metrics |
-  | **Modify** | Apply, patch, scale, restart, cordon, drain, trigger/suspend CronJobs, GitOps actions, install/upgrade/roll back Helm releases |
+  | **Modify** | Apply, patch, scale, restart, roll back Deployments, Stateful Sets and Daemon Sets, cordon, drain, trigger/suspend CronJobs, GitOps actions, install/upgrade/roll back Helm releases |
   | **Delete** | Delete objects, uninstall Helm releases (and the pod eviction of a drain) |
   | **Logs** | Read pod logs |
   | **Exec / shell** | Run commands in containers (`exec_command`) |
@@ -235,6 +235,7 @@ The agent sees these tools. **Needs** is the permission on the kind named; `ns` 
 | `delete_resource` | Deletes one object (dependents are removed in the background). | Delete on the kind |
 | `scale` | Sets the replicas of a Deployment, StatefulSet, ReplicaSet or another kind with a scale subresource. | Modify on the kind |
 | `restart` | Rollout restart of a Deployment, StatefulSet or DaemonSet. | Modify on the kind |
+| `rollout_undo` | Rolls a Deployment, StatefulSet or DaemonSet back to an earlier revision of its pod template, like `kubectl rollout undo --to-revision`: `toRevision`, or the revision before the current one when it is left out. A paused Deployment is refused; a revision that already matches what runs changes nothing (the answer says "skipped"). The same change as **Roll back…** in the window (see [Rollout history and rollback](Using-Sextant#rollout-history-and-rollback)). | Modify on the kind |
 | `cordon_node` | Cordons or uncordons a node. | Modify on `Node` |
 | `drain_node` | Cordons a node and evicts its pods like `kubectl drain` (options `force`, `deleteEmptyDirData`). | Modify on `Node` and Delete on `Pod` in all namespaces |
 | `trigger_cronjob` | Starts a Job from a CronJob now. | Modify on `CronJob` |
@@ -244,7 +245,7 @@ The agent sees these tools. **Needs** is the permission on the kind named; `ns` 
 | `helm_upgrade` | Upgrades a release with new values. | Modify on Helm releases |
 | `helm_rollback` | Rolls a release back to an earlier revision. | Modify on Helm releases |
 | `helm_uninstall` | Uninstalls a release. | Delete on Helm releases |
-| `exec_command` | Runs a command in a container without a terminal and without input: a list such as `["ls", "/"]` or `["sh", "-c", "…"]`; timeout up to 60 s; stdout and stderr up to 64 KB each; returns the exit code. | Exec on `Pod` |
+| `exec_command` | Runs a command in a container without a terminal and without input: a list such as `["ls", "/"]` or `["sh", "-c", "…"]`; timeout up to 60 s; stdout and stderr up to 64 KB each; returns the exit code. Refused in a [node shell](Using-Sextant#shell-on-a-node) pod and in a [debug copy](Using-Sextant#debug-containers) of a pod, whatever the rules. | Exec on `Pod` |
 | `port_forward_start` | Forwards a port on `127.0.0.1` to a pod or a service. It appears in Sextant's **Port Forwarding** page and closes with the cluster or the application. | Port forward on `Pod` / `Service` |
 | `port_forward_list` | The forwards agents started (not your own). | a cluster whose access is not Off |
 | `port_forward_stop` | Stops a forward an agent started. It cannot stop yours. | no rule (it works only on forwards an agent started) |
@@ -264,6 +265,7 @@ Tool results are compact. An answer longer than about 256 KB is cut and marked a
 - **What does not go to the agent:** your kubeconfig and its credentials, exec-plugin secrets in error messages, the token, Secret values (unless you allowed them), and Helm values and manifests (unless you allowed them).
 - **What the agent can do** is exactly what the rules in the cluster settings say, using Sextant's own connection to the cluster with your kubeconfig's identity. Kubernetes RBAC still applies on top: the agent can never do more than your own account can.
 - **The log** records the summary of every call, including refusals.
+- **The user's own tools stay the user's.** There is no tool for a shell on a node, a debug container or copying files to or from a container, and `exec_command` is refused in node shell pods and in debug copies (pods labelled `app.kubernetes.io/managed-by=sextant` and `sextant.dev/debug-copy=true`), so an agent never runs commands inside your debugging session. Sextant reads the pod right before the command; if it cannot read it, the call is refused.
 
 ## Limits
 
