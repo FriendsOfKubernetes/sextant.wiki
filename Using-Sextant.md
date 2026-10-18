@@ -1,6 +1,6 @@
 # Using Sextant
 
-Contents: [Resource tables](#resource-tables) · [Command palette](#command-palette) · [Details](#details) · [Related objects and the map](#related-objects-and-the-map) · [Changing things](#changing-things) · [Rollout history and rollback](#rollout-history-and-rollback) · [Logs](#logs) · [Logs of several pods](#logs-of-several-pods) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Debug containers](#debug-containers) · [Copying files](#copying-files-to-and-from-a-container) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Right-sizing](#right-sizing) · [Problems and notifications](#problems-and-notifications) · [Events](#events) · [Gateway API](#gateway-api) · [cert-manager and certificates](#cert-manager-and-certificates) · [Permissions (RBAC)](#permissions-rbac) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [AI agents](#ai-agents)
+Contents: [Resource tables](#resource-tables) · [Command palette](#command-palette) · [Details](#details) · [Related objects and the map](#related-objects-and-the-map) · [Changing things](#changing-things) · [Change preview](#change-preview) · [Rollout history and rollback](#rollout-history-and-rollback) · [Logs](#logs) · [Logs of several pods](#logs-of-several-pods) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Debug containers](#debug-containers) · [Copying files](#copying-files-to-and-from-a-container) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Right-sizing](#right-sizing) · [Problems and notifications](#problems-and-notifications) · [Security posture](#security-posture) · [Upgrade readiness](#upgrade-readiness) · [All clusters](#all-clusters) · [Events](#events) · [Gateway API](#gateway-api) · [cert-manager and certificates](#cert-manager-and-certificates) · [Permissions (RBAC)](#permissions-rbac) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [AI agents](#ai-agents)
 
 ## Resource tables
 
@@ -8,7 +8,7 @@ The **Sections** tree on the left has a section per group of kinds:
 
 | Section | Contents |
 |---|---|
-| **Cluster** | **Overview**: nodes, pods and workloads by state, current CPU and memory, last-hour charts, warnings. **Problems**: everything that is red in the cluster on one page (see [[Problems and notifications|Problems-and-notifications]]); the section header shows how many problems need attention. **Map**: the objects of a namespace and how they relate (see [[Resource map|Resource-map]]) |
+| **Cluster** | **Overview**: nodes, pods and workloads by state, current CPU and memory, last-hour charts, warnings. **Problems**: everything that is red in the cluster on one page (see [[Problems and notifications|Problems-and-notifications]]); the section header shows how many problems need attention. **Map**: the objects of a namespace and how they relate (see [[Resource map|Resource-map]]). **Security**: workloads against the Pod Security Standards (see [[Security posture|Security-posture]]). **Upgrade readiness**: deprecated and removed API versions in use and version skew before a Kubernetes upgrade (see [[Upgrade readiness|Upgrade-readiness]]) |
 | **Nodes** | Nodes |
 | **Workloads** | Pods, Deployments, Daemon Sets, Stateful Sets, Replica Sets, Jobs, Cron Jobs, **Right-sizing** (see [[Right-sizing]]) |
 | **Config** | Config Maps, Secrets, Resource Quotas, Limit Ranges, HPA, Pod Disruption Budgets, Priority Classes, **TLS Certificates** (the TLS Secrets of the namespaces in view by expiry) |
@@ -20,6 +20,7 @@ The **Sections** tree on the left has a section per group of kinds:
 | **Helm** | Charts and Releases |
 | **Access Control** | Service Accounts, Roles, Cluster Roles, Role Bindings, Cluster Role Bindings, **Permissions** (who can do what; see [[RBAC: who can do what|RBAC]]) |
 | **cert-manager** | Certificates, Certificate Requests, Issuers, Cluster Issuers, Orders, Challenges; shown only when cert-manager is installed (see [[cert-manager and certificates|cert-manager-and-certificates]]) |
+| **Trivy** | Trivy Operator's reports (vulnerabilities, configuration audits, exposed secrets, RBAC and infrastructure assessments, compliance, SBOMs); shown only when Trivy Operator is installed (see [[Security posture|Security-posture]]) |
 | **Flux**, **Argo CD** | Their kinds, shown only when the tool is installed in the cluster (Sextant can install a missing one: see [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]) |
 | **Custom Resources** | Every CRD of the cluster, with its resources |
 
@@ -65,8 +66,8 @@ The **Related** tab in every object's details starts with **If it is deleted**: 
 
 | Action | Where | Notes |
 |---|---|---|
-| **Edit** | Details panel, row menu | Opens the object's YAML in a dock tab. **Save** checks for conflicts: if someone changed the object after you opened it, nothing is saved and you can **Reload** to get the current version. |
-| **Create resource** | **+** in the dock's bar | Paste or type YAML; several objects can be separated by `---`. **Apply** uses server-side apply and lists what was applied. |
+| **Edit** | Details panel, row menu | Opens the object's YAML in a dock tab. **Save** checks for conflicts: if someone changed the object after you opened it, nothing is saved and you can **Reload** to get the current version. **Preview changes** shows what the API server would store first (see [Change preview](#change-preview)). |
+| **Create resource** | **+** in the dock's bar | Paste or type YAML; several objects can be separated by `---`. **Apply** uses server-side apply and lists what was applied. **Preview changes** shows what each document would do first. |
 | **Delete** | Details panel, row menu, several rows | Asks for confirmation and names what will be deleted. |
 | **Scale** | Deployments, Stateful Sets, Replica Sets | Sets the replica count. |
 | **Restart** | Deployments, Stateful Sets, Daemon Sets | Rollout restart. |
@@ -76,6 +77,10 @@ The **Related** tab in every object's details starts with **If it is deleted**: 
 | **Trigger now**, **Suspend / Resume** | Cron Jobs | Starts a Job from the CronJob's template; pauses or resumes the schedule. |
 
 Changes made through Sextant are marked with the field manager `sextant`.
+
+## Change preview
+
+**Preview changes** in the editor, in **Create resource** and in the Helm **Edit values** and **Install** dialogs shows what the API server would store, next to the live object, from a server-side dry run: defaults, admission webhooks and validation included, nothing changed. Each object is marked **New**, **Changed**, **Unchanged** or **Refused**; Secret values are never shown, only which keys would change. For Helm the release's current manifest is compared with the one Helm would apply. A cluster can ask for the preview before every such change (**Preview changes before applying** in its settings, on by default for clusters named like production). See [[Safe apply|Safe-apply]].
 
 ## Rollout history and rollback
 
@@ -173,6 +178,18 @@ Sextant finds Prometheus in the cluster automatically. If yours is somewhere els
 
 The **Problems** page in the **Cluster** section lists everything that is red in the cluster, and Sextant can tell you with a desktop notification when something starts to fail. Notifications can be turned off completely, per kind of problem, per cluster or for an hour. See [[Problems and notifications|Problems-and-notifications]].
 
+## Security posture
+
+**Cluster → Security** checks the workloads of the namespaces you choose against the Pod Security Standards (Baseline and Restricted), with the field that fails, its value and a fix to copy, and says what each namespace's Pod Security labels would reject. Workloads and pods have a **Security** section in their details; with Trivy Operator installed, the **Trivy** section and **Image scans (Trivy)** show its reports. Baseline violations can be turned on as a problem category. See [[Security posture|Security-posture]].
+
+## Upgrade readiness
+
+**Cluster → Upgrade readiness** lists, for a target Kubernetes version, the deprecated and removed API versions your objects, Helm releases, Argo CD applications and Flux Kustomizations still use, the deprecated versions the cluster still serves, and version skew problems, and copies the report as Markdown or CSV. See [[Upgrade readiness|Upgrade-readiness]].
+
+## All clusters
+
+**All clusters** at the top of the cluster rail shows up to 10 clusters on one page: a health card each, pods, workloads and Warning events across them, and **Find by name** in all of them. It connects a cluster only when you click **Connect**. See [[All clusters|All-clusters]].
+
 ## Events
 
 The **Events** page lists events of the selected namespaces with type, reason, message, involved object, source, count and last-seen time, and has a search box. Each object's details panel also shows its own events.
@@ -194,7 +211,7 @@ When cert-manager is installed, a **cert-manager** section lists Certificates, C
 Sextant reads Helm releases straight from the cluster, so you can look at them without Helm installed. Changing them uses the `helm` program (see [[Installation]] and **Settings → Helm**).
 
 - **Releases** (under **Helm**): name, namespace, chart, version, app version, status, updated. Open a release to see its **Values**, **Manifest**, **Notes** and **History**. Values and manifest are hidden until you press the eye button, because they may contain secrets.
-- **Edit values** upgrades the release with new values; **Roll back** returns to an earlier revision; **Uninstall** removes the release and everything it created. Uninstall asks you to type the release name.
+- **Edit values** upgrades the release with new values (**Preview changes** shows what would change first, see [Change preview](#change-preview)); **Roll back** returns to an earlier revision; **Uninstall** removes the release and everything it created. Uninstall asks you to type the release name.
 - **Charts** (under **Helm**): add chart repositories (with an optional user name and password), update them, search charts, read a chart's default values and **Install** it into a namespace with your values.
 
 ## Flux

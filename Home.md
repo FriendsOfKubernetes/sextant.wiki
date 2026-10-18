@@ -11,12 +11,16 @@
 - **Every resource in live tables**: workloads, config, network, storage, namespaces, events, access control, nodes and custom resources, kept up to date by watches.
 - **Details and YAML**: metadata, kind-specific fields, conditions, events, links between objects, a YAML editor with conflict detection.
 - **Command palette**: Ctrl+K (Cmd+K) to jump to any section, page, setting or cluster, find an object by name and run its actions.
+- **Safe apply**: **Preview changes** shows what the API server would store before a save, an apply or a Helm upgrade — a server-side dry run with defaults, webhooks and validation, Secret values never shown — and production-named clusters ask for it every time.
 - **Changes**: edit, create from multi-document YAML, delete, scale, restart, cordon, drain, trigger and suspend CronJobs; a rollout history with a side-by-side diff of revisions and **Roll back** like `kubectl rollout undo`.
 - **Logs, shells and port forwarding**: container logs with search, the logs of all pods of a workload or a selector merged in one tab, a shell in any container, a shell on a node, a local terminal already pointed at the cluster, port forwards you can open in the browser.
 - **Debugging and files**: a debug container (busybox, netshoot or your image) for pods without a shell, as an ephemeral container or in a copy of the pod that Sextant removes for you; download and upload files and folders like `kubectl cp`.
 - **Problems and notifications**: one page with everything that is red in a cluster, and desktop notifications when something starts to fail, which you can turn off completely, per kind of problem, per cluster or for an hour.
 - **Metrics**: CPU and memory from metrics-server, last-hour charts from Prometheus.
 - **Right-sizing**: requests and limits against a day or a week of real usage from Prometheus, with a suggested `resources:` block per container and the waste and risks (throttling, OOM kills, memory near the limit) of every namespace.
+- **All clusters**: up to 10 clusters on one page with a health card each, pods, workloads and Warning events across them, and a search by name in all of them; nothing connects until you click.
+- **Upgrade readiness**: before a Kubernetes upgrade, the deprecated and removed API versions still used by your objects, Helm releases, Argo CD and Flux, and the version skew to resolve.
+- **Security posture**: workloads checked against the Pod Security Standards with the exact field and a fix to copy, what each namespace's Pod Security labels would reject, and Trivy Operator's vulnerability reports.
 - **Resource map**: a **Related** tab on every object that says what would break if you deleted it and what uses it, and a map of a namespace coloured by health.
 - **RBAC, who can do what**: a subject's effective permissions as a matrix that names the binding behind every cell, "who can delete Secrets here", and "Can I" answered by the API server.
 - **cert-manager and certificates**: Certificates, requests, issuers and ACME orders explained in plain words with the issuance chain, and the certificate inside any TLS Secret with its expiry, read without the private key ever leaving Sextant's backend.
@@ -33,7 +37,11 @@
 |---|---|
 | [Installation](Installation) | Installers for Linux, macOS and Windows, unsigned installers, optional tools, updates |
 | [Getting started](Getting-started) | Where Sextant finds clusters, adding a kubeconfig or cloud clusters (EKS, GKE, AKS), connecting, the layout |
-| [Using Sextant](Using-Sextant) | Tables, the command palette, details, editing, rollout history and rollback, logs (also of several pods), shells (containers and nodes), debug containers, copying files, port forwarding, metrics, right-sizing, related objects and the map, cert-manager, permissions, Helm, Flux, Argo CD |
+| [Using Sextant](Using-Sextant) | Tables, the command palette, details, editing, the change preview, rollout history and rollback, logs (also of several pods), shells (containers and nodes), debug containers, copying files, port forwarding, metrics, right-sizing, related objects and the map, cert-manager, permissions, Helm, Flux, Argo CD |
+| [Safe apply (Preview changes)](Safe-apply) | The server-side dry run before saving, applying YAML and Helm upgrades or installs, the per-cluster setting, Secrets, agent dry runs |
+| [All clusters](All-clusters) | The overview of several clusters: choosing and connecting them, health cards, tables across clusters, find by name |
+| [Upgrade readiness](Upgrade-readiness) | Deprecated and removed API versions in use, where they come from, served deprecated versions, version skew, the deprecation table |
+| [Security posture](Security-posture) | Pod Security Standards findings and fixes, namespace labels, "added at admission", Trivy Operator reports, the Security problem category |
 | [Right-sizing](Right-sizing) | Requests and limits against real usage, how recommendations and findings are made |
 | [Resource map](Resource-map) | The Related tab, what a deletion would break, the Map page |
 | [RBAC: who can do what](RBAC) | Effective permissions of a subject, who can do an action, Can I, the RBAC rules as Sextant reads them |
@@ -41,7 +49,7 @@
 | [Problems and notifications](Problems-and-notifications) | The Problems page, what counts as a problem, desktop notifications and **how to turn them off** |
 | [Gateway API](Gateway-API) | Gateways, routes and policies, explained problems, topology, the request check and the hostname map |
 | [Installing Flux and Argo CD](Installing-Flux-and-Argo-CD) | Installing them into a cluster from the app: sources and checks, rights, the preview, progress, partial installs, removing them by hand |
-| [MCP server](MCP-server) | Connecting AI agents: setup, per-cluster permissions, confirmations, the tool list, security |
+| [MCP server](MCP-server) | Connecting AI agents: setup, per-cluster permissions, confirmations, the tool list, dry runs, security |
 | [Extensions](Extensions) | Installing extensions from a file, a GitHub release or a folder; permissions and consent, confirmations, the activity log, security |
 | [Writing extensions](Writing-extensions) | For authors: the SDK and template, the manifest, contributions, the API, packaging and publishing, two examples |
 | [Settings](Settings) | Application settings (including language and notifications), the tray icon, About Sextant, cluster settings, where the files live |

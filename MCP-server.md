@@ -166,6 +166,7 @@ Without the **Secret values** action:
 - Secrets are returned **without their values** (keys only, marked as hidden), exactly as in the Sextant interface;
 - `get_secret_value` is refused (and `list_resources` never returns Secret values, even with the permission);
 - for Helm releases the agent gets status, chart, revisions and notes, but **not** the user values or the rendered manifest (both can contain secrets).
+- a [dry run](#dry-runs) of `apply_yaml` or `patch_resource` that touches a Secret is refused.
 
 Grant **Secret values** only in a rule for the namespaces the agent really needs. It is never part of a set: you must add it in a Custom rule yourself. Secrets hidden this way are the core Secret kind only; the contents of other kinds (a ConfigMap, a SealedSecret, an ExternalSecret, any CRD) are returned as they are if the agent may read them.
 
@@ -179,7 +180,7 @@ When a call needs your approval, Sextant shows a dialog on top of everything and
 
 ![The confirmation dialog](images/mcp-confirm.png)
 
-It shows the agent (the client's name), the cluster, the action, the target and the details: the first 200 lines of the YAML for `apply_yaml` and `patch_resource`, the command for `exec_command`, the ports for a port forward. Choose **Allow** or **Deny**.
+It shows the agent (the client's name), the cluster, the action, the target and the details: the first 200 lines of the YAML for `apply_yaml` and `patch_resource`, the command for `exec_command`, the ports for a port forward. Choose **Allow** or **Deny**. A [dry run](#dry-runs) is never asked about: it changes nothing.
 
 - No answer within **120 seconds** counts as a refusal, and the agent is told so.
 - Several requests wait in a queue; you see them one at a time, with a count of those still waiting.
@@ -203,7 +204,7 @@ Everything an agent asks is recorded. Open **Agent activity** from the button in
 
 ![The activity log](images/activity-log.png)
 
-Each entry has the time, the client, the cluster, the tool, the target, the decision (**Allowed**, **Denied**, **Approved by you**, **Declined by you**, **No answer**, or **Not checked** for a call that ended before any access check — malformed arguments, an unknown cluster, or a tool that needs no cluster such as listing clusters), the result (`ok` or an error code such as `denied` or `forbidden`; a call you declined also shows `denied`) and how long it took (including the time you took to answer). You can filter by cluster and **Clear** the log. New entries appear immediately in an open log.
+Each entry has the time, the client, the cluster, the tool (a [dry run](#dry-runs) is marked "(dry run)"), the target, the decision (**Allowed**, **Denied**, **Approved by you**, **Declined by you**, **No answer**, or **Not checked** for a call that ended before any access check — malformed arguments, an unknown cluster, or a tool that needs no cluster such as listing clusters), the result (`ok` or an error code such as `denied` or `forbidden`; a call you declined also shows `denied`) and how long it took (including the time you took to answer). You can filter by cluster and **Clear** the log. New entries appear immediately in an open log.
 
 The last **2000** entries are kept between runs in **`mcp-audit.jsonl`** in Sextant's data folder (see [[Settings]]). The log holds only a summary: it never stores Secret values, YAML or command output.
 
@@ -230,8 +231,8 @@ The agent sees these tools. **Needs** is the permission on the kind named; `ns` 
 
 | Tool | What it does | Needs |
 |---|---|---|
-| `apply_yaml` | Server-side apply of one or more YAML documents. Every document is checked first; if one is not allowed, nothing is sent. | Modify on the kind of every document |
-| `patch_resource` | Merge patch or JSON patch of one object. | Modify on the kind |
+| `apply_yaml` | Server-side apply of one or more YAML documents. Every document is checked first; if one is not allowed, nothing is sent. With `dryRun: true` nothing is changed: see [Dry runs](#dry-runs). | Modify on the kind of every document; a dry run touching a Secret also **Secret values** |
+| `patch_resource` | Merge patch or JSON patch of one object. With `dryRun: true` nothing is changed: see [Dry runs](#dry-runs). | Modify on the kind; a dry run on a Secret also **Secret values** |
 | `delete_resource` | Deletes one object (dependents are removed in the background). | Delete on the kind |
 | `scale` | Sets the replicas of a Deployment, StatefulSet, ReplicaSet or another kind with a scale subresource. | Modify on the kind |
 | `restart` | Rollout restart of a Deployment, StatefulSet or DaemonSet. | Modify on the kind |
@@ -249,6 +250,14 @@ The agent sees these tools. **Needs** is the permission on the kind named; `ns` 
 | `port_forward_start` | Forwards a port on `127.0.0.1` to a pod or a service. It appears in Sextant's **Port Forwarding** page and closes with the cluster or the application. | Port forward on `Pod` / `Service` |
 | `port_forward_list` | The forwards agents started (not your own). | a cluster whose access is not Off |
 | `port_forward_stop` | Stops a forward an agent started. It cannot stop yours. | no rule (it works only on forwards an agent started) |
+
+### Dry runs
+
+`apply_yaml` and `patch_resource` take `dryRun: true` (`dry_run` and `dryrun` are accepted too). The API server then checks the change with `dryRun=All` — defaulting, admission webhooks and validation included — and **nothing is changed**. The agent gets, per object, whether it would be **created**, **updated**, left **unchanged** or **refused** (with the server's message), and the fields that would change (`path: before → after`, up to 50 per object, each shortened like the activity log). This is the same check as **Preview changes** in the window (see [[Safe apply|Safe-apply]]).
+
+- A dry run needs the **same permissions** as the change and follows the same rules and refusals (node shell pods included), but it is **never confirmed in the window**, even where the rule says "Ask before running", because nothing changes. It is recorded in the activity log as `apply_yaml (dry run)` / `patch_resource (dry run)`.
+- A dry run that touches a core **Secret** also needs **Secret values**. Its answer for a Secret is only **create**, **write** or **refused**, with the keys the agent's own input names — never whether a value would differ, so a dry run cannot be used to guess a value.
+- **Unknown arguments are refused** by the write tools: a misspelt flag (for example `dry-run` or `dryRunOnly`) makes the call fail instead of making the change.
 
 `helm_install`, `helm_upgrade`, `helm_rollback` and `helm_uninstall` need the `helm` program, as in the app (see [[Settings]]).
 

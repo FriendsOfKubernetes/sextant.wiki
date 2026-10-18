@@ -12,7 +12,7 @@ Contents: [Turning notifications off](#turning-notifications-off) · [The Proble
 |---|---|
 | **all notifications, for good** | Untick **Show desktop notifications about new problems in connected clusters**. Nothing is watched for notifications any more; the Problems page still works. |
 | **all notifications for an hour** | Press **Mute for 1 hour**: in **Settings → General → Notifications**, under **Recent notifications** on the Problems page, or on a notification itself where your system shows its buttons. **Unmute** ends it early. |
-| **one kind of problem** | Under **Notify about**, untick the category: **Nodes**, **Pods**, **Workloads**, **Jobs**, **Volume claims**, **Certificates**, **Flux**, **Argo CD** or **Gateway API**. |
+| **one kind of problem** | Under **Notify about**, untick the category: **Nodes**, **Pods**, **Workloads**, **Jobs**, **Volume claims**, **Certificates**, **Flux**, **Argo CD** or **Gateway API**. **Security** is the other way round: off until you tick it. |
 | **one cluster** (a noisy development cluster) | Under **Clusters**, untick it. A cluster turned off here never notifies. |
 | **notifications from Sextant at the system level** | Use your system's notification settings (Windows: Settings → System → Notifications; macOS: System Settings → Notifications; Linux: your desktop's notification settings or do-not-disturb). Sextant uses the system's notification service, so the system's do-not-disturb applies too. |
 
@@ -28,6 +28,7 @@ Open **Cluster → Problems** in the sections tree (or type `problems` in the [c
 
 - **grouped** by category (nodes, pods, workloads, jobs, volume claims, certificates, Flux, Argo CD, Gateway API, Warning events) and then by namespace; each row has the reason, the message, how long ago it began, and a link to the object's details;
 - **filtered** by the namespace selector at the top, like any table;
+- **Security findings** turns on the **Security** category (off by default): Baseline Pod Security violations of workloads, see [[Security posture|Security-posture]]; it is the same setting as **Security** under **Notify about**;
 - **Only new since…** hides what began before your mark; **Mark all as seen** moves the mark to now (the first visit sets it);
 - **Recent notifications** below: the last 100 notifications of every cluster, including those muted for the hour and those folded into a summary, with **Mute for 1 hour** and **Clear**.
 
@@ -50,6 +51,7 @@ On a very large cluster the page keeps at most 2000 objects with problems per ki
 | **Flux** | Sources, Kustomizations and Helm Releases that are not ready (not while reconciling or waiting for a dependency) | yes |
 | **Argo CD** | Applications that are degraded or whose sync failed | yes |
 | **Gateway API** | Gateways, listeners and routes with a problem, as the [[Gateway API|Gateway-API]] section explains it | yes |
+| **Security** (off by default) | Workloads and Pods that violate the Baseline Pod Security Standard; see [[Security posture|Security-posture]] | yes, once turned on |
 | **Warning events** | Every Warning event | screen only |
 
 States that often heal by themselves count only after a short grace (2 to 5 minutes), so a pod that is pending for a few seconds is not a problem. Cert-manager, Flux, Argo CD and Gateway API are watched only when the cluster has them.
