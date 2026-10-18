@@ -16,10 +16,15 @@
 - **Debugging and files**: a debug container (busybox, netshoot or your image) for pods without a shell, as an ephemeral container or in a copy of the pod that Sextant removes for you; download and upload files and folders like `kubectl cp`.
 - **Problems and notifications**: one page with everything that is red in a cluster, and desktop notifications when something starts to fail, which you can turn off completely, per kind of problem, per cluster or for an hour.
 - **Metrics**: CPU and memory from metrics-server, last-hour charts from Prometheus.
+- **Right-sizing**: requests and limits against a day or a week of real usage from Prometheus, with a suggested `resources:` block per container and the waste and risks (throttling, OOM kills, memory near the limit) of every namespace.
+- **Resource map**: a **Related** tab on every object that says what would break if you deleted it and what uses it, and a map of a namespace coloured by health.
+- **RBAC, who can do what**: a subject's effective permissions as a matrix that names the binding behind every cell, "who can delete Secrets here", and "Can I" answered by the API server.
+- **cert-manager and certificates**: Certificates, requests, issuers and ACME orders explained in plain words with the issuance chain, and the certificate inside any TLS Secret with its expiry, read without the private key ever leaving Sextant's backend.
 - **Gateway API**: Gateways, listeners and routes with their status explained in plain words, a topology per Gateway, the ReferenceGrant a cross-namespace reference needs, and a request check that shows where a request goes and why.
 - **Helm, Flux and Argo CD**: releases, charts and values; Flux sources, Kustomizations and HelmReleases; Argo CD applications with sync and diff. Missing Flux or Argo CD can be installed from their official manifests, with a preview and a confirmation.
 - **An MCP server for AI agents**: let Claude Code, Claude Desktop or Cursor look at your clusters, with rules you set per cluster, confirmations in the window and an activity log.
 - **A tray icon**: keep Sextant running in the tray when you close the window (an option), and an **About Sextant** window with the version and a button that copies version info for bug reports.
+- **In your language**: English, Russian, Ukrainian, German, French, Spanish, Portuguese (Brazil), Italian, Polish, Turkish, Chinese (Simplified and Traditional), Japanese and Korean, following your system by default; Kubernetes terms stay in English.
 - **Extensions**: add your own pages, details sections, actions, table columns and dock buttons, for your custom resources and processes; each extension runs isolated and reaches a cluster only with the permissions you agree to.
 
 ## Pages
@@ -28,17 +33,22 @@
 |---|---|
 | [Installation](Installation) | Installers for Linux, macOS and Windows, unsigned installers, optional tools, updates |
 | [Getting started](Getting-started) | Where Sextant finds clusters, adding a kubeconfig or cloud clusters (EKS, GKE, AKS), connecting, the layout |
-| [Using Sextant](Using-Sextant) | Tables, the command palette, details, editing, rollout history and rollback, logs (also of several pods), shells (containers and nodes), debug containers, copying files, port forwarding, metrics, Helm, Flux, Argo CD |
+| [Using Sextant](Using-Sextant) | Tables, the command palette, details, editing, rollout history and rollback, logs (also of several pods), shells (containers and nodes), debug containers, copying files, port forwarding, metrics, right-sizing, related objects and the map, cert-manager, permissions, Helm, Flux, Argo CD |
+| [Right-sizing](Right-sizing) | Requests and limits against real usage, how recommendations and findings are made |
+| [Resource map](Resource-map) | The Related tab, what a deletion would break, the Map page |
+| [RBAC: who can do what](RBAC) | Effective permissions of a subject, who can do an action, Can I, the RBAC rules as Sextant reads them |
+| [cert-manager and certificates](cert-manager-and-certificates) | The cert-manager section, the issuance chain, the certificate in TLS Secrets, the TLS certificates page, the expiry warning |
 | [Problems and notifications](Problems-and-notifications) | The Problems page, what counts as a problem, desktop notifications and **how to turn them off** |
 | [Gateway API](Gateway-API) | Gateways, routes and policies, explained problems, topology, the request check and the hostname map |
 | [Installing Flux and Argo CD](Installing-Flux-and-Argo-CD) | Installing them into a cluster from the app: sources and checks, rights, the preview, progress, partial installs, removing them by hand |
 | [MCP server](MCP-server) | Connecting AI agents: setup, per-cluster permissions, confirmations, the tool list, security |
 | [Extensions](Extensions) | Installing extensions from a file, a GitHub release or a folder; permissions and consent, confirmations, the activity log, security |
 | [Writing extensions](Writing-extensions) | For authors: the SDK and template, the manifest, contributions, the API, packaging and publishing, two examples |
-| [Settings](Settings) | Application settings (including notifications), the tray icon, About Sextant, cluster settings, where the files live |
+| [Settings](Settings) | Application settings (including language and notifications), the tray icon, About Sextant, cluster settings, where the files live |
 | [Troubleshooting](Troubleshooting) | Common problems and what to do about them |
 | [Building from source](Building-from-source) | Requirements and commands to build and run Sextant |
-| [Development](Development) | Repository layout, checks, the test cluster, end-to-end tests, releases |
+| [Development](Development) | Repository layout, translations in code, checks, the test cluster, end-to-end tests, releases |
+| [Translating](Translating) | The interface languages, where the texts are, and how to correct a translation |
 
 ## Links
 

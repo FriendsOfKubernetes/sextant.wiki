@@ -46,7 +46,7 @@ On a very large cluster the page keeps at most 2000 objects with problems per ki
 | **Jobs** | Failed | yes |
 | **Volume claims** | Lost | yes |
 | | Pending | screen only |
-| **Certificates** (cert-manager) | Not ready (not while being issued), expiring within 14 days, expired | yes |
+| **Certificates** (cert-manager) | Not ready (not while being issued), issuance failed, expiring (within 14 days by default: **Settings → General → Notifications → Warn this many days before a certificate expires**), expired. TLS Secrets without cert-manager are not checked in the background: see [[cert-manager and certificates|cert-manager-and-certificates]] | yes |
 | **Flux** | Sources, Kustomizations and Helm Releases that are not ready (not while reconciling or waiting for a dependency) | yes |
 | **Argo CD** | Applications that are degraded or whose sync failed | yes |
 | **Gateway API** | Gateways, listeners and routes with a problem, as the [[Gateway API|Gateway-API]] section explains it | yes |

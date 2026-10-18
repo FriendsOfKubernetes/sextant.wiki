@@ -1,6 +1,6 @@
 # Using Sextant
 
-Contents: [Resource tables](#resource-tables) · [Command palette](#command-palette) · [Details](#details) · [Changing things](#changing-things) · [Rollout history and rollback](#rollout-history-and-rollback) · [Logs](#logs) · [Logs of several pods](#logs-of-several-pods) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Debug containers](#debug-containers) · [Copying files](#copying-files-to-and-from-a-container) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Problems and notifications](#problems-and-notifications) · [Events](#events) · [Gateway API](#gateway-api) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [AI agents](#ai-agents)
+Contents: [Resource tables](#resource-tables) · [Command palette](#command-palette) · [Details](#details) · [Related objects and the map](#related-objects-and-the-map) · [Changing things](#changing-things) · [Rollout history and rollback](#rollout-history-and-rollback) · [Logs](#logs) · [Logs of several pods](#logs-of-several-pods) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Debug containers](#debug-containers) · [Copying files](#copying-files-to-and-from-a-container) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Right-sizing](#right-sizing) · [Problems and notifications](#problems-and-notifications) · [Events](#events) · [Gateway API](#gateway-api) · [cert-manager and certificates](#cert-manager-and-certificates) · [Permissions (RBAC)](#permissions-rbac) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [AI agents](#ai-agents)
 
 ## Resource tables
 
@@ -8,17 +8,18 @@ The **Sections** tree on the left has a section per group of kinds:
 
 | Section | Contents |
 |---|---|
-| **Cluster** | **Overview**: nodes, pods and workloads by state, current CPU and memory, last-hour charts, warnings. **Problems**: everything that is red in the cluster on one page (see [[Problems and notifications|Problems-and-notifications]]); the section header shows how many problems need attention |
+| **Cluster** | **Overview**: nodes, pods and workloads by state, current CPU and memory, last-hour charts, warnings. **Problems**: everything that is red in the cluster on one page (see [[Problems and notifications|Problems-and-notifications]]); the section header shows how many problems need attention. **Map**: the objects of a namespace and how they relate (see [[Resource map|Resource-map]]) |
 | **Nodes** | Nodes |
-| **Workloads** | Pods, Deployments, Daemon Sets, Stateful Sets, Replica Sets, Jobs, Cron Jobs |
-| **Config** | Config Maps, Secrets, Resource Quotas, Limit Ranges, HPA, Pod Disruption Budgets, Priority Classes |
+| **Workloads** | Pods, Deployments, Daemon Sets, Stateful Sets, Replica Sets, Jobs, Cron Jobs, **Right-sizing** (see [[Right-sizing]]) |
+| **Config** | Config Maps, Secrets, Resource Quotas, Limit Ranges, HPA, Pod Disruption Budgets, Priority Classes, **TLS Certificates** (the TLS Secrets of the namespaces in view by expiry) |
 | **Network** | Services, Endpoints, Ingresses, Ingress Classes, Network Policies, **Port Forwarding** |
 | **Gateway API** | Gateway Classes, Gateways, HTTP, GRPC, TLS, TCP and UDP Routes, Reference Grants, Backend TLS Policies, Policies, **Request check**; shown only when the cluster serves the Gateway API (see [[Gateway API|Gateway-API]]) |
 | **Storage** | Persistent Volume Claims, Persistent Volumes, Storage Classes |
 | **Namespaces** | Namespaces |
 | **Events** | Events of the selected namespaces |
 | **Helm** | Charts and Releases |
-| **Access Control** | Service Accounts, Roles, Cluster Roles, Role Bindings, Cluster Role Bindings |
+| **Access Control** | Service Accounts, Roles, Cluster Roles, Role Bindings, Cluster Role Bindings, **Permissions** (who can do what; see [[RBAC: who can do what|RBAC]]) |
+| **cert-manager** | Certificates, Certificate Requests, Issuers, Cluster Issuers, Orders, Challenges; shown only when cert-manager is installed (see [[cert-manager and certificates|cert-manager-and-certificates]]) |
 | **Flux**, **Argo CD** | Their kinds, shown only when the tool is installed in the cluster (Sextant can install a missing one: see [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]) |
 | **Custom Resources** | Every CRD of the cluster, with its resources |
 
@@ -46,9 +47,19 @@ The palette reads only names, namespaces and labels, never specs or Secret value
 
 Click an object to open the details panel on the right: metadata (labels, annotations, owners), fields specific to the kind (a pod's containers, a service's ports, a node's capacity, an ingress's rules...), conditions, events and the YAML. References are links: from a pod to its owner, node, service account and volumes, and from a node, a service or a volume back. Pods with several containers show one container at a time, init containers first and marked, and their requests and limits next to current usage.
 
+Every object also has a **Related** tab: what would break if it were deleted, and the objects it uses and that use it (see [Related objects and the map](#related-objects-and-the-map)).
+
 At the top of the panel are the actions for the object: **Logs**, **Shell** (on a pod, or on a node: see [Shell on a node](#shell-on-a-node)), **Port forward…**, **Edit**, **Delete** and whatever else applies (Scale, Restart, Cordon, Drain, Trigger, Suspend).
 
 **Secrets** show their keys but not their values. A value is read from the cluster only when you press **Show** next to a key, and hidden again with **Hide**. The same applies to the YAML view of a Secret. Sextant does not keep Secret values in the table or in the watch.
+
+A TLS Secret also shows its **Certificate**: names, issuer, validity and days left, key, fingerprint and chain, read by Sextant's backend without the private key ever reaching the window (see [[cert-manager and certificates|cert-manager-and-certificates]]).
+
+## Related objects and the map
+
+The **Related** tab in every object's details starts with **If it is deleted**: what would be deleted with it, what would create it again, and what would fail ("3 pods mount it: restarted or new ones will fail to start", "1 route sends traffic to it"). Below are the related objects one hop both ways, grouped ("Owned by", "Mounted by", "Selects", "Sends traffic to"…), each coloured by health; open one, or expand it to follow the chain further.
+
+**Cluster → Map** draws the objects of up to three namespaces of the namespace filter, from routes and Ingresses through Services, workloads and pods to their configuration and claims, coloured like the Problems page; large groups such as "42 pods" expand on a click. See [[Resource map|Resource-map]].
 
 ## Changing things
 
@@ -154,6 +165,10 @@ Both show progress (bytes, and a percentage when the size is known) and can be c
 
 Sextant finds Prometheus in the cluster automatically. If yours is somewhere else, or you want a particular source for the current values, set it in the cluster's settings (see [[Settings]]). Without any source, metrics columns show `n/a` and a hint to open the cluster settings.
 
+## Right-sizing
+
+**Workloads → Right-sizing** compares each container's requests and limits with its usage over the last day or 7 days from Prometheus and suggests new values, with findings such as **CPU over-provisioned**, **Memory near limit** or **OOMKilled recently**; **Copy resources YAML** copies the suggestion. Deployments, Stateful Sets, Daemon Sets and pods show the same in their details. Nothing is changed in the cluster. See [[Right-sizing]].
+
 ## Problems and notifications
 
 The **Problems** page in the **Cluster** section lists everything that is red in the cluster, and Sextant can tell you with a desktop notification when something starts to fail. Notifications can be turned off completely, per kind of problem, per cluster or for an hour. See [[Problems and notifications|Problems-and-notifications]].
@@ -165,6 +180,14 @@ The **Events** page lists events of the selected namespaces with type, reason, m
 ## Gateway API
 
 When the cluster serves the Gateway API, a **Gateway API** section lists Gateway classes, Gateways, routes, ReferenceGrants and policies, with a problem counter and an **Only problems** filter. Details explain broken listeners and routes in plain words and offer the ReferenceGrant a cross-namespace reference needs; a Gateway has a **Topology** tab; **Request check** shows where a request would go and why. Services, TLS Secrets and policy targets show the Gateways and routes that use them. See [[Gateway API|Gateway-API]].
+
+## cert-manager and certificates
+
+When cert-manager is installed, a **cert-manager** section lists Certificates, Certificate Requests, Issuers, Cluster Issuers, Orders and Challenges with their readiness explained in plain words, and the details show the issuance chain Certificate → Certificate Request → Order → Challenge. Any TLS Secret shows its certificate, and **Config → TLS Certificates** lists the TLS Secrets of the namespaces in view, the soonest to expire first. How many days ahead a certificate counts as expiring is a setting (14 by default). See [[cert-manager and certificates|cert-manager-and-certificates]].
+
+## Permissions (RBAC)
+
+**Access Control → Permissions** shows what a user, group or service account may do (a verbs × resources matrix that names the binding and rule behind every cell), **who can** do a given action, and **Can I**, answered by the API server for you. Roles, bindings and service accounts explain their rules and grants in their details. See [[RBAC: who can do what|RBAC]].
 
 ## Helm
 

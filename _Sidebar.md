@@ -4,6 +4,10 @@
 - [[Installation]]
 - [[Getting started|Getting-started]]
 - [[Using Sextant|Using-Sextant]]
+- [[Right-sizing]]
+- [[Resource map|Resource-map]]
+- [[RBAC: who can do what|RBAC]]
+- [[cert-manager and certificates|cert-manager-and-certificates]]
 - [[Problems and notifications|Problems-and-notifications]]
 - [[Gateway API|Gateway-API]]
 - [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]
@@ -17,5 +21,6 @@
 
 - [[Building from source|Building-from-source]]
 - [[Development]]
+- [[Translating]]
 
 [Source code](https://github.com/FriendsOfKubernetes/sextant) · [Releases](https://github.com/FriendsOfKubernetes/sextant/releases) · [Roadmap](https://github.com/FriendsOfKubernetes/sextant/milestones)

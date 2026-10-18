@@ -12,7 +12,7 @@ This page is for people who change Sextant. To just build it, see [[Building fro
 | `src-tauri` | The desktop application (crate `sextant`): Tauri commands, events, the local terminal, window handling, and the MCP server (`src-tauri/src/mcp/`, `src-tauri/src/mcp_proxy.rs`). |
 | `src` | The interface: React + TypeScript + Vite. `src/api` is the only bridge to the backend. |
 | `src/features/<name>` | Vertical features, picked up automatically from their `index.ts`. |
-| `src/locales/<lang>/<namespace>.json` | Translations. A new language is a new directory. |
+| `src/locales/<lang>/<namespace>.json` | Interface texts: English (`en/`) is the source, every other language has the same keys. A new language is a new directory. Rules: `src/locales/TRANSLATING.md`. |
 | `scripts/` | The test cluster, fixtures, and checks used by CI. |
 | `e2e/` | End-to-end tests of the whole window (WebdriverIO + tauri-driver). |
 | `docs/` | Architecture, decision records, the README screenshot. |
@@ -22,13 +22,24 @@ Dependencies point one way: `src/` (React) → `src-tauri/` (the `sextant` crate
 ### Conventions worth knowing
 
 - Names in code are English.
-- Every interface string is a key in `src/locales/en/<namespace>.json`; string literals in JSX are forbidden by eslint.
+- Every interface string is a key in `src/locales/<lang>/<namespace>.json`; string literals in JSX are forbidden by eslint. **A new or changed string goes into every language in the same change**: `src/locales/locales.test.ts` fails otherwise (see [Translations](#translations)).
 - `@tauri-apps/*` may be imported only inside `src/api/`.
 - Types that cross the boundary are `#[serde(rename_all = "camelCase")]` plus `ts-rs`; the generated TypeScript in `src/api/generated/` is never edited by hand: run `npm run gen:types` and commit the result. Command and event names are written by hand in `src-tauri/src/lib.rs`, `src/api/commands.ts` and `src-tauri/tests/commands.rs`.
 - Anything long-lived (a subscription, a stream, a session, a port forward) must live in `AppState` so that disconnecting a cluster and closing the window stop it.
 - All kube errors go through `error::kube_error`, which removes exec-plugin secrets; Secret values are removed in the core and sent to the interface only on explicit request.
 - `sextant-core` must not depend on `tauri` or `portable-pty` (checked by `scripts/check-core-deps.mjs`).
 - Code must work on Linux, macOS and Windows; CI runs on all three.
+
+## Translations
+
+The interface is translated into 13 languages besides English (see [[Translating]] for the list and how to report a bad translation). For code changes this means:
+
+- Add the English text to `src/locales/en/<namespace>.json` **and** the same key to every other `src/locales/<lang>/` directory. `npx vitest run src/locales/locales.test.ts` checks the files, keys, `{{placeholders}}`, `$t(…)` nesting, tag-like text, empty texts and plural forms of every language against English.
+- Counts use plural keys: English `_one` and `_other`; every other language exactly its CLDR forms (`_one`/`_few`/`_many`/`_other` for ru, uk, pl; `_one`/`_many`/`_other` for fr, es, it, pt-BR; `_other` for zh-CN, zh-TW, ja, ko). Every form keeps `{{count}}`.
+- One key per whole sentence: never glue keys or `count + " pods"` together; a list goes into one placeholder, joined by `formatList` from `src/i18n/format.ts`, which also formats dates and numbers in the interface language.
+- Kubernetes kinds and API terms stay English in every language; the glossary in [`src/locales/TRANSLATING.md`](https://github.com/FriendsOfKubernetes/sextant/blob/main/src/locales/TRANSLATING.md) fixes the common words.
+
+Corrections from native speakers are welcome as issues or pull requests that change the JSON files.
 
 ## Checks
 
