@@ -34,6 +34,15 @@ Right-click a cluster in the rail and choose **Settings**.
 | **AI agent access** | What agents connected through the MCP server may do in this cluster: **Off** (default), **Read-only**, **Read + write (no delete)**, **Full** or **Custom** rules. See [MCP server](MCP-server). |
 | **GitOps** | Whether **Flux** and **Argo CD** are installed in this cluster (**Installed** / **Partly installed** / **Not installed**), and **Install Flux…** / **Install Argo CD…** for a missing one. Needs a connected cluster. See [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]. |
 
+## Settings on pages
+
+Two pages keep their own settings, also saved in `settings.json`:
+
+| Page | Setting | Default |
+|---|---|---|
+| **Cluster → Timeline** | **Keep between restarts**: save each cluster's recorded changes in a file on this computer (`timeline/` in the data folder) and load them at the next start. Unticking it removes all saved timeline files. Secret values are never recorded. See [[Change timeline|Change-timeline]]. | off |
+| **Cluster → Cleanup** → **Settings…** | **Offer ConfigMaps nothing seems to use**, **Offer Secrets nothing seems to use** (with a warning that Sextant cannot see every reference); **Namespaces never checked**; **Offer only objects older than this, in days**, per rule. See [[Cleanup]]. | ConfigMaps and Secrets off; excluded `cert-manager`, `flux-system`, `argocd`, `ingress-nginx`, `istio-system`, `monitoring`, `local-path-storage`; 7 days (ConfigMaps and Secrets, Services, finished Pods and Jobs), 30 days (claims, volumes, empty namespaces) |
+
 ## The tray icon and closing the window
 
 While Sextant runs it shows an icon in the system tray: the notification area on Windows, the menu bar on macOS, and on Linux the tray of a StatusNotifier (AppIndicator) host. On Windows and macOS its tooltip is "Sextant". On macOS the icon is a monochrome template image that follows the menu bar's colors. The icon's menu has:
@@ -87,12 +96,13 @@ Sextant has no account and no server. Everything stays on your computer, in two 
 
 | File | Folder | What it holds |
 |---|---|---|
-| `settings.json` | settings | Theme, language (`system` or a language code), whether closing the window keeps Sextant in the tray, editor scheme, `helm` path, node shell image, default debug container image, notification settings (on/off, categories turned off and opt-in categories turned on, clusters turned off, muted until, certificate warning days), the clusters chosen for **All clusters**, kubeconfig sources, per-cluster settings (names, colors, icons, Prometheus, agent access rules, change preview), window size, MCP on/off and port, installed extensions and the permissions you granted them |
+| `settings.json` | settings | Theme, language (`system` or a language code), whether closing the window keeps Sextant in the tray, editor scheme, `helm` path, node shell image, default debug container image, notification settings (on/off, categories turned off and opt-in categories turned on, clusters turned off, muted until, certificate warning days), the clusters chosen for **All clusters**, whether the change timeline is kept between restarts, the Cleanup page's settings (excluded namespaces, ages, whether ConfigMaps and Secrets are offered), kubeconfig sources, per-cluster settings (names, colors, icons, Prometheus, agent access rules, change preview), window size, MCP on/off and port, installed extensions and the permissions you granted them |
 | `mcp-token` | settings | The MCP token (readable only by you on Linux and macOS) |
 | `kubeconfigs/` | data | Private copies of pasted kubeconfigs, and `cloud-aws.yaml`, `cloud-gcp.yaml`, `cloud-azure.yaml` with the cloud clusters you added (addresses and certificate authorities, no credentials; readable only by you on Linux and macOS) |
 | `mcp-audit.jsonl` | data | The agent activity log (last 2000 entries) |
 | `extensions/`, `extensions-data/` | data | Installed extensions (`<id>/<version>/`) and each extension's own data (`<id>.json`); see [Extensions](Extensions#where-the-files-are) |
 | `extensions-audit.jsonl` | data | The extension activity log (last 2000 entries) |
+| `timeline/` | data | Only when **Keep between restarts** is on: one file per cluster with its recorded changes (at most 8 MB each, no Secret values); removed when you turn it off. See [[Change timeline|Change-timeline]] |
 
 Temporary files: Sextant gives the local terminal and `helm` a private single-context kubeconfig in your system's temporary folder (named `sextant-kubeconfig-…`, readable only by you), which is removed when the session ends; leftovers after a crash are cleaned up at the next start.
 

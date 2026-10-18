@@ -22,6 +22,10 @@
 - **Upgrade readiness**: before a Kubernetes upgrade, the deprecated and removed API versions still used by your objects, Helm releases, Argo CD and Flux, and the version skew to resolve.
 - **Security posture**: workloads checked against the Pod Security Standards with the exact field and a fix to copy, what each namespace's Pod Security labels would reject, and Trivy Operator's vulnerability reports.
 - **Resource map**: a **Related** tab on every object that says what would break if you deleted it and what uses it, and a map of a namespace coloured by health.
+- **Change timeline**: what changed before it broke — every change of the objects Sextant watches, field by field, with the program that made it and the problems that began soon after, plus what the cluster keeps from before; Secret values never recorded, kept between restarts only if you choose.
+- **Cleanup**: objects that look unused or left over, each with the reason and what deleting it would touch, deleted only after a confirmation and a fresh check of each object; when in doubt, nothing is offered, and ConfigMaps and Secrets only if you turn them on.
+- **Autoscaling insights**: why an HPA did or did not scale, by the controller's own formula; why a Pending pod has no node; what KEDA, Karpenter and Cluster Autoscaler decided.
+- **Network connectivity**: "can pod A reach pod B?" from NetworkPolicies and Cilium and Calico policies, with the deciding rule for each side; "Unknown" rather than a wrong "Allowed".
 - **RBAC, who can do what**: a subject's effective permissions as a matrix that names the binding behind every cell, "who can delete Secrets here", and "Can I" answered by the API server.
 - **cert-manager and certificates**: Certificates, requests, issuers and ACME orders explained in plain words with the issuance chain, and the certificate inside any TLS Secret with its expiry, read without the private key ever leaving Sextant's backend.
 - **Gateway API**: Gateways, listeners and routes with their status explained in plain words, a topology per Gateway, the ReferenceGrant a cross-namespace reference needs, and a request check that shows where a request goes and why.
@@ -44,6 +48,10 @@
 | [Security posture](Security-posture) | Pod Security Standards findings and fixes, namespace labels, "added at admission", Trivy Operator reports, the Security problem category |
 | [Right-sizing](Right-sizing) | Requests and limits against real usage, how recommendations and findings are made |
 | [Resource map](Resource-map) | The Related tab, what a deletion would break, the Map page |
+| [Change timeline](Change-timeline) | What changed, when and by which program; history before Sextant; problems after a change; keeping the timeline between restarts |
+| [Cleanup](Cleanup) | Unused and left-over objects, **what is never offered for deletion and why**, the safe bulk deletion, its settings |
+| [Autoscaling](Autoscaling) | The HPA scaling decision, why a Pod is not scheduled, Karpenter, Cluster Autoscaler, KEDA |
+| [Connectivity](Connectivity) | Can pod A reach pod B: the check, Allowed / Denied / Unknown, the policy map, Cilium and Calico, what counts as unknown |
 | [RBAC: who can do what](RBAC) | Effective permissions of a subject, who can do an action, Can I, the RBAC rules as Sextant reads them |
 | [cert-manager and certificates](cert-manager-and-certificates) | The cert-manager section, the issuance chain, the certificate in TLS Secrets, the TLS certificates page, the expiry warning |
 | [Problems and notifications](Problems-and-notifications) | The Problems page, what counts as a problem, desktop notifications and **how to turn them off** |
@@ -52,7 +60,7 @@
 | [MCP server](MCP-server) | Connecting AI agents: setup, per-cluster permissions, confirmations, the tool list, dry runs, security |
 | [Extensions](Extensions) | Installing extensions from a file, a GitHub release or a folder; permissions and consent, confirmations, the activity log, security |
 | [Writing extensions](Writing-extensions) | For authors: the SDK and template, the manifest, contributions, the API, packaging and publishing, two examples |
-| [Settings](Settings) | Application settings (including language and notifications), the tray icon, About Sextant, cluster settings, where the files live |
+| [Settings](Settings) | Application settings (including language and notifications), the timeline and Cleanup page settings, the tray icon, About Sextant, cluster settings, where the files live |
 | [Troubleshooting](Troubleshooting) | Common problems and what to do about them |
 | [Building from source](Building-from-source) | Requirements and commands to build and run Sextant |
 | [Development](Development) | Repository layout, translations in code, checks, the test cluster, end-to-end tests, releases |

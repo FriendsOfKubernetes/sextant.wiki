@@ -1,6 +1,6 @@
 # Using Sextant
 
-Contents: [Resource tables](#resource-tables) · [Command palette](#command-palette) · [Details](#details) · [Related objects and the map](#related-objects-and-the-map) · [Changing things](#changing-things) · [Change preview](#change-preview) · [Rollout history and rollback](#rollout-history-and-rollback) · [Logs](#logs) · [Logs of several pods](#logs-of-several-pods) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Debug containers](#debug-containers) · [Copying files](#copying-files-to-and-from-a-container) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Right-sizing](#right-sizing) · [Problems and notifications](#problems-and-notifications) · [Security posture](#security-posture) · [Upgrade readiness](#upgrade-readiness) · [All clusters](#all-clusters) · [Events](#events) · [Gateway API](#gateway-api) · [cert-manager and certificates](#cert-manager-and-certificates) · [Permissions (RBAC)](#permissions-rbac) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [AI agents](#ai-agents)
+Contents: [Resource tables](#resource-tables) · [Command palette](#command-palette) · [Details](#details) · [Related objects and the map](#related-objects-and-the-map) · [Changing things](#changing-things) · [Change preview](#change-preview) · [Rollout history and rollback](#rollout-history-and-rollback) · [Logs](#logs) · [Logs of several pods](#logs-of-several-pods) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Debug containers](#debug-containers) · [Copying files](#copying-files-to-and-from-a-container) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Right-sizing](#right-sizing) · [Problems and notifications](#problems-and-notifications) · [Security posture](#security-posture) · [Upgrade readiness](#upgrade-readiness) · [All clusters](#all-clusters) · [Change timeline](#change-timeline) · [Cleanup](#cleanup) · [Autoscaling](#autoscaling) · [Network connectivity](#network-connectivity) · [Events](#events) · [Gateway API](#gateway-api) · [cert-manager and certificates](#cert-manager-and-certificates) · [Permissions (RBAC)](#permissions-rbac) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [AI agents](#ai-agents)
 
 ## Resource tables
 
@@ -189,6 +189,22 @@ The **Problems** page in the **Cluster** section lists everything that is red in
 ## All clusters
 
 **All clusters** at the top of the cluster rail shows up to 10 clusters on one page: a health card each, pods, workloads and Warning events across them, and **Find by name** in all of them. It connects a cluster only when you click **Connect**. See [[All clusters|All-clusters]].
+
+## Change timeline
+
+**Cluster → Timeline** lists what changed in the chosen namespaces — field by field, when, and which program made it (its field manager) — with the problems and Warning events that began soon after each change; every object has a **Changes** tab with its own. Sextant records changes of the objects its open views watch, without extra watches; what happened before it was running comes from what the cluster keeps (field managers, rollout revisions, Helm revisions) and is marked **Partial**. Secret values are never recorded, and the timeline is kept between restarts only if you tick **Keep between restarts**. See [[Change timeline|Change-timeline]].
+
+## Cleanup
+
+**Cluster → Cleanup** lists objects that look unused or left over — claims no Pod mounts, Released volumes, Services without endpoints, old ReplicaSets, finished Pods and Jobs, empty namespaces, and, only if you turn them on, ConfigMaps and Secrets nothing refers to — with the reason and what deleting each would touch. **Delete selected** lists every object, checks each one again right before deleting it and deletes it only if it is still the object you confirmed. When in doubt, an object is not offered; the page explains [what it never offers and why](Cleanup#what-sextant-will-never-offer-for-deletion-and-why). See [[Cleanup]].
+
+## Autoscaling
+
+A HorizontalPodAutoscaler's details explain its **Scaling decision**: each metric against its target and the replicas it asks for by the controller's formula, what holds it (tolerance, maxReplicas, a behavior policy, stabilization, a missing metric or request), in plain words. A Pending pod gets **Why the Pod is not scheduled** (the scheduler's message, a check against each node, and what Karpenter or Cluster Autoscaler did); nodes, NodePools and NodeClaims show Karpenter's and Cluster Autoscaler's decisions; KEDA and Karpenter get sidebar sections when installed. See [[Autoscaling]].
+
+## Network connectivity
+
+**Network → Connectivity** answers "can this pod reach that pod (or Service, or address) on this port?" from the cluster's NetworkPolicies and Cilium and Calico policies, with the policy and rule that decide each side, a DNS check and a per-namespace policy map. What the objects cannot decide is **Unknown**, never **Allowed**. Policies have an **In plain words** section and pods a **Network policies** section. See [[Connectivity]].
 
 ## Events
 
