@@ -70,6 +70,8 @@ Right-click a cluster (or use its menu) for **Open**, **Connect** / **Reconnect*
 
 If the connection fails, the window says "Cannot connect to <name>" with the reason and a **Reconnect** button. A slow cluster shows how many seconds the attempt has taken. See [[Troubleshooting]] for common causes.
 
+A cluster behind a proxy is reached through the `proxy-url` of its kubeconfig entry, as with kubectl: `http://`, `https://` or `socks5://` (the SOCKS proxy resolves host names; write `socks5://`, not `socks5h://`). See [[Troubleshooting]] for an example.
+
 ## The window
 
 The layout will look familiar if you have used Lens.

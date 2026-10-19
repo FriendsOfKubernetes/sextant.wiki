@@ -12,7 +12,7 @@ Contents: [Turning notifications off](#turning-notifications-off) · [The Proble
 |---|---|
 | **all notifications, for good** | Untick **Show desktop notifications about new problems in connected clusters**. Nothing is watched for notifications any more; the Problems page still works. |
 | **all notifications for an hour** | Press **Mute for 1 hour**: in **Settings → General → Notifications**, under **Recent notifications** on the Problems page, or on a notification itself where your system shows its buttons. **Unmute** ends it early. |
-| **one kind of problem** | Under **Notify about**, untick the category: **Nodes**, **Pods**, **Workloads**, **Jobs**, **Volume claims**, **Certificates**, **Flux**, **Argo CD** or **Gateway API**. **Security**, **Credentials** and **Disk almost full** are the other way round: off until you tick them. |
+| **one kind of problem** | Under **Notify about**, untick the category: **Nodes**, **Pods**, **Workloads**, **Jobs**, **Volume claims**, **Certificates**, **Flux**, **Argo CD**, **Gateway API** or **Service mesh**. **Security**, **Credentials** and **Disk almost full** are the other way round: off until you tick them. |
 | **one cluster** (a noisy development cluster) | Under **Clusters**, untick it. A cluster turned off here never notifies. |
 | **notifications from Sextant at the system level** | Use your system's notification settings (Windows: Settings → System → Notifications; macOS: System Settings → Notifications; Linux: your desktop's notification settings or do-not-disturb). Sextant uses the system's notification service, so the system's do-not-disturb applies too. |
 
@@ -26,7 +26,7 @@ The settings are kept in `settings.json` under `notifications` (see [Settings](S
 
 Open **Cluster → Problems** in the sections tree (or type `problems` in the [command palette](Using-Sextant#command-palette)). It lists the problems of the open cluster:
 
-- **grouped** by category (nodes, pods, workloads, jobs, volume claims, certificates, Flux, Argo CD, Gateway API, Warning events) and then by namespace; each row has the reason, the message, how long ago it began, and a link to the object's details;
+- **grouped** by category (nodes, pods, workloads, jobs, volume claims, certificates, Flux, Argo CD, Gateway API, service mesh, Warning events) and then by namespace; each row has the reason, the message, how long ago it began, and a link to the object's details;
 - **filtered** by the namespace selector at the top, like any table;
 - **Security findings** turns on the **Security** category (off by default): Baseline Pod Security violations of workloads, see [[Security posture|Security-posture]]; it is the same setting as **Security** under **Notify about**;
 - **Only new since…** hides what began before your mark; **Mark all as seen** moves the mark to now (the first visit sets it);
@@ -51,12 +51,13 @@ On a very large cluster the page keeps at most 2000 objects with problems per ki
 | **Flux** | Sources, Kustomizations and Helm Releases that are not ready (not while reconciling or waiting for a dependency) | yes |
 | **Argo CD** | Applications that are degraded or whose sync failed | yes |
 | **Gateway API** | Gateways, listeners and routes with a problem, as the [[Gateway API|Gateway-API]] section explains it | yes |
+| **Service mesh** | Istio configuration mistakes: unknown hosts, missing DestinationRules, subsets or Gateways, TLS modes against STRICT mTLS, conflicting VirtualServices (see [[Service mesh|Service-mesh]]) | yes |
 | **Security** (off by default) | Workloads and Pods that violate the Baseline Pod Security Standard; see [[Security posture|Security-posture]] | yes, once turned on |
 | **Credentials** (off by default) | Kubeconfig credentials (a client certificate, a JWT or OIDC token) that expire within the warning days (**Settings → Clusters → Kubeconfig → Warn about credentials expiring within (days)**, 14 by default) or have expired, read from the kubeconfig without connecting; also for clusters that are not connected. See [[Kubeconfig management|Kubeconfig-management]] | yes, once turned on (not listed on the Problems page; the badge on the cluster icon is shown either way) |
 | **Disk almost full** (off by default) | PersistentVolumeClaims at or over the warning (85 %) or critical (95 %) level of space or inodes (**Settings → General → Notifications → Volume usage**), read once a minute from the kubelets or Prometheus; see [[Storage]] | yes, once turned on, once per level |
 | **Warning events** | Every Warning event | screen only |
 
-States that often heal by themselves count only after a short grace (2 to 5 minutes), so a pod that is pending for a few seconds is not a problem. Cert-manager, Flux, Argo CD and Gateway API are watched only when the cluster has them.
+States that often heal by themselves count only after a short grace (2 to 5 minutes), so a pod that is pending for a few seconds is not a problem. Cert-manager, Flux, Argo CD, Gateway API and Istio are watched only when the cluster has them.
 
 ## When you get a notification
 

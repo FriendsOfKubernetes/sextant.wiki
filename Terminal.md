@@ -29,6 +29,8 @@ The bar above a terminal tab has **Split right** and **Split down**. Choose what
 |---|---|
 | Ctrl+Shift+Left / Right / Up / Down | Move the focus to the pane in that direction |
 | Arrow keys on a focused divider | Resize the panes on both sides of it |
+| Ctrl+Shift+E | Leave the terminal: the focus moves to its dock tab (see [[Accessibility]]) |
+| Ctrl+Shift+C / Ctrl+Shift+V | Copy the selection / paste |
 
 ## Snippets
 

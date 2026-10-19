@@ -8,7 +8,7 @@ Open **Settings** with the gear at the bottom of the cluster rail, the **Setting
 
 | Section | What it does |
 |---|---|
-| **Appearance** | **Theme**: System (follows your operating system), Light or Dark. **Language**: **System (…)** (the default) follows the language of your operating system — the brackets say which one that is now — or English when Sextant has no translation for it; or choose a language, each listed under its own name: English, Russian, Ukrainian, German, French, Spanish, Portuguese (Brazil), Italian, Polish, Turkish, Chinese (Simplified and Traditional), Japanese or Korean. The change applies at once, to the tray menu and desktop notifications too. Kubernetes kinds and terms (Pod, Deployment, namespace) stay in English in every language. Found a bad translation? See [[Translating]]. |
+| **Appearance** | **Theme**: System (follows your operating system), Light or Dark. **Language**: **System (…)** (the default) follows the language of your operating system — the brackets say which one that is now — or English when Sextant has no translation for it; or choose a language, each listed under its own name: English, Russian, Ukrainian, German, French, Spanish, Portuguese (Brazil), Italian, Polish, Turkish, Chinese (Simplified and Traditional), Japanese or Korean. The change applies at once, to the tray menu and desktop notifications too. Kubernetes kinds and terms (Pod, Deployment, namespace) stay in English in every language. Found a bad translation? See [[Translating]]. Animations follow your system's reduced-motion setting, and Ctrl+= / Ctrl+- / Ctrl+0 zoom the window (not saved); see [[Accessibility]]. |
 | **Window** | **Closing the window keeps Sextant in the tray** (off by default). See [The tray icon and closing the window](#the-tray-icon-and-closing-the-window). |
 | **Notifications** | Desktop notifications about new problems in connected clusters (on by default): the global switch **Show desktop notifications about new problems in connected clusters**, **Mute for 1 hour** / **Unmute**, **Notify about** (one checkbox per kind of problem; **Security** — Baseline Pod Security violations — is off until you tick it, and the same setting shows them on the Problems page: see [[Security posture|Security-posture]]; **Credentials** — kubeconfig credentials that expire soon or have expired, see [[Kubeconfig management|Kubeconfig-management]] — is off until you tick it too; **Disk almost full** — PersistentVolumeClaims nearly out of space or inodes, see [[Storage]] — is off until you tick it as well), **Clusters** (untick a cluster so it never notifies) and **Warn this many days before a certificate expires** (default 14, from 1 to 365; saved when you press Enter or leave the field), which decides when a certificate counts as expiring on the problems screen, in notifications and in the certificate views (see [[cert-manager and certificates|cert-manager-and-certificates]]). **Volume usage**: **Almost full from this percent used** (default 85) and **Critically full from this percent used** (default 95), for space and inodes alike; they colour the **Usage** of claims and decide when **Disk almost full** counts a claim as a problem. See [[Problems and notifications|Problems-and-notifications]], which also explains how to turn them off at the system level. |
 | **Editor** | **Color scheme** of YAML in the editor, the details panel and Helm: Auto (One Dark in the dark theme, GitHub Light in the light theme), One Dark, GitHub Dark, GitHub Light, Dracula, Nord, Solarized Dark, Solarized Light. |
@@ -36,11 +36,12 @@ Right-click a cluster in the rail and choose **Settings**.
 
 ## Settings on pages
 
-Two pages keep their own settings, also saved in `settings.json`:
+Some pages keep their own settings, also saved in `settings.json`:
 
 | Page | Setting | Default |
 |---|---|---|
 | **Cluster → Timeline** | **Keep between restarts**: save each cluster's recorded changes in a file on this computer (`timeline/` in the data folder) and load them at the next start. Unticking it removes all saved timeline files. Secret values are never recorded. See [[Change timeline|Change-timeline]]. | off |
+| **Compare with…** and **Cluster → Compare namespaces** | **Ignored paths of <kind>**: field paths left out of every comparison of that kind, at most 50 per kind (`compare.ignorePaths`). See [[Compare and drift|Compare]]. | none |
 | **Cluster → Cleanup** → **Settings…** | **Offer ConfigMaps nothing seems to use**, **Offer Secrets nothing seems to use** (with a warning that Sextant cannot see every reference); **Namespaces never checked**; **Offer only objects older than this, in days**, per rule. See [[Cleanup]]. | ConfigMaps and Secrets off; excluded `cert-manager`, `flux-system`, `argocd`, `ingress-nginx`, `istio-system`, `monitoring`, `local-path-storage`; 7 days (ConfigMaps and Secrets, Services, finished Pods and Jobs), 30 days (claims, volumes, empty namespaces) |
 
 ## The tray icon and closing the window
@@ -120,6 +121,7 @@ If `settings.json` cannot be read or parsed, Sextant copies it to `settings.json
 |---|---|
 | `KUBECONFIG` | Where Sextant reads clusters from (every file in the list), instead of `~/.kube/config` |
 | `SHELL` | The shell of the local terminal on Linux and macOS (otherwise `/bin/sh`) |
+| `HTTPS_PROXY`, `https_proxy` | The proxy for clusters whose kubeconfig entry has no `proxy-url` (see [[Troubleshooting]]) |
 | `XDG_CONFIG_HOME`, `XDG_DATA_HOME` | Move the settings and data folders on Linux; handy for a throwaway profile |
 
 Sextant sends no telemetry. Apart from your clusters (and Argo CD, through the cluster), the only servers it contacts are GitHub's: for the update check, which you can turn off in **Settings → Updates**, and, only when you open **Install Flux…** or **Install Argo CD…**, for the list of versions and the manifest (see [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]).

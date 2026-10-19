@@ -9,7 +9,8 @@
 - **Clusters from your kubeconfig**: `KUBECONFIG`, `~/.kube/config`, files you add and kubeconfig text you paste; several clusters connected at once.
 - **Kubeconfig management**: rename a context, set its default namespace, duplicate it for another namespace, delete it, or merge files — always previewed, with a backup and an atomic write, and only in files you allow (`~/.kube/config` is untouched until you do); a warning before a client certificate or token expires, and a check of every kubeconfig you add.
 - **Cloud clusters**: find your Amazon EKS, Google GKE and Azure AKS clusters through the `aws`, `gcloud` and `az` you already use, and add them in a few clicks.
-- **Every resource in live tables**: workloads, config, network, storage, namespaces, events, access control, nodes and custom resources, kept up to date by watches.
+- **Every resource in live tables**: workloads, config, network, storage, namespaces, events, access control, nodes and custom resources, kept up to date by watches — also on very large clusters: rows show while a long list loads, label and field filters run on the API server, and each table keeps at most 20 000 objects.
+- **Accessible**: everything works from the keyboard and with screen readers, contrast is checked in both themes, motion follows your system, and the window zooms with Ctrl+= / Ctrl+-.
 - **Details and YAML**: metadata, kind-specific fields, conditions, events, links between objects, a YAML editor with conflict detection.
 - **A YAML editor that knows your cluster**: completion of fields and allowed values, unknown fields, wrong types and missing required fields underlined as you type, documentation on hover and **Explain** (F1), from the cluster's own schema — custom resources included.
 - **Saved views, favourites and workspaces**: save a table with its filters, label selector, sort and columns; pin objects and views; switch between groups of clusters; export and import them without credentials.
@@ -31,9 +32,11 @@
 - **Change timeline**: what changed before it broke — every change of the objects Sextant watches, field by field, with the program that made it and the problems that began soon after, plus what the cluster keeps from before; Secret values never recorded, kept between restarts only if you choose.
 - **Cleanup**: objects that look unused or left over, each with the reason and what deleting it would touch, deleted only after a confirmation and a fresh check of each object; when in doubt, nothing is offered, and ConfigMaps and Secrets only if you turn them on.
 - **Autoscaling insights**: why an HPA did or did not scale, by the controller's own formula; why a Pending pod has no node; what KEDA, Karpenter and Cluster Autoscaler decided.
+- **Compare and drift**: an object next to its twin in another cluster or namespace, its last-applied configuration or its Helm release's manifest, without the noise the server adds; two namespaces compared kind by kind; Secrets compared by hash inside Sextant, values shown only when you ask.
 - **Network connectivity**: "can pod A reach pod B?" from NetworkPolicies and Cilium and Calico policies, with the deciding rule for each side; "Unknown" rather than a wrong "Allowed".
 - **RBAC, who can do what**: a subject's effective permissions as a matrix that names the binding behind every cell, "who can delete Secrets here", and "Can I" answered by the API server.
 - **cert-manager and certificates**: Certificates, requests, issuers and ACME orders explained in plain words with the issuance chain, and the certificate inside any TLS Secret with its expiry, read without the private key ever leaving Sextant's backend.
+- **Service mesh**: Istio and Linkerd objects explained in plain words, where a request goes through VirtualServices and DestinationRules, who may call a workload under its AuthorizationPolicies ("Cannot tell" rather than a wrong "Allowed"), its mTLS mode, whether a pod is in the mesh, and Istio configuration mistakes.
 - **Gateway API**: Gateways, listeners and routes with their status explained in plain words, a topology per Gateway, the ReferenceGrant a cross-namespace reference needs, and a request check that shows where a request goes and why.
 - **Helm, Flux and Argo CD**: releases, charts and values; Flux sources, Kustomizations and HelmReleases; Argo CD applications with sync and diff. Missing Flux or Argo CD can be installed from their official manifests, with a preview and a confirmation.
 - **An MCP server for AI agents**: let Claude Code, Claude Desktop or Cursor look at your clusters, with rules you set per cluster, confirmations in the window and an activity log.
@@ -67,11 +70,15 @@
 | [RBAC: who can do what](RBAC) | Effective permissions of a subject, who can do an action, Can I, the RBAC rules as Sextant reads them |
 | [cert-manager and certificates](cert-manager-and-certificates) | The cert-manager section, the issuance chain, the certificate in TLS Secrets, the TLS certificates page, the expiry warning |
 | [Problems and notifications](Problems-and-notifications) | The Problems page, what counts as a problem, desktop notifications and **how to turn them off** |
+| [Service mesh](Service-mesh) | Istio and Linkerd sections, request routing, who may call a workload, mTLS, mesh membership, mesh problems, assumptions |
+| [Compare and drift](Compare) | Compare with…, what is left out, ignored paths, drift from last-applied and Helm, Secrets by hash, comparing namespaces |
 | [Gateway API](Gateway-API) | Gateways, routes and policies, explained problems, topology, the request check and the hostname map |
 | [Installing Flux and Argo CD](Installing-Flux-and-Argo-CD) | Installing them into a cluster from the app: sources and checks, rights, the preview, progress, partial installs, removing them by hand |
 | [MCP server](MCP-server) | Connecting AI agents: setup, per-cluster permissions, confirmations, the tool list, dry runs, security |
 | [Extensions](Extensions) | Installing extensions from a file, a GitHub release or a folder; permissions and consent, confirmations, the activity log, security |
 | [Writing extensions](Writing-extensions) | For authors: the SDK and template, the manifest, contributions, the API, packaging and publishing, two examples |
+| [Large clusters](Large-clusters) | How Sextant stays responsive with tens of thousands of objects: lists in parts, limits, server-side filters, measurements |
+| [Accessibility](Accessibility) | Keyboard shortcuts, tables, dialogs, the dock and the terminal (Ctrl+Shift+E), screen readers, contrast, reduced motion, zoom |
 | [Settings](Settings) | Application settings (including language and notifications), the timeline and Cleanup page settings, the tray icon, About Sextant, cluster settings, where the files live |
 | [Troubleshooting](Troubleshooting) | Common problems and what to do about them |
 | [Building from source](Building-from-source) | Requirements and commands to build and run Sextant |

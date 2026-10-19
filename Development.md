@@ -68,7 +68,7 @@ npm run check:version                  # the version is the same everywhere
 1. **Core, without a cluster:** unit tests next to the code; tests that need HTTP use a fake API server (`crates/sextant-core/src/fake_api.rs`, test builds only).
 2. **Core, against a real cluster:** `crates/sextant-core/tests/<feature>.rs` against the kind test cluster below.
 3. **Commands:** `src-tauri/tests/commands.rs` calls every Tauri command on a mock runtime, isolated from your `KUBECONFIG` and `~/.kube/config`.
-4. **Interface:** Vitest with Testing Library, with the backend replaced by `mockBackend` from `src/api`.
+4. **Interface:** Vitest with Testing Library, with the backend replaced by `mockBackend` from `src/api`. Accessibility is part of it: `src/test/a11y.test.tsx` and `src/test/a11y-pages.test.tsx` run [axe](https://github.com/dequelabs/axe-core) over the main screens and every registered page (`axeViolations` from `src/test/axe.ts`; add a check for a new screen), `src/test/keyboard.test.tsx` covers the keyboard model, and `src/styles/contrast.test.ts` computes the WCAG contrast of the theme colours (a new colour is a token in `src/styles/global.css`, in both themes). Measurements for very large clusters: see [[Large clusters|Large-clusters]].
 5. **The whole window:** `e2e/`.
 
 Integration tests that need a cluster are **skipped without `SEXTANT_TEST_KUBECONFIG`** and then count as passed: a green `cargo test --workspace` without a cluster says nothing about the cluster.

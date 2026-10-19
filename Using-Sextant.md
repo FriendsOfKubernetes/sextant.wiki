@@ -1,6 +1,6 @@
 # Using Sextant
 
-Contents: [Resource tables](#resource-tables) · [Saved views, favourites and workspaces](#saved-views-favourites-and-workspaces) · [Command palette](#command-palette) · [Details](#details) · [Related objects and the map](#related-objects-and-the-map) · [Changing things](#changing-things) · [The YAML editor](#the-yaml-editor) · [Change preview](#change-preview) · [Rollout history and rollback](#rollout-history-and-rollback) · [Logs](#logs) · [Logs of several pods](#logs-of-several-pods) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Panes, snippets and broadcast](#panes-snippets-and-broadcast) · [Debug containers](#debug-containers) · [Copying files](#copying-files-to-and-from-a-container) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Storage](#storage) · [Right-sizing](#right-sizing) · [Cost](#cost) · [Problems and notifications](#problems-and-notifications) · [Security posture](#security-posture) · [Upgrade readiness](#upgrade-readiness) · [All clusters](#all-clusters) · [Change timeline](#change-timeline) · [Cleanup](#cleanup) · [Autoscaling](#autoscaling) · [Network connectivity](#network-connectivity) · [Events](#events) · [Gateway API](#gateway-api) · [cert-manager and certificates](#cert-manager-and-certificates) · [Permissions (RBAC)](#permissions-rbac) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [Managing your kubeconfig](#managing-your-kubeconfig) · [AI agents](#ai-agents)
+Contents: [Resource tables](#resource-tables) · [Saved views, favourites and workspaces](#saved-views-favourites-and-workspaces) · [Command palette](#command-palette) · [Details](#details) · [Related objects and the map](#related-objects-and-the-map) · [Changing things](#changing-things) · [The YAML editor](#the-yaml-editor) · [Change preview](#change-preview) · [Rollout history and rollback](#rollout-history-and-rollback) · [Logs](#logs) · [Logs of several pods](#logs-of-several-pods) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Panes, snippets and broadcast](#panes-snippets-and-broadcast) · [Debug containers](#debug-containers) · [Copying files](#copying-files-to-and-from-a-container) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Storage](#storage) · [Right-sizing](#right-sizing) · [Cost](#cost) · [Problems and notifications](#problems-and-notifications) · [Security posture](#security-posture) · [Upgrade readiness](#upgrade-readiness) · [All clusters](#all-clusters) · [Change timeline](#change-timeline) · [Cleanup](#cleanup) · [Autoscaling](#autoscaling) · [Network connectivity](#network-connectivity) · [Events](#events) · [Gateway API](#gateway-api) · [Service mesh](#service-mesh) · [Compare and drift](#compare-and-drift) · [Keyboard and accessibility](#keyboard-and-accessibility) · [cert-manager and certificates](#cert-manager-and-certificates) · [Permissions (RBAC)](#permissions-rbac) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [Managing your kubeconfig](#managing-your-kubeconfig) · [AI agents](#ai-agents)
 
 ## Resource tables
 
@@ -8,12 +8,13 @@ The **Sections** tree on the left has a section per group of kinds:
 
 | Section | Contents |
 |---|---|
-| **Cluster** | **Overview**: nodes, pods and workloads by state, current CPU and memory, last-hour charts, warnings. **Problems**: everything that is red in the cluster on one page (see [[Problems and notifications|Problems-and-notifications]]); the section header shows how many problems need attention. **Map**: the objects of a namespace and how they relate (see [[Resource map|Resource-map]]). **Security**: workloads against the Pod Security Standards (see [[Security posture|Security-posture]]). **Upgrade readiness**: deprecated and removed API versions in use and version skew before a Kubernetes upgrade (see [[Upgrade readiness|Upgrade-readiness]]) |
+| **Cluster** | **Overview**: nodes, pods and workloads by state, current CPU and memory, last-hour charts, warnings. **Problems**: everything that is red in the cluster on one page (see [[Problems and notifications|Problems-and-notifications]]); the section header shows how many problems need attention. **Map**: the objects of a namespace and how they relate (see [[Resource map|Resource-map]]). **Security**: workloads against the Pod Security Standards (see [[Security posture|Security-posture]]). **Upgrade readiness**: deprecated and removed API versions in use and version skew before a Kubernetes upgrade (see [[Upgrade readiness|Upgrade-readiness]]). **Compare namespaces**: two namespaces, in the same or different clusters, kind by kind (see [[Compare and drift|Compare]]) |
 | **Nodes** | Nodes |
 | **Workloads** | Pods, Deployments, Daemon Sets, Stateful Sets, Replica Sets, Jobs, Cron Jobs, **Right-sizing** (see [[Right-sizing]]) |
 | **Config** | Config Maps, Secrets, Resource Quotas, Limit Ranges, HPA, Pod Disruption Budgets, Priority Classes, **TLS Certificates** (the TLS Secrets of the namespaces in view by expiry) |
 | **Network** | Services, Endpoints, Ingresses, Ingress Classes, Network Policies, **Port Forwarding** |
 | **Gateway API** | Gateway Classes, Gateways, HTTP, GRPC, TLS, TCP and UDP Routes, Reference Grants, Backend TLS Policies, Policies, **Request check**; shown only when the cluster serves the Gateway API (see [[Gateway API|Gateway-API]]) |
+| **Istio**, **Linkerd** | Their configuration kinds and, for Istio, **Request routing**; shown only when the mesh's kinds are served (see [[Service mesh|Service-mesh]]) |
 | **Storage** | Persistent Volume Claims, Persistent Volumes, Storage Classes |
 | **Namespaces** | Namespaces |
 | **Events** | Events of the selected namespaces |
@@ -27,10 +28,12 @@ The **Sections** tree on the left has a section per group of kinds:
 Tables update live through Kubernetes watches, so a pod that restarts or a deployment that rolls out changes in front of you, and they stay smooth with thousands of rows. Sextant handles clusters where you can list only some namespaces: it shows what you may see and says where permission is missing.
 
 - **Namespaces:** the selector at the top right filters by one or several namespaces ("All namespaces" by default).
-- **Search:** type a name, a namespace, or a label such as `app=web`.
+- **Search:** type a name, a namespace, or a label such as `app=web`. Label terms (`app=web`, `tier!=db`, `app=` for "has the label") and terms on fields the API server can filter by (`status.phase=Running`, `spec.nodeName=node-1` for pods, `metadata.name=web` for any kind) are sent to the API server a moment after you stop typing, so only matching objects are downloaded; other words search the rows in the window.
 - **Sort:** click a column header.
 - **Columns** come from the kind; for custom resources they come from the CRD's `additionalPrinterColumns`. CPU and memory columns appear in the pod and node tables when metrics are available (see [Metrics](#metrics)).
 - **Row actions:** the **⋮** button on a row opens the actions for that kind. Tick rows to act on several at once (for example delete).
+- **Keyboard:** Tab reaches the table once; ↑/↓, Home/End and Page Up/Down move between rows, Enter opens the details, Space ticks the row, Shift+F10 or the context-menu key opens its actions (see [[Accessibility]]).
+- **Big lists:** the first rows show while a long list is still loading ("Loading… N so far"), a table keeps at most 20 000 objects ("Showing the first 20000 of M"), and before listing more than 10 000 objects of a kind in all namespaces it asks first. The sidebar shows how many objects the kinds of an open section have. See [[Large clusters|Large-clusters]].
 
 Custom resources, including ones installed after you connected (Flux, Argo CD, any operator), show up without reconnecting.
 
@@ -238,6 +241,18 @@ The **Events** page lists events of the selected namespaces with type, reason, m
 ## Gateway API
 
 When the cluster serves the Gateway API, a **Gateway API** section lists Gateway classes, Gateways, routes, ReferenceGrants and policies, with a problem counter and an **Only problems** filter. Details explain broken listeners and routes in plain words and offer the ReferenceGrant a cross-namespace reference needs; a Gateway has a **Topology** tab; **Request check** shows where a request would go and why. Services, TLS Secrets and policy targets show the Gateways and routes that use them. See [[Gateway API|Gateway-API]].
+
+## Service mesh
+
+With Istio or Linkerd installed, their sections list the mesh objects explained in plain words; **Istio → Request routing** shows where a request goes, and the **Service mesh** section of a pod or workload says whether it is in the mesh, which mTLS mode applies and who may call it. Read-only; see [[Service mesh|Service-mesh]].
+
+## Compare and drift
+
+**Compare with…** in any object's actions puts it next to the same or another object in another cluster or namespace, its last-applied configuration, or its Helm release's manifest, with server-written fields left out and your own ignored paths. **Cluster → Compare namespaces** compares two namespaces kind by kind. Secret values are compared by hash inside Sextant until you click **Show values**. See [[Compare and drift|Compare]].
+
+## Keyboard and accessibility
+
+Everything works from the keyboard: tables, dialogs, the dock and the terminal (Ctrl+Shift+E leaves a terminal), with a visible focus ring, screen-reader labels and announcements, contrast checked in both themes, reduced motion when your system asks for it, and Ctrl+= / Ctrl+- / Ctrl+0 to zoom. See [[Accessibility]] for all keys.
 
 ## cert-manager and certificates
 

@@ -27,8 +27,21 @@ The cluster does not have that API (an older cluster, or the CRD is not installe
 **A new CRD (Flux, Argo CD, an operator) does not appear.**
 It should appear within a second or two without reconnecting. If it does not, **Reconnect** the cluster.
 
+**The cluster is reachable only through a proxy.**
+Put the proxy in the kubeconfig's cluster entry, as for kubectl:
+
+```yaml
+clusters:
+  - name: prod
+    cluster:
+      server: https://10.0.0.1:6443
+      proxy-url: socks5://127.0.0.1:1080   # or http://proxy.corp:3128, https://proxy.corp:3129
+```
+
+`http://` and `https://` proxies (with `user:password@` in the URL if they need a login) and `socks5://` proxies work. With `socks5://` the proxy resolves the cluster's host name, as `socks5h://` does in kubectl — write `socks5://`: Sextant does not accept the `socks5h://` spelling. A cluster entry without `proxy-url` uses the `HTTPS_PROXY` (or `https_proxy`) environment variable Sextant was started with; `NO_PROXY` is not used. An SSH tunnel opened with `ssh -D 1080 bastion` is a SOCKS5 proxy on `127.0.0.1:1080`. The proxy is used for everything of that cluster: tables, logs, shells and port forwards.
+
 **Everything is slow, or the first load takes long.**
-On a big cluster (hundreds of CRDs, thousands of pods) the first discovery takes time; the built-in kinds open without waiting for it. A line "The cluster is slow to respond" with a seconds counter means the API server is answering slowly. Sextant retries `429`, `503` and `504` answers a few times by itself. Narrowing the namespace selector makes tables lighter.
+On a big cluster (hundreds of CRDs, thousands of pods) the first discovery takes time; the built-in kinds open without waiting for it. A line "The cluster is slow to respond" with a seconds counter means the API server is answering slowly. Sextant retries `429`, `503` and `504` answers a few times by itself. Narrowing the namespace selector makes tables lighter, and label or field terms in the search box (`app=web`, `status.phase=Pending`) are applied by the API server. A table keeps at most 20 000 objects and asks before listing more than 10 000 in all namespaces; see [[Large clusters|Large-clusters]].
 
 ## Cloud clusters
 
