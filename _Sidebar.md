@@ -4,6 +4,8 @@
 - [[Installation]]
 - [[Getting started|Getting-started]]
 - [[Using Sextant|Using-Sextant]]
+- [[Views and workspaces|Views-and-workspaces]]
+- [[Kubeconfig management|Kubeconfig-management]]
 - [[All clusters|All-clusters]]
 - [[Safe apply (Preview changes)|Safe-apply]]
 - [[Upgrade readiness|Upgrade-readiness]]

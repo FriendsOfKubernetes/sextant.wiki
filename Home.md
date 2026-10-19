@@ -7,9 +7,11 @@
 ## What it does
 
 - **Clusters from your kubeconfig**: `KUBECONFIG`, `~/.kube/config`, files you add and kubeconfig text you paste; several clusters connected at once.
+- **Kubeconfig management**: rename a context, set its default namespace, duplicate it for another namespace, delete it, or merge files — always previewed, with a backup and an atomic write, and only in files you allow (`~/.kube/config` is untouched until you do); a warning before a client certificate or token expires, and a check of every kubeconfig you add.
 - **Cloud clusters**: find your Amazon EKS, Google GKE and Azure AKS clusters through the `aws`, `gcloud` and `az` you already use, and add them in a few clicks.
 - **Every resource in live tables**: workloads, config, network, storage, namespaces, events, access control, nodes and custom resources, kept up to date by watches.
 - **Details and YAML**: metadata, kind-specific fields, conditions, events, links between objects, a YAML editor with conflict detection.
+- **Saved views, favourites and workspaces**: save a table with its filters, label selector, sort and columns; pin objects and views; switch between groups of clusters; export and import them without credentials.
 - **Command palette**: Ctrl+K (Cmd+K) to jump to any section, page, setting or cluster, find an object by name and run its actions.
 - **Safe apply**: **Preview changes** shows what the API server would store before a save, an apply or a Helm upgrade — a server-side dry run with defaults, webhooks and validation, Secret values never shown — and production-named clusters ask for it every time.
 - **Changes**: edit, create from multi-document YAML, delete, scale, restart, cordon, drain, trigger and suspend CronJobs; a rollout history with a side-by-side diff of revisions and **Roll back** like `kubectl rollout undo`.
@@ -40,7 +42,9 @@
 | Page | What is in it |
 |---|---|
 | [Installation](Installation) | Installers for Linux, macOS and Windows, unsigned installers, optional tools, updates |
-| [Getting started](Getting-started) | Where Sextant finds clusters, adding a kubeconfig or cloud clusters (EKS, GKE, AKS), connecting, the layout |
+| [Getting started](Getting-started) | Where Sextant finds clusters, adding a kubeconfig (and the check before adding) or cloud clusters (EKS, GKE, AKS), connecting, the layout |
+| [Views and workspaces](Views-and-workspaces) | Saved views, favourites (pins), workspaces, export and import, **what is never exported** |
+| [Kubeconfig management](Kubeconfig-management) | **How Sextant writes your kubeconfig safely**, Allow Sextant to edit, renaming, namespaces, duplicating and deleting contexts, merging files, credential expiry, the check when adding |
 | [Using Sextant](Using-Sextant) | Tables, the command palette, details, editing, the change preview, rollout history and rollback, logs (also of several pods), shells (containers and nodes), debug containers, copying files, port forwarding, metrics, right-sizing, related objects and the map, cert-manager, permissions, Helm, Flux, Argo CD |
 | [Safe apply (Preview changes)](Safe-apply) | The server-side dry run before saving, applying YAML and Helm upgrades or installs, the per-cluster setting, Secrets, agent dry runs |
 | [All clusters](All-clusters) | The overview of several clusters: choosing and connecting them, health cards, tables across clusters, find by name |

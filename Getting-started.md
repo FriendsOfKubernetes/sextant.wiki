@@ -8,8 +8,9 @@ Sextant reads the same kubeconfig as `kubectl`:
 2. kubeconfig files you **add** from disk;
 3. kubeconfig text you **paste**;
 4. clusters you **find in the cloud** (Amazon EKS, Google GKE, Azure AKS), which Sextant keeps in a kubeconfig of its own (see [Cloud clusters](#cloud-clusters-eks-gke-aks)).
+5. kubeconfig files you **merge** into Sextant's own `merged.yaml` (see [[Kubeconfig management|Kubeconfig-management]]).
 
-Every **context** is one entry in the cluster list on the left of the window ("the cluster rail"). Two contexts that point to the same server are two clusters. Sextant never changes your kubeconfig. Client certificates, tokens, basic authentication and exec plugins (cloud CLIs such as `aws`, `gke-gcloud-auth-plugin` or `kubelogin`) are supported.
+Every **context** is one entry in the cluster list on the left of the window ("the cluster rail"). Two contexts that point to the same server are two clusters. Sextant does not change `~/.kube/config` or any other kubeconfig of yours unless you turn on **Allow Sextant to edit** for that file, and then only after showing you a preview, with a backup before every write (see [[Kubeconfig management|Kubeconfig-management]]). Client certificates, tokens, basic authentication and exec plugins (cloud CLIs such as `aws`, `gke-gcloud-auth-plugin` or `kubelogin`) are supported.
 
 If no kubeconfig is found, the welcome screen says "No clusters found" and lists the paths it checked.
 
@@ -23,7 +24,9 @@ Press **+** (Add cluster) in the cluster rail, below your clusters:
 - **Paste kubeconfig** takes the text of a kubeconfig. Sextant keeps a private copy in its data folder (see [[Settings]]).
 - **From cloud** finds the clusters of your cloud account and adds the ones you tick. See the next section.
 
-To remove a source, open **Settings → Kubeconfig** and press **Remove** next to it. Removing a file only forgets it (the file stays on disk); removing a pasted source deletes the private copy. `KUBECONFIG` and `~/.kube/config` cannot be removed here.
+**Sextant checks a kubeconfig before adding it**, without connecting: that it is valid YAML and a kubeconfig, that every context's cluster and user exist, that server addresses are URLs, that certificates are valid and named files exist, that credentials have not expired, and that the login program of an exec plugin is installed (it is looked up, never run). If something is wrong, the **Kubeconfig check** dialog lists it per context, with **Check connection** to try a context once, and **Add anyway** to add the file regardless. A kubeconfig without problems is added at once. See [Checking a kubeconfig when you add it](Kubeconfig-management#checking-a-kubeconfig-when-you-add-it).
+
+To remove a source, open **Settings → Clusters → Kubeconfig** and press **Remove** next to it. Removing a file only forgets it (the file stays on disk); removing a pasted or merged source deletes Sextant's private copy. `KUBECONFIG` and `~/.kube/config` cannot be removed here.
 
 If one file cannot be read or parsed, the clusters from the other files still work, and the problem is shown next to the source in the cluster rail and in Settings. Fix the file and press **Refresh kubeconfig**.
 
@@ -63,7 +66,7 @@ To remove cloud clusters, open **Settings → Kubeconfig** and press **Remove** 
 
 Click a cluster to open it; Sextant connects. The dot on its icon shows the state: disconnected, connecting, connected or connection failed. Several clusters can be connected at the same time.
 
-Right-click a cluster (or use its menu) for **Open**, **Connect** / **Reconnect**, **Disconnect**, **Settings** and **Change icon…**, and, for a connected cluster that has no Flux or Argo CD, **Install Flux…** and **Install Argo CD…** (see [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]). Disconnecting closes everything that cluster had open: watches, logs, shells and port forwards.
+Right-click a cluster (or use its menu) for **Open**, **Connect** / **Reconnect**, **Disconnect**, **Settings** and **Change icon…**, the kubeconfig changes **Rename context…**, **Set default namespace…**, **Duplicate with namespace…** and **Delete context…** (see [[Kubeconfig management|Kubeconfig-management]]), and, for a connected cluster that has no Flux or Argo CD, **Install Flux…** and **Install Argo CD…** (see [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]). Disconnecting closes everything that cluster had open: watches, logs, shells and port forwards.
 
 If the connection fails, the window says "Cannot connect to <name>" with the reason and a **Reconnect** button. A slow cluster shows how many seconds the attempt has taken. See [[Troubleshooting]] for common causes.
 
@@ -73,8 +76,8 @@ The layout will look familiar if you have used Lens.
 
 | Area | What it is |
 |---|---|
-| **Cluster rail** (far left) | Your clusters, each with its own icon, color and state dot. The button at the bottom expands it to show names, and **Settings** is the gear at the bottom. |
-| **Sections** (left) | The tree of kinds and pages of the selected cluster: Cluster, Nodes, Workloads, Config, Network, Storage, Namespaces, Events, Helm, Access Control, Flux, Argo CD and Custom Resources. Flux and Argo CD appear only in clusters where they are installed. |
+| **Cluster rail** (far left) | The workspace button at the top (see [[Views and workspaces|Views-and-workspaces]]), then your clusters, each with its own icon, color and state dot, and a badge when its credentials expire soon. The button at the bottom expands it to show names, and **Settings** is the gear at the bottom. |
+| **Sections** (left) | Your favourites and saved views of this cluster at the top, if you have any, then the tree of kinds and pages of the selected cluster: Cluster, Nodes, Workloads, Config, Network, Storage, Namespaces, Events, Helm, Access Control, Flux, Argo CD and Custom Resources. Flux and Argo CD appear only in clusters where they are installed. |
 | **Main view** | The table of the selected kind, or a page such as the cluster overview. |
 | **Details panel** (right) | Opens when you click an object. |
 | **Dock** (bottom) | Tabs for logs, shells, the local terminal and YAML editors. |

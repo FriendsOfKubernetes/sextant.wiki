@@ -12,13 +12,13 @@ Contents: [Turning notifications off](#turning-notifications-off) · [The Proble
 |---|---|
 | **all notifications, for good** | Untick **Show desktop notifications about new problems in connected clusters**. Nothing is watched for notifications any more; the Problems page still works. |
 | **all notifications for an hour** | Press **Mute for 1 hour**: in **Settings → General → Notifications**, under **Recent notifications** on the Problems page, or on a notification itself where your system shows its buttons. **Unmute** ends it early. |
-| **one kind of problem** | Under **Notify about**, untick the category: **Nodes**, **Pods**, **Workloads**, **Jobs**, **Volume claims**, **Certificates**, **Flux**, **Argo CD** or **Gateway API**. **Security** is the other way round: off until you tick it. |
+| **one kind of problem** | Under **Notify about**, untick the category: **Nodes**, **Pods**, **Workloads**, **Jobs**, **Volume claims**, **Certificates**, **Flux**, **Argo CD** or **Gateway API**. **Security** and **Credentials** are the other way round: off until you tick them. |
 | **one cluster** (a noisy development cluster) | Under **Clusters**, untick it. A cluster turned off here never notifies. |
 | **notifications from Sextant at the system level** | Use your system's notification settings (Windows: Settings → System → Notifications; macOS: System Settings → Notifications; Linux: your desktop's notification settings or do-not-disturb). Sextant uses the system's notification service, so the system's do-not-disturb applies too. |
 
 During **Mute for 1 hour**, what would have been shown is still listed under **Recent notifications** on the Problems page (marked "muted"), so you can catch up later. A category or cluster turned off, or notifications turned off altogether, is not watched for notifications at all, so nothing is recorded for it; its problems are still on the Problems page.
 
-Notifications only ever cover **clusters you have connected** in this run of Sextant. A cluster you never open sends nothing, and Sextant never connects a cluster just to watch it.
+Notifications only ever cover **clusters you have connected** in this run of Sextant. A cluster you never open sends nothing, and Sextant never connects a cluster just to watch it. The one exception is the opt-in **Credentials** category: it comes from your kubeconfig file, not from the cluster, so it covers every cluster of your kubeconfig sources (except clusters you turned off) without connecting any.
 
 The settings are kept in `settings.json` under `notifications` (see [Settings](Settings#where-sextant-keeps-its-files)).
 
@@ -52,6 +52,7 @@ On a very large cluster the page keeps at most 2000 objects with problems per ki
 | **Argo CD** | Applications that are degraded or whose sync failed | yes |
 | **Gateway API** | Gateways, listeners and routes with a problem, as the [[Gateway API|Gateway-API]] section explains it | yes |
 | **Security** (off by default) | Workloads and Pods that violate the Baseline Pod Security Standard; see [[Security posture|Security-posture]] | yes, once turned on |
+| **Credentials** (off by default) | Kubeconfig credentials (a client certificate, a JWT or OIDC token) that expire within the warning days (**Settings → Clusters → Kubeconfig → Warn about credentials expiring within (days)**, 14 by default) or have expired, read from the kubeconfig without connecting; also for clusters that are not connected. See [[Kubeconfig management|Kubeconfig-management]] | yes, once turned on (not listed on the Problems page; the badge on the cluster icon is shown either way) |
 | **Warning events** | Every Warning event | screen only |
 
 States that often heal by themselves count only after a short grace (2 to 5 minutes), so a pod that is pending for a few seconds is not a problem. Cert-manager, Flux, Argo CD and Gateway API are watched only when the cluster has them.

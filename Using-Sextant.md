@@ -1,6 +1,6 @@
 # Using Sextant
 
-Contents: [Resource tables](#resource-tables) · [Command palette](#command-palette) · [Details](#details) · [Related objects and the map](#related-objects-and-the-map) · [Changing things](#changing-things) · [Change preview](#change-preview) · [Rollout history and rollback](#rollout-history-and-rollback) · [Logs](#logs) · [Logs of several pods](#logs-of-several-pods) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Debug containers](#debug-containers) · [Copying files](#copying-files-to-and-from-a-container) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Right-sizing](#right-sizing) · [Problems and notifications](#problems-and-notifications) · [Security posture](#security-posture) · [Upgrade readiness](#upgrade-readiness) · [All clusters](#all-clusters) · [Change timeline](#change-timeline) · [Cleanup](#cleanup) · [Autoscaling](#autoscaling) · [Network connectivity](#network-connectivity) · [Events](#events) · [Gateway API](#gateway-api) · [cert-manager and certificates](#cert-manager-and-certificates) · [Permissions (RBAC)](#permissions-rbac) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [AI agents](#ai-agents)
+Contents: [Resource tables](#resource-tables) · [Saved views, favourites and workspaces](#saved-views-favourites-and-workspaces) · [Command palette](#command-palette) · [Details](#details) · [Related objects and the map](#related-objects-and-the-map) · [Changing things](#changing-things) · [Change preview](#change-preview) · [Rollout history and rollback](#rollout-history-and-rollback) · [Logs](#logs) · [Logs of several pods](#logs-of-several-pods) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Debug containers](#debug-containers) · [Copying files](#copying-files-to-and-from-a-container) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Right-sizing](#right-sizing) · [Problems and notifications](#problems-and-notifications) · [Security posture](#security-posture) · [Upgrade readiness](#upgrade-readiness) · [All clusters](#all-clusters) · [Change timeline](#change-timeline) · [Cleanup](#cleanup) · [Autoscaling](#autoscaling) · [Network connectivity](#network-connectivity) · [Events](#events) · [Gateway API](#gateway-api) · [cert-manager and certificates](#cert-manager-and-certificates) · [Permissions (RBAC)](#permissions-rbac) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [Managing your kubeconfig](#managing-your-kubeconfig) · [AI agents](#ai-agents)
 
 ## Resource tables
 
@@ -34,10 +34,15 @@ Tables update live through Kubernetes watches, so a pod that restarts or a deplo
 
 Custom resources, including ones installed after you connected (Flux, Argo CD, any operator), show up without reconnecting.
 
+## Saved views, favourites and workspaces
+
+Set a table up — namespaces, search, **Only problems**, a label selector, sort, the columns shown (the **Columns** menu in the header) — and press **Save view** in its header to keep it under a name, for this cluster or for all clusters. Saved views and pinned objects (**Pin to favourites** in any object's actions) appear above the sections and in the command palette. A **workspace** ("prod", "staging") shows only its clusters in the rail; switching it never connects or disconnects anything. **Export…** and **Import…** move them to another computer: clusters are named by kubeconfig path and context only, and credentials, tokens and extensions are never exported. See [[Views and workspaces|Views-and-workspaces]].
+
 ## Command palette
 
 Press **Ctrl+K** (**Cmd+K** on macOS) anywhere to open the command palette. Inside a text field, a terminal or the YAML editor, Ctrl+K belongs to them, so there use **Ctrl+Shift+K** (**Cmd+Shift+K**). Press the shortcut again or **Esc** to close it.
 
+- **Saved views** and **Favourites**: your views and pins (of the open cluster, or of the workspace's clusters when none is open).
 - **Go to**: sections and pages of the open cluster (for example `pods`, `problems`, `port forwarding`), **Settings** tabs, and other clusters (switch to a connected one, or connect it).
 - **Find objects by name**: start typing and the palette lists matching objects of the open cluster, grouped by kind. It searches the common kinds (pods, workloads, jobs, services, ingresses, config maps, secrets, nodes, namespaces, volume claims, Gateways and HTTPRoutes, Flux and Argo CD objects) and the kind of the table you have open. To search another kind, start with its name or short name: `cm web`, `deploy api`, `crd:` (a colon works too). **Search all kinds** searches every kind the cluster has. Kinds you may not list are skipped.
 - **Act on an object**: **Enter** opens its details; **Tab** lists its actions (Logs, Shell, Restart, Delete…), and running one asks the same confirmation as the button would. **Shift+Tab** goes back.
@@ -251,6 +256,10 @@ Argo CD is not in the cluster? Right-click the cluster and choose **Install Argo
 ## Cluster icons and colors
 
 Each cluster has an icon and a color in the cluster rail. The default is a color with the initials of the cluster name. In the cluster's settings (right-click the cluster → **Settings**, or **Change icon…**) you can set a display name, a color label, one or two letters or an emoji, or a picture (PNG, JPEG, SVG or WebP, up to 5 MB). **Reset icon** returns to the initials. The button at the bottom of the rail widens it to show cluster names.
+
+## Managing your kubeconfig
+
+Right-click a cluster for **Rename context…**, **Set default namespace…**, **Duplicate with namespace…** and **Delete context…**; **Settings → Clusters → Kubeconfig** has **Merge files…**. Each change is previewed, written only after you confirm, with a backup of the file and an atomic write, and only to files you allowed with **Allow Sextant to edit** (Sextant's own files always). A badge on a cluster's icon warns when its client certificate or token expires soon. See [[Kubeconfig management|Kubeconfig-management]].
 
 ## AI agents
 
