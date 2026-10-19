@@ -11,15 +11,19 @@
 - **Cloud clusters**: find your Amazon EKS, Google GKE and Azure AKS clusters through the `aws`, `gcloud` and `az` you already use, and add them in a few clicks.
 - **Every resource in live tables**: workloads, config, network, storage, namespaces, events, access control, nodes and custom resources, kept up to date by watches.
 - **Details and YAML**: metadata, kind-specific fields, conditions, events, links between objects, a YAML editor with conflict detection.
+- **A YAML editor that knows your cluster**: completion of fields and allowed values, unknown fields, wrong types and missing required fields underlined as you type, documentation on hover and **Explain** (F1), from the cluster's own schema — custom resources included.
 - **Saved views, favourites and workspaces**: save a table with its filters, label selector, sort and columns; pin objects and views; switch between groups of clusters; export and import them without credentials.
 - **Command palette**: Ctrl+K (Cmd+K) to jump to any section, page, setting or cluster, find an object by name and run its actions.
 - **Safe apply**: **Preview changes** shows what the API server would store before a save, an apply or a Helm upgrade — a server-side dry run with defaults, webhooks and validation, Secret values never shown — and production-named clusters ask for it every time.
 - **Changes**: edit, create from multi-document YAML, delete, scale, restart, cordon, drain, trigger and suspend CronJobs; a rollout history with a side-by-side diff of revisions and **Roll back** like `kubectl rollout undo`.
 - **Logs, shells and port forwarding**: container logs with search, the logs of all pods of a workload or a selector merged in one tab, a shell in any container, a shell on a node, a local terminal already pointed at the cluster, port forwards you can open in the browser.
+- **Terminal panes, snippets and broadcast**: split a terminal tab into up to 8 shells, type saved commands with the namespace, pod or cluster filled in and quoted for the shell, and send your input to several panes at once — only after you confirm.
 - **Debugging and files**: a debug container (busybox, netshoot or your image) for pods without a shell, as an ephemeral container or in a copy of the pod that Sextant removes for you; download and upload files and folders like `kubectl cp`.
 - **Problems and notifications**: one page with everything that is red in a cluster, and desktop notifications when something starts to fail, which you can turn off completely, per kind of problem, per cluster or for an hour.
 - **Metrics**: CPU and memory from metrics-server, last-hour charts from Prometheus.
 - **Right-sizing**: requests and limits against a day or a week of real usage from Prometheus, with a suggested `resources:` block per container and the waste and risks (throttling, OOM kills, memory near the limit) of every namespace.
+- **Storage**: how full each PersistentVolumeClaim is (space and inodes) with an optional "disk almost full" warning; VolumeSnapshots and Velero backups explained, and snapshots, restores to a new claim, namespace backups and restores created after a review, never overwriting anything.
+- **Cost**: with OpenCost or Kubecost in the cluster, what each namespace, workload, Pod, node or label value costs, split by resource with the idle cost, a monthly estimate per workload and the savings of its right-sizing recommendation.
 - **All clusters**: up to 10 clusters on one page with a health card each, pods, workloads and Warning events across them, and a search by name in all of them; nothing connects until you click.
 - **Upgrade readiness**: before a Kubernetes upgrade, the deprecated and removed API versions still used by your objects, Helm releases, Argo CD and Flux, and the version skew to resolve.
 - **Security posture**: workloads checked against the Pod Security Standards with the exact field and a fix to copy, what each namespace's Pod Security labels would reject, and Trivy Operator's vulnerability reports.
@@ -46,6 +50,10 @@
 | [Views and workspaces](Views-and-workspaces) | Saved views, favourites (pins), workspaces, export and import, **what is never exported** |
 | [Kubeconfig management](Kubeconfig-management) | **How Sextant writes your kubeconfig safely**, Allow Sextant to edit, renaming, namespaces, duplicating and deleting contexts, merging files, credential expiry, the check when adding |
 | [Using Sextant](Using-Sextant) | Tables, the command palette, details, editing, the change preview, rollout history and rollback, logs (also of several pods), shells (containers and nodes), debug containers, copying files, port forwarding, metrics, right-sizing, related objects and the map, cert-manager, permissions, Helm, Flux, Argo CD |
+| [YAML editor](YAML-editor) | Completion, problems, hover and Explain from the cluster's schema; where the schema comes from; without a schema |
+| [Terminal](Terminal) | Split panes, keyboard, snippets and their placeholders and quoting, **broadcast input and its safeguards** |
+| [Storage](Storage) | Volume usage and where it comes from, Disk almost full, volume snapshots, Velero backups and restores, **how the actions create objects** |
+| [Cost](Cost) | Costs from OpenCost or Kubecost: what you need, the Cost page, a workload's estimate and savings, how Sextant reaches the cost service, limits |
 | [Safe apply (Preview changes)](Safe-apply) | The server-side dry run before saving, applying YAML and Helm upgrades or installs, the per-cluster setting, Secrets, agent dry runs |
 | [All clusters](All-clusters) | The overview of several clusters: choosing and connecting them, health cards, tables across clusters, find by name |
 | [Upgrade readiness](Upgrade-readiness) | Deprecated and removed API versions in use, where they come from, served deprecated versions, version skew, the deprecation table |

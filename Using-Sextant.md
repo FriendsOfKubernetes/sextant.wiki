@@ -1,6 +1,6 @@
 # Using Sextant
 
-Contents: [Resource tables](#resource-tables) · [Saved views, favourites and workspaces](#saved-views-favourites-and-workspaces) · [Command palette](#command-palette) · [Details](#details) · [Related objects and the map](#related-objects-and-the-map) · [Changing things](#changing-things) · [Change preview](#change-preview) · [Rollout history and rollback](#rollout-history-and-rollback) · [Logs](#logs) · [Logs of several pods](#logs-of-several-pods) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Debug containers](#debug-containers) · [Copying files](#copying-files-to-and-from-a-container) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Right-sizing](#right-sizing) · [Problems and notifications](#problems-and-notifications) · [Security posture](#security-posture) · [Upgrade readiness](#upgrade-readiness) · [All clusters](#all-clusters) · [Change timeline](#change-timeline) · [Cleanup](#cleanup) · [Autoscaling](#autoscaling) · [Network connectivity](#network-connectivity) · [Events](#events) · [Gateway API](#gateway-api) · [cert-manager and certificates](#cert-manager-and-certificates) · [Permissions (RBAC)](#permissions-rbac) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [Managing your kubeconfig](#managing-your-kubeconfig) · [AI agents](#ai-agents)
+Contents: [Resource tables](#resource-tables) · [Saved views, favourites and workspaces](#saved-views-favourites-and-workspaces) · [Command palette](#command-palette) · [Details](#details) · [Related objects and the map](#related-objects-and-the-map) · [Changing things](#changing-things) · [The YAML editor](#the-yaml-editor) · [Change preview](#change-preview) · [Rollout history and rollback](#rollout-history-and-rollback) · [Logs](#logs) · [Logs of several pods](#logs-of-several-pods) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Panes, snippets and broadcast](#panes-snippets-and-broadcast) · [Debug containers](#debug-containers) · [Copying files](#copying-files-to-and-from-a-container) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Storage](#storage) · [Right-sizing](#right-sizing) · [Cost](#cost) · [Problems and notifications](#problems-and-notifications) · [Security posture](#security-posture) · [Upgrade readiness](#upgrade-readiness) · [All clusters](#all-clusters) · [Change timeline](#change-timeline) · [Cleanup](#cleanup) · [Autoscaling](#autoscaling) · [Network connectivity](#network-connectivity) · [Events](#events) · [Gateway API](#gateway-api) · [cert-manager and certificates](#cert-manager-and-certificates) · [Permissions (RBAC)](#permissions-rbac) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [Managing your kubeconfig](#managing-your-kubeconfig) · [AI agents](#ai-agents)
 
 ## Resource tables
 
@@ -83,6 +83,10 @@ The **Related** tab in every object's details starts with **If it is deleted**: 
 
 Changes made through Sextant are marked with the field manager `sextant`.
 
+## The YAML editor
+
+In **Edit** and **Create resource** the editor knows each kind's fields from the cluster's own schema: it completes field names and allowed values (Ctrl+Space), underlines unknown fields, wrong types, missing required fields and values that are not allowed, shows a field's documentation on hover, and **F1** opens **Explain**, like `kubectl explain`. It works for custom resources too, and stays a plain editor when the cluster publishes no schema. See [[YAML editor|YAML-editor]].
+
 ## Change preview
 
 **Preview changes** in the editor, in **Create resource** and in the Helm **Edit values** and **Install** dialogs shows what the API server would store, next to the live object, from a server-side dry run: defaults, admission webhooks and validation included, nothing changed. Each object is marked **New**, **Changed**, **Unchanged** or **Refused**; Secret values are never shown, only which keys would change. For Helm the release's current manifest is compared with the one Helm would apply. A cluster can ask for the preview before every such change (**Preview changes before applying** in its settings, on by default for clusters named like production). See [[Safe apply|Safe-apply]].
@@ -137,6 +141,14 @@ If the pod does not become `Running` within 60 seconds (the image cannot be pull
 
 **AI agents never get a node shell.** The MCP server cannot open one, and it refuses to run commands in a node shell pod whatever the cluster's access rules say. See [[MCP server|MCP-server]].
 
+### Panes, snippets and broadcast
+
+- **Split right** / **Split down** in a terminal tab's bar opens another shell beside the current one — the same kind, a local terminal, a container, a node or a debug container — up to 8 panes per tab. **Ctrl+Shift+Arrow** moves between panes; drag the divider to resize. Each pane is its own shell.
+- **Snippets** types a saved command into the focused pane: **Insert** without Enter, **Run** with it. `{{namespace}}`, `{{pod}}`, `{{container}}`, `{{cluster}}` and `{{context}}` are filled from the pane and quoted for its shell.
+- **Broadcast…** sends what you type to several panes you tick (at least two). Your first keystroke asks for a confirmation, and what you typed before confirming is not sent anywhere; panes of other clusters are listed apart.
+
+See [[Terminal]].
+
 ## Debug containers
 
 Many images have no shell (distroless, scratch), and a container that crashes on start cannot be entered at all. **Debug** starts a debug container with a shell and tools next to it, as `kubectl debug` does. It is in the header of each container in a pod's details, and in the toolbar of a container's shell tab.
@@ -175,9 +187,17 @@ Both show progress (bytes, and a percentage when the size is known) and can be c
 
 Sextant finds Prometheus in the cluster automatically. If yours is somewhere else, or you want a particular source for the current values, set it in the cluster's settings (see [[Settings]]). Without any source, metrics columns show `n/a` and a hint to open the cluster settings.
 
+## Storage
+
+The **Persistent Volume Claims** table has a **Usage** column, and claims and pods show how full each volume is (space and inodes), from the kubelets or Prometheus. **Disk almost full** can warn you on the Problems page and by notification (off until you turn it on). With the snapshot CRDs or Velero installed, the **Volume Snapshots** and **Velero** sections explain their objects, and **Create snapshot…**, **Restore to a new PVC…**, **Back up namespace…** and **Restore from this backup…** create one new object each after you review it — never changing an existing one. See [[Storage]].
+
 ## Right-sizing
 
 **Workloads → Right-sizing** compares each container's requests and limits with its usage over the last day or 7 days from Prometheus and suggests new values, with findings such as **CPU over-provisioned**, **Memory near limit** or **OOMKilled recently**; **Copy resources YAML** copies the suggestion. Deployments, Stateful Sets, Daemon Sets and pods show the same in their details. Nothing is changed in the cluster. See [[Right-sizing]].
+
+## Cost
+
+With OpenCost or Kubecost in the cluster, **Cluster → Cost** shows what each namespace, workload, Pod, node or label value cost over the last 24 hours, 7 or 30 days, split by resource, with the idle cost; Deployments, Stateful Sets and Daemon Sets show their cost, a monthly estimate and the estimated savings of their right-sizing recommendation. Read-only, through the API server; Sextant does not install either product. See [[Cost]].
 
 ## Problems and notifications
 

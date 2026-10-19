@@ -60,16 +60,19 @@ Limits: 500 views, 500 pins, 100 workspaces; names up to 120 characters.
 
 ## Export and import
 
-**Export…** writes a JSON file with your views, pins and workspaces, and the clusters they belong to **by reference**: the kubeconfig file path and the context name. It also carries the clusters' shareable settings: display name, colour, icon, namespace filter and **Preview changes**. Tick **Include agent access rules** to add each cluster's [MCP agent access rules](MCP-server) as well; they are left out otherwise.
+**Export…** writes a JSON file with your views, pins and workspaces, and the clusters they belong to **by reference**: the kubeconfig file path and the context name. It also carries the clusters' shareable settings: display name, colour, icon, namespace filter and **Preview changes**. Tick **Include agent access rules** to add each cluster's [MCP agent access rules](MCP-server) as well; they are left out otherwise. **Include terminal snippets** (ticked by default) adds your [terminal snippets](Terminal#snippets); they are exported exactly as written, so do not keep tokens or passwords in them.
 
 **Import…** opens a file chooser and reads only the file you pick (at most 1 MiB). Nothing is saved until you confirm:
 
 1. The file is checked strictly: an unknown field or a wrong value is reported by name and nothing is imported.
-2. The **Preview** lists each section — **Clusters**, **Views**, **Pins**, **Workspaces** — with each entry as **Added**, **Changed**, **Unchanged**, **Skipped** or **Missing on this computer**.
+2. The **Preview** lists each section — **Clusters**, **Views**, **Pins**, **Workspaces**, **Snippets** — with each entry as **Added**, **Changed**, **Unchanged**, **Skipped** or **Missing on this computer**.
 3. Each cluster of the file is matched to one of yours: **Same kubeconfig file and context** (an exact match), or **Matched by the context name only: it may be another cluster**. A cluster with no match is listed as missing; Sextant never creates clusters or kubeconfig entries. Views and pins of a missing cluster are skipped.
 4. **Replace entries that differ from mine** decides what happens to changed entries and cluster settings: without it, yours stay.
 5. **Apply the agent access rules from the file** is off by default. Agent access rules decide what AI agents may do in a cluster, so apply them only from a file you trust. They are **never** applied to a cluster matched by name only, whatever you tick.
-6. **Import** saves what the preview listed.
+6. A changed or added snippet is shown with its command, spaces and hidden characters made visible (**Here now:** and **From the file:**); a snippet with control, invisible or text-direction characters is refused.
+7. **Import** saves what the preview listed.
+
+Files exported by Sextant 0.13 (version 1) are still imported; they have no snippets.
 
 Sharing a file with a colleague works best when you both use the same kubeconfig paths and context names; otherwise its clusters show as missing.
 
@@ -82,6 +85,7 @@ An export file never contains:
 - the MCP server's token or settings;
 - extensions or the permissions you granted them;
 - agent access rules, unless you ticked **Include agent access rules**;
+- terminal snippets, if you untick **Include terminal snippets**;
 - notification, window and other application settings.
 
 ## When a context is renamed or deleted
