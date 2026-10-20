@@ -11,6 +11,7 @@
 - [[Kubeconfig management|Kubeconfig-management]]
 - [[All clusters|All-clusters]]
 - [[Set image|Set-image]]
+- [[Image files|Image-files]]
 - [[Safe apply (Preview changes)|Safe-apply]]
 - [[Upgrade readiness|Upgrade-readiness]]
 - [[Security posture|Security-posture]]

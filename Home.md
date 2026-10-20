@@ -7,7 +7,8 @@
 ## What it does
 
 - **Clusters from your kubeconfig**: `KUBECONFIG`, `~/.kube/config`, files you add and kubeconfig text you paste; several clusters connected at once.
-- **Kubeconfig management**: rename a context, set its default namespace, duplicate it for another namespace, delete it, or merge files — always previewed, with a backup and an atomic write, and only in files you allow (`~/.kube/config` is untouched until you do); a warning before a client certificate or token expires, and a check of every kubeconfig you add.
+- **Image files**: browse the files of a container image straight from its registry, from a pod's container or a typed reference — no exec, no pull on a node, no local Docker; HTTPS only, credentials kept in the backend, every layer verified.
+- **Kubeconfig management**: rename a context, set its default namespace, duplicate it for another namespace, delete it, or merge files — always previewed, with a backup and an atomic write, and only in files you allow (`~/.kube/config` is untouched until you do); a warning before a client certificate or token expires, and a check of every kubeconfig you add; **View kubeconfig…** shows a context with its credentials hidden and copies it, with the credentials only after a system dialog confirms.
 - **Cloud clusters**: find your Amazon EKS, Google GKE and Azure AKS clusters through the `aws`, `gcloud` and `az` you already use, and add them in a few clicks.
 - **Every resource in live tables**: workloads, config, network, storage, namespaces, events, access control, nodes and custom resources, kept up to date by watches — also on very large clusters: rows show while a long list loads, label and field filters run on the API server, and each table keeps at most 20 000 objects.
 - **Accessible**: everything works from the keyboard and with screen readers, contrast is checked in both themes, motion follows your system, and the window zooms with Ctrl+= / Ctrl+-.
@@ -54,16 +55,17 @@
 
 | Page | What is in it |
 |---|---|
-| [Installation](Installation) | Installers for Linux, macOS and Windows, unsigned installers, optional tools, updates |
+| [Installation](Installation) | Installers for Linux (x86_64 and arm64: AppImage, deb, rpm), macOS and Windows, package managers (coming soon), unsigned installers, optional tools, which installs update themselves |
 | [Getting started](Getting-started) | Where Sextant finds clusters, adding a kubeconfig (and the check before adding) or cloud clusters (EKS, GKE, AKS), connecting, the layout |
 | [Views and workspaces](Views-and-workspaces) | Saved views, favourites (pins), workspaces, export and import, **what is never exported** |
 | [Custom columns](Custom-columns) | Columns from labels, annotations and field paths: adding and removing them, the path syntax, saved views and export, Secrets, limits |
-| [Kubeconfig management](Kubeconfig-management) | **How Sextant writes your kubeconfig safely**, Allow Sextant to edit, renaming, namespaces, duplicating and deleting contexts, merging files, credential expiry, the check when adding |
-| [Using Sextant](Using-Sextant) | Tables, the command palette, details, editing, Set image, the change preview, rollout history and rollback, container probes, logs (also of several pods), shells (containers and nodes), debug containers, copying files, port forwarding, metrics, right-sizing, related objects and the map, cert-manager, permissions, Helm (revision compare, newer charts), Flux, Argo CD |
+| [Kubeconfig management](Kubeconfig-management) | **How Sextant writes your kubeconfig safely**, Allow Sextant to edit, viewing and copying a context's kubeconfig, renaming, namespaces, duplicating and deleting contexts, merging files, credential expiry, the check when adding |
+| [Using Sextant](Using-Sextant) | Tables, the command palette, details, editing, Copy namespace/name, Set image, the change preview, rollout history and rollback, container probes, logs (also of several pods), shells (containers and nodes), debug containers, copying files, port forwarding, metrics, right-sizing, related objects and the map, cert-manager, permissions, Helm (revision compare, newer charts), Flux, Argo CD |
 | [YAML editor](YAML-editor) | Completion, problems, hover and Explain from the cluster's schema; where the schema comes from; without a schema |
 | [Terminal](Terminal) | Split panes, keyboard, snippets and their placeholders and quoting, **broadcast input and its safeguards** |
 | [Storage](Storage) | Volume usage and where it comes from, Disk almost full, volume snapshots, Velero backups and restores, **how the actions create objects** |
 | [Cost](Cost) | Costs from OpenCost or Kubecost: what you need, the Cost page, a workload's estimate and savings, how Sextant reaches the cost service, limits |
+| [Image files](Image-files) | Browsing the files of an image from its registry: opening from a pod or a reference, credentials and the Docker opt-in, HTTPS only and refused addresses, limits, cache, text view and download |
 | [Set image](Set-image) | Changing container images: the image check, the preview, what is sent, conflicts, owned and static Pods |
 | [Safe apply (Preview changes)](Safe-apply) | The server-side dry run before saving, applying YAML and Helm upgrades or installs, the per-cluster setting, Secrets, agent dry runs |
 | [All clusters](All-clusters) | The overview of several clusters: choosing and connecting them, health cards, tables across clusters, find by name |
@@ -92,7 +94,7 @@
 | [Writing extensions](Writing-extensions) | For authors: the SDK and template, the manifest, contributions, the API, packaging and publishing, two examples |
 | [Large clusters](Large-clusters) | How Sextant stays responsive with tens of thousands of objects: lists in parts, limits, server-side filters, measurements |
 | [Accessibility](Accessibility) | Keyboard shortcuts, tables, dialogs, the dock and the terminal (Ctrl+Shift+E), screen readers, contrast, reduced motion, zoom |
-| [Settings](Settings) | Application settings (including language and notifications), the timeline and Cleanup page settings, the tray icon, About Sextant, cluster settings, where the files live |
+| [Settings](Settings) | Application settings (including language and notifications), the timeline and Cleanup page settings, the tray icon, About Sextant, cluster settings (in tabs), where the files live |
 | [Troubleshooting](Troubleshooting) | Common problems and what to do about them |
 | [Building from source](Building-from-source) | Requirements and commands to build and run Sextant |
 | [Development](Development) | Repository layout, translations in code, checks, the test cluster, end-to-end tests, releases |

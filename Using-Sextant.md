@@ -1,6 +1,6 @@
 # Using Sextant
 
-Contents: [Resource tables](#resource-tables) · [Custom columns](#custom-columns) · [Saved views, favourites and workspaces](#saved-views-favourites-and-workspaces) · [Command palette](#command-palette) · [Details](#details) · [Related objects and the map](#related-objects-and-the-map) · [Changing things](#changing-things) · [Set image](#set-image) · [The YAML editor](#the-yaml-editor) · [Change preview](#change-preview) · [Rollout history and rollback](#rollout-history-and-rollback) · [Logs](#logs) · [Logs of several pods](#logs-of-several-pods) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Panes, snippets and broadcast](#panes-snippets-and-broadcast) · [Debug containers](#debug-containers) · [Copying files](#copying-files-to-and-from-a-container) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Storage](#storage) · [Right-sizing](#right-sizing) · [Cost](#cost) · [Problems and notifications](#problems-and-notifications) · [Security posture](#security-posture) · [Best practices](#best-practices) · [Upgrade readiness](#upgrade-readiness) · [All clusters](#all-clusters) · [Change timeline](#change-timeline) · [Cleanup](#cleanup) · [Autoscaling](#autoscaling) · [Network connectivity](#network-connectivity) · [Traffic diagnosis](#traffic-diagnosis) · [Events](#events) · [Gateway API](#gateway-api) · [Service mesh](#service-mesh) · [Compare and drift](#compare-and-drift) · [Keyboard and accessibility](#keyboard-and-accessibility) · [cert-manager and certificates](#cert-manager-and-certificates) · [Permissions (RBAC)](#permissions-rbac) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Argo Rollouts and Argo Workflows](#argo-rollouts-and-argo-workflows) · [Knative, Crossplane, Kyverno and other operators](#knative-crossplane-kyverno-and-other-operators) · [Cluster icons and colors](#cluster-icons-and-colors) · [Managing your kubeconfig](#managing-your-kubeconfig) · [AI agents](#ai-agents)
+Contents: [Resource tables](#resource-tables) · [Custom columns](#custom-columns) · [Saved views, favourites and workspaces](#saved-views-favourites-and-workspaces) · [Command palette](#command-palette) · [Details](#details) · [Related objects and the map](#related-objects-and-the-map) · [Changing things](#changing-things) · [Copying a name](#copying-a-name) · [Set image](#set-image) · [The YAML editor](#the-yaml-editor) · [Change preview](#change-preview) · [Rollout history and rollback](#rollout-history-and-rollback) · [Logs](#logs) · [Logs of several pods](#logs-of-several-pods) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Panes, snippets and broadcast](#panes-snippets-and-broadcast) · [Debug containers](#debug-containers) · [Copying files](#copying-files-to-and-from-a-container) · [Image files](#image-files) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Storage](#storage) · [Right-sizing](#right-sizing) · [Cost](#cost) · [Problems and notifications](#problems-and-notifications) · [Security posture](#security-posture) · [Best practices](#best-practices) · [Upgrade readiness](#upgrade-readiness) · [All clusters](#all-clusters) · [Change timeline](#change-timeline) · [Cleanup](#cleanup) · [Autoscaling](#autoscaling) · [Network connectivity](#network-connectivity) · [Traffic diagnosis](#traffic-diagnosis) · [Events](#events) · [Gateway API](#gateway-api) · [Service mesh](#service-mesh) · [Compare and drift](#compare-and-drift) · [Keyboard and accessibility](#keyboard-and-accessibility) · [cert-manager and certificates](#cert-manager-and-certificates) · [Permissions (RBAC)](#permissions-rbac) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Argo Rollouts and Argo Workflows](#argo-rollouts-and-argo-workflows) · [Knative, Crossplane, Kyverno and other operators](#knative-crossplane-kyverno-and-other-operators) · [Cluster icons and colors](#cluster-icons-and-colors) · [Managing your kubeconfig](#managing-your-kubeconfig) · [AI agents](#ai-agents)
 
 ## Resource tables
 
@@ -85,6 +85,7 @@ The **Related** tab in every object's details starts with **If it is deleted**: 
 | **Edit** | Details panel, row menu | Opens the object's YAML in a dock tab. **Save** checks for conflicts: if someone changed the object after you opened it, nothing is saved and you can **Reload** to get the current version. **Preview changes** shows what the API server would store first (see [Change preview](#change-preview)). |
 | **Create resource** | **+** in the dock's bar | Paste or type YAML; several objects can be separated by `---`. **Apply** uses server-side apply and lists what was applied. **Preview changes** shows what each document would do first. |
 | **Delete** | Details panel, row menu, several rows | Asks for confirmation and names what will be deleted. |
+| **Copy namespace/name** | Every kind: row menu, details actions, Ctrl+C on a row | Copies `namespace/name` to the clipboard (just the name for cluster-scoped kinds, where the action is called **Copy name**). See [Copying a name](#copying-a-name). |
 | **Set image…** | Deployments, Stateful Sets, Daemon Sets, Cron Jobs, Pods | Changes container images, with a check of each image name and an optional preview; sends only the image fields. See [Set image](#set-image). |
 | **Scale** | Deployments, Stateful Sets, Replica Sets | Sets the replica count. |
 | **Restart** | Deployments, Stateful Sets, Daemon Sets | Rollout restart. |
@@ -95,6 +96,12 @@ The **Related** tab in every object's details starts with **If it is deleted**: 
 | **Promote**, **Promote fully**, **Abort**, **Retry** | Argo Rollouts | As the `kubectl argo rollouts` plugin does; the confirmation lists the exact changes. See [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]]. |
 
 Changes made through Sextant are marked with the field manager `sextant`.
+
+### Copying a name
+
+**Copy namespace/name** is in the actions of every kind (the row's **⋮** menu and the details panel); for a cluster-scoped kind such as a Node or a Namespace it is **Copy name**. The text is only the name, for example `shop/web-7d9f`: no YAML, no kind and no `-n` flag. A short confirmation shows at the bottom of the window ("Copied shop/web-7d9f"); if the system refuses the clipboard, it says so.
+
+With a table row focused, **Ctrl+C** (Cmd+C on macOS) does the same. Tick several rows (or select them with Shift) and copy: you get one name per line ("Copied 3 names, one per line"). If you have selected text somewhere, Ctrl+C copies that text as usual, and in a terminal Ctrl+Shift+C is still the copy.
 
 ## Set image
 
@@ -192,6 +199,10 @@ If the image cannot be pulled or the container does not run within 2 minutes, Se
 - **Upload**: **Choose file…**, type the full path in the container (its folder must exist) and press **Upload**. Sextant asks first, because this changes the running container and replaces a file already there. A cancelled or failed upload can leave a partly written file in the container.
 
 Both show progress (bytes, and a percentage when the size is known) and can be cancelled. A transfer stops when you disconnect the cluster or quit Sextant. Only regular files are uploaded, one at a time. **AI agents and extensions cannot copy files.**
+
+## Image files
+
+**Browse image files** in a container's header (and **Image files** in the Workloads section) shows the files of a container image straight from its registry, without running anything in the container. See [[Image files|Image-files]].
 
 ## Port forwarding
 
@@ -327,7 +338,7 @@ Each cluster has an icon and a color in the cluster rail. The default is a color
 
 ## Managing your kubeconfig
 
-Right-click a cluster for **Rename context…**, **Set default namespace…**, **Duplicate with namespace…** and **Delete context…**; **Settings → Clusters → Kubeconfig** has **Merge files…**. Each change is previewed, written only after you confirm, with a backup of the file and an atomic write, and only to files you allowed with **Allow Sextant to edit** (Sextant's own files always). A badge on a cluster's icon warns when its client certificate or token expires soon. See [[Kubeconfig management|Kubeconfig-management]].
+Right-click a cluster for **View kubeconfig…** (the context as a kubeconfig with credentials hidden, and a copy button that asks first), **Rename context…**, **Set default namespace…**, **Duplicate with namespace…** and **Delete context…**; **Settings → Clusters → Kubeconfig** has **Merge files…**. Each change is previewed, written only after you confirm, with a backup of the file and an atomic write, and only to files you allowed with **Allow Sextant to edit** (Sextant's own files always). A badge on a cluster's icon warns when its client certificate or token expires soon. See [[Kubeconfig management|Kubeconfig-management]].
 
 ## AI agents
 

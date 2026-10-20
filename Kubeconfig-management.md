@@ -4,7 +4,7 @@ Sextant can tidy up your kubeconfig for you: rename a context, set its default n
 
 Your kubeconfig is shared with `kubectl`, Helm, cloud CLIs and your IDE, so **Sextant does not change `~/.kube/config` or any other file of yours until you allow it**, and every change is shown to you before it is written.
 
-Contents: [How Sextant writes your kubeconfig safely](#how-sextant-writes-your-kubeconfig-safely) · [Allow Sextant to edit](#allow-sextant-to-edit) · [Changing a context](#changing-a-context) · [Merging files](#merging-files) · [Credential expiry](#credential-expiry) · [Checking a kubeconfig when you add it](#checking-a-kubeconfig-when-you-add-it) · [Restoring a backup](#restoring-a-backup)
+Contents: [How Sextant writes your kubeconfig safely](#how-sextant-writes-your-kubeconfig-safely) · [Allow Sextant to edit](#allow-sextant-to-edit) · [Changing a context](#changing-a-context) · [Merging files](#merging-files) · [View and copy a kubeconfig](#view-and-copy-a-kubeconfig) · [Credential expiry](#credential-expiry) · [Checking a kubeconfig when you add it](#checking-a-kubeconfig-when-you-add-it) · [Restoring a backup](#restoring-a-backup)
 
 ## How Sextant writes your kubeconfig safely
 
@@ -36,6 +36,7 @@ Right-click a cluster in the rail (or open its menu):
 
 | Item | What it does |
 |---|---|
+| **View kubeconfig…** | Shows the context as a kubeconfig with credentials hidden and copies it. See [below](#view-and-copy-a-kubeconfig). |
 | **Rename context…** | Gives the context a new name. A name that is taken in the file is refused. If another file in `KUBECONFIG` names the old context as its current context and Sextant may not edit that file, the preview says so. |
 | **Set default namespace…** | Sets the context's `namespace`; leave it empty to remove it. |
 | **Duplicate with namespace…** | Adds a copy of the context under a new name with another default namespace, next to it in the same file. |
@@ -54,6 +55,21 @@ After a rename or a delete, that cluster is disconnected. A renamed cluster keep
 - The merged file appears as a source marked **Merged**. Removing it deletes `merged.yaml`; your original files stay.
 
 Merging into `~/.kube/config` itself is not offered: merge into Sextant's file, which is always safe to change.
+
+## View and copy a kubeconfig
+
+**View kubeconfig…** (in a cluster's menu, and in the **Connection** tab of the cluster's settings) shows one context as a small standalone kubeconfig: the context, its cluster and its user, with that context as the current one. It is the same reduction Sextant gives the local terminal; other contexts, `preferences` and top-level extensions are left out. It needs no write permission and changes nothing.
+
+**On screen, credentials are hidden.** Tokens, passwords, client certificate and key data, `access-token`, `refresh-token`, `client-secret`, `id-token` and anything else that is not known to be harmless read `<hidden>`. Shown as they are: server and proxy addresses (without a user name or password in them), TLS settings, the certificate authority (a CA certificate is public), the user name, paths to certificate, key and token files (Sextant never reads those files here), impersonation and the name of the auth provider.
+
+An exec login (`aws`, `gke-gcloud-auth-plugin`, `kubelogin`…) is shown as written, as it is a command and not a secret, with two precautions. Of the `exec` block only the known fields are shown, anything else reads `<hidden>`. And secret-looking values are masked: an `env` value whose name looks secret, and in `args` the value of a flag whose name looks secret, in both forms: `--token=abc` shows as `--token=<hidden>`, and the argument after `--password` is hidden as well. A name looks secret when it contains `token`, `secret`, `password`, `key`, `credential`, `auth`, `bearer` or `refresh`. A context shows its `cluster`, `user` and `namespace` only.
+
+Two buttons copy it:
+
+- **Copy without credentials** puts exactly the text you see on the clipboard.
+- **Copy** puts the **complete** kubeconfig on the clipboard, credentials included. Because that hands out credentials, Sextant first asks in a **system dialog** (not in the Sextant window): "Copy the kubeconfig with credentials?". The dialog warns that anyone who gets the text can use the context as you. Only **Copy with credentials** copies; **Cancel** copies nothing. The full text is built and copied by Sextant's backend and is never sent to the window. Sextant asks the system's clipboard history to skip it where that is supported, and **clears the clipboard 60 seconds later if it still holds this text**; if you copied something else meanwhile, it leaves your clipboard alone. If you close Sextant within those 60 seconds, the text stays on the clipboard.
+
+Credentials kept in files stay file references (absolute paths) in the copy; Sextant never reads them into it. AI agents and extensions cannot view or copy a kubeconfig.
 
 ## Credential expiry
 

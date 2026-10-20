@@ -24,11 +24,12 @@ Open **Settings** with the gear at the bottom of the cluster rail, the **Setting
 
 ## Cluster settings
 
-Right-click a cluster in the rail and choose **Settings**.
+Right-click a cluster in the rail and choose **Settings**. The dialog has tabs: **General**, **Connection**, **Metrics**, **AI agent access**, **Change preview**, **GitOps** and **More**. Sextant remembers the last tab while the window is open, and links from elsewhere (for example **Open cluster settings** next to missing metrics) open the right tab. **More** collects sections added by extensions or features that do not have a tab of their own; a tab with nothing in it is not shown (**GitOps** appears as soon as the cluster is connected).
 
-| Section | What it does |
+| Section (tab) | What it does |
 |---|---|
-| **General** | **Display name** (empty: the context name), **Icon** (letters, an emoji or a picture, **Reset icon**), **Color label**, and read-only information: context, cluster, server, user and the kubeconfig the cluster comes from. |
+| **General** | **Display name** (empty: the context name), **Icon** (letters, an emoji or a picture, **Reset icon**), **Color label**, and nothing else. |
+| **Connection** | Read-only information about where the cluster comes from: context, cluster, server, user and the kubeconfig file. **View kubeconfig** shows this context, its cluster and its user as a standalone kubeconfig with the credentials hidden, and copies it; see [View and copy a kubeconfig](Kubeconfig-management#view-and-copy-a-kubeconfig). |
 | **Metrics** | **Prometheus** (or VictoriaMetrics): **Find automatically** (default), **Manual address** (a Service as `namespace/service:port` with an optional path prefix, or an `http://` / `https://` URL; presets fill the port and path prefix for Prometheus, VictoriaMetrics single-node and VictoriaMetrics cluster) or **Off**. **Current CPU and memory from**: Automatic (metrics-server, else Prometheus or VictoriaMetrics), metrics-server, Prometheus or VictoriaMetrics, or Off. Shows what was found and what kind it is. The Prometheus-compatible source is used for the last-hour charts, for the usage history of [[Right-sizing]], for [[request metrics and the traffic graph|Request-metrics-and-traffic]], and for volume usage when the kubelets' stats may not be read (see [[Storage]]). |
 | **Change preview** | **Preview changes before applying**: saving in the editor, applying in **Create resource**, and Helm upgrades and installs first show what the API server would store (a server-side dry run), and the change is sent only when you confirm it. Until you choose, it is on for clusters whose name contains "prod" or "production" as a word, off for others; the section says which default applies, and **Use the default** returns to it. See [[Safe apply|Safe-apply]]. |
 | **AI agent access** | What agents connected through the MCP server may do in this cluster: **Off** (default), **Read-only**, **Read + write (no delete)**, **Full** or **Custom** rules. See [MCP server](MCP-server). |
@@ -131,6 +132,7 @@ Sextant has no account and no server. Everything stays on your computer, in two 
 | `mcp-audit.jsonl` | data | The agent activity log (last 2000 entries) |
 | `extensions/`, `extensions-data/` | data | Installed extensions (`<id>/<version>/`) and each extension's own data (`<id>.json`); see [Extensions](Extensions#where-the-files-are) |
 | `extensions-audit.jsonl` | data | The extension activity log (last 2000 entries) |
+| `image-files/` | cache | The [[Image files|Image-files]] cache: the file index of each opened layer (no file contents), at most 256 MiB, in the application's cache folder; safe to delete |
 | `timeline/` | data | Only when **Keep between restarts** is on: one file per cluster with its recorded changes (at most 8 MB each, no Secret values); removed when you turn it off. See [[Change timeline|Change-timeline]] |
 
 Temporary files: Sextant gives the local terminal and `helm` a private single-context kubeconfig in your system's temporary folder (named `sextant-kubeconfig-…`, readable only by you), which is removed when the session ends; leftovers after a crash are cleaned up at the next start.
