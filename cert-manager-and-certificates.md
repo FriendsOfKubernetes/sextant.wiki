@@ -66,6 +66,6 @@ Kubernetes cannot send only part of a Secret: reading `tls.crt` means receiving 
 - only the certificates' fields (names, dates, issuer, fingerprint…) reach the window; nothing of a key is shown, logged or kept;
 - the Secret is read with your own credentials: if you may not read it, the section says so.
 
-This is also why Sextant does not scan TLS Secrets in the background: it would read every private key of every connected cluster on a timer. The certificate views are not available to [AI agents](MCP-server) or [extensions](Extensions).
+This is also why Sextant does not scan TLS Secrets in the background: it would read every private key of every connected cluster on a timer. The certificate views are not available to [AI agents](MCP-server) or [extensions](Extensions). An agent sees cert-manager Certificate problems through `get_problems`, and the TLS step of `diagnose_service` only with **Secret values** on Secrets of that namespace (see [Diagnostic tools](MCP-server#diagnostic-tools)).
 
 Next: [[Problems and notifications|Problems-and-notifications]], [[Settings]].

@@ -58,6 +58,8 @@ A rule with a broken backend is outlined in red and says why: `not found` (the S
 
 ![Details of an HTTPRoute: a rule broken by a missing ReferenceGrant](images/gateway-api-route-details.png)
 
+**Diagnose** on an HTTPRoute or GRPCRoute (and its **Diagnosis** tab) follows the path further, from the parent Gateways through each backend Service to its Ready pods, endpoints and network policies: see [[Traffic diagnosis|Traffic-diagnosis]].
+
 Explanations exist for the common reasons, among them `NotAllowedByListeners`, `NoMatchingListenerHostname`, `NoMatchingParent`, `RefNotPermitted`, `BackendNotFound`, `InvalidKind`, `InvalidCertificateRef`, `UnsupportedProtocol`, `InvalidListeners`, `ListenersNotValid`, `HostnameConflict`, `PortUnavailable`, `AddressNotAssigned` and `Pending`. A reason Sextant does not know is shown as the controller wrote it, with the controller's message.
 
 ## Other kinds

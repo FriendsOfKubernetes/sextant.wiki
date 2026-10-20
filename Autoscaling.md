@@ -60,7 +60,7 @@ When the cluster serves KEDA's kinds, the sidebar gets a **KEDA** section with *
 
 - It does not read the metrics APIs itself: the current values are those the HPA reported in its status.
 - It does not simulate the scheduler: the scheduler's message is the authority, the node check points at the nodes and filters.
-- Nothing is changed, and AI agents and extensions get nothing new from these views.
+- Nothing is changed. AI agents can ask for the HPA decisions, KEDA's state and why pods are pending in a namespace with the read-only `get_autoscaling_status` tool (without the per-node check; see [Diagnostic tools](MCP-server#diagnostic-tools)); extensions get nothing new from these views.
 - For requests and limits sized from real usage, see [[Right-sizing]].
 
 Next: [[Using Sextant|Using-Sextant]].

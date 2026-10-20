@@ -46,6 +46,7 @@ Baseline violations can also appear on the [[Problems page|Problems-and-notifica
 
 - Only the Pod Security Standards are evaluated; policies of Kyverno, Gatekeeper or other admission controllers are not.
 - The page reads workloads of at most 20 namespaces at once and lists at most 500 workloads.
-- Security posture is not available to [AI agents](MCP-server) or [extensions](Extensions).
+- Security posture is not available to [AI agents](MCP-server) or [extensions](Extensions), except that an agent's `get_problems` includes the **Security** category while you have it turned on.
+- Everyday reliability and efficiency checks (probes, `:latest` images, replicas, disruption budgets, requests and limits) are on the [[Best practices|Best-practices]] page.
 
 Next: [[Problems and notifications|Problems-and-notifications]], [[Using Sextant|Using-Sextant]].

@@ -55,6 +55,6 @@ Tick **Keep between restarts** on the Timeline page to keep it. Each cluster's r
 - **Secret values are never recorded.** Sextant receives Secrets without their values; the timeline names the keys that changed and never a value, and the saved file is cleaned of values again when written and read.
 - Memory is bounded: per cluster the latest 5000 changes (about 4 MB), and at most 20 000 remembered objects; very large objects, or too many of them, are remembered as a fingerprint only — a change is still noticed, but its fields are not known ("the earlier version was too large to keep").
 - Namespaces no open view watched have no recorded changes, only the partial history.
-- AI agents (through the [[MCP server|MCP-server]]) and [[Extensions]] cannot read the timeline.
+- AI agents (through the [[MCP server|MCP-server]]) can read what the timeline already holds with the read-only `get_recent_changes` tool, only for objects their rules let them read, and a Secret's changes by key names only; the tool never opens a watch (see [Diagnostic tools](MCP-server#diagnostic-tools)). They cannot save, load or remove the kept timeline. [[Extensions]] cannot read it.
 
 Next: [[Using Sextant|Using-Sextant]].

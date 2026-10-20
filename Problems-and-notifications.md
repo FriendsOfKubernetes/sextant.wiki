@@ -2,7 +2,7 @@
 
 Sextant collects everything that is red in a cluster on one **Problems** page, counts it on the **Cluster** section, and can tell you with a **desktop notification** when something starts to fail while you work in another window.
 
-Contents: [Turning notifications off](#turning-notifications-off) · [The Problems page](#the-problems-page) · [What counts as a problem](#what-counts-as-a-problem) · [When you get a notification](#when-you-get-a-notification) · [Privacy](#privacy)
+Contents: [Turning notifications off](#turning-notifications-off) · [The Problems page](#the-problems-page) · [What counts as a problem](#what-counts-as-a-problem) · [When you get a notification](#when-you-get-a-notification) · [AI agents](#ai-agents) · [Privacy](#privacy)
 
 ## Turning notifications off
 
@@ -12,7 +12,7 @@ Contents: [Turning notifications off](#turning-notifications-off) · [The Proble
 |---|---|
 | **all notifications, for good** | Untick **Show desktop notifications about new problems in connected clusters**. Nothing is watched for notifications any more; the Problems page still works. |
 | **all notifications for an hour** | Press **Mute for 1 hour**: in **Settings → General → Notifications**, under **Recent notifications** on the Problems page, or on a notification itself where your system shows its buttons. **Unmute** ends it early. |
-| **one kind of problem** | Under **Notify about**, untick the category: **Nodes**, **Pods**, **Workloads**, **Jobs**, **Volume claims**, **Certificates**, **Flux**, **Argo CD**, **Gateway API** or **Service mesh**. **Security**, **Credentials** and **Disk almost full** are the other way round: off until you tick them. |
+| **one kind of problem** | Under **Notify about**, untick the category: **Nodes**, **Pods**, **Workloads**, **Jobs**, **Volume claims**, **Certificates**, **Flux**, **Argo CD**, **Gateway API** or **Service mesh**. **Security**, **Best practices**, **Credentials** and **Disk almost full** are the other way round: off until you tick them. |
 | **one cluster** (a noisy development cluster) | Under **Clusters**, untick it. A cluster turned off here never notifies. |
 | **notifications from Sextant at the system level** | Use your system's notification settings (Windows: Settings → System → Notifications; macOS: System Settings → Notifications; Linux: your desktop's notification settings or do-not-disturb). Sextant uses the system's notification service, so the system's do-not-disturb applies too. |
 
@@ -26,9 +26,10 @@ The settings are kept in `settings.json` under `notifications` (see [Settings](S
 
 Open **Cluster → Problems** in the sections tree (or type `problems` in the [command palette](Using-Sextant#command-palette)). It lists the problems of the open cluster:
 
-- **grouped** by category (nodes, pods, workloads, jobs, volume claims, certificates, Flux, Argo CD, Gateway API, service mesh, Warning events) and then by namespace; each row has the reason, the message, how long ago it began, and a link to the object's details;
+- **grouped** by category (nodes, pods, workloads, jobs, volume claims, certificates, Flux, Argo CD, Gateway API, service mesh, security, best practices, Warning events) and then by namespace; each row has the reason, the message, how long ago it began, and a link to the object's details;
 - **filtered** by the namespace selector at the top, like any table;
 - **Security findings** turns on the **Security** category (off by default): Baseline Pod Security violations of workloads, see [[Security posture|Security-posture]]; it is the same setting as **Security** under **Notify about**;
+- **Best-practice findings** turns on the **Best practices** category (off by default): missing probes, unpinned images, single replicas, disruption budgets, requests and limits, see [[Best practices|Best-practices]]; it is the same setting as **Best practices** under **Notify about**;
 - **Only new since…** hides what began before your mark; **Mark all as seen** moves the mark to now (the first visit sets it);
 - **Recent notifications** below: the last 100 notifications of every cluster, including those muted for the hour and those folded into a summary, with **Mute for 1 hour** and **Clear**.
 
@@ -53,6 +54,7 @@ On a very large cluster the page keeps at most 2000 objects with problems per ki
 | **Gateway API** | Gateways, listeners and routes with a problem, as the [[Gateway API|Gateway-API]] section explains it | yes |
 | **Service mesh** | Istio configuration mistakes: unknown hosts, missing DestinationRules, subsets or Gateways, TLS modes against STRICT mTLS, conflicting VirtualServices (see [[Service mesh|Service-mesh]]) | yes |
 | **Security** (off by default) | Workloads and Pods that violate the Baseline Pod Security Standard; see [[Security posture|Security-posture]] | yes, once turned on |
+| **Best practices** (off by default) | One problem per workload and check of the [[Best practices|Best-practices]] page (except the right-sizing check), outside the namespaces excluded in its settings | yes for High and Medium findings, once turned on; Low ones on the screen only |
 | **Credentials** (off by default) | Kubeconfig credentials (a client certificate, a JWT or OIDC token) that expire within the warning days (**Settings → Clusters → Kubeconfig → Warn about credentials expiring within (days)**, 14 by default) or have expired, read from the kubeconfig without connecting; also for clusters that are not connected. See [[Kubeconfig management|Kubeconfig-management]] | yes, once turned on (not listed on the Problems page; the badge on the cluster icon is shown either way) |
 | **Disk almost full** (off by default) | PersistentVolumeClaims at or over the warning (85 %) or critical (95 %) level of space or inodes (**Settings → General → Notifications → Volume usage**), read once a minute from the kubelets or Prometheus; see [[Storage]] | yes, once turned on, once per level |
 | **Warning events** | Every Warning event | screen only |
@@ -65,6 +67,10 @@ States that often heal by themselves count only after a short grace (2 to 5 minu
 - **Once per state.** A crash-looping Deployment is one notification, not one per pod or restart; a failing CronJob is one, not one per run. The same state is not told again unless it went away for 30 minutes and came back.
 - **Grouped and limited.** Problems that start within a few seconds of each other come as up to three notifications, or as one summary ("5 new problems in prod"); at most six notifications a minute, the rest wait. A problem that went away while waiting is not told.
 - **Click** a notification to bring Sextant forward and open the object (a summary opens the Problems page). If the cluster was disconnected meanwhile, Sextant opens that cluster instead.
+
+## AI agents
+
+An AI agent connected through the [[MCP server|MCP-server]] can read the same problems with the read-only `get_problems` tool, only for objects its rules let it read. The opt-in categories (**Security**, **Best practices**, **Disk almost full**) are included only while you have them turned on here; **Credentials** never. See [Diagnostic tools](MCP-server#diagnostic-tools).
 
 ## Privacy
 

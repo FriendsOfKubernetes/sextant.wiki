@@ -58,6 +58,6 @@ Sextant follows the Kubernetes RBAC rules:
 
 - The matrix shows at most 500 resources and **Who can** at most 1000 grants; the page says when it cut.
 - Only subjects named in bindings are listed; anyone else can be typed in.
-- Neither [AI agents](MCP-server) nor [extensions](Extensions) can use these views or ask the API server about your permissions.
+- AI agents can ask for the computed view (what a subject may do, who may do an action) with the read-only `get_permissions` tool, from the RBAC lists their rules let them read and with the lists they could not read named (see [Diagnostic tools](MCP-server#diagnostic-tools)). **Can I** is never available to them: it describes your own credentials. [Extensions](Extensions) can use none of it.
 
 Next: [[Using Sextant|Using-Sextant]].

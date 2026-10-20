@@ -65,6 +65,6 @@ The page watches only what a question needs: pods and policies of the namespaces
 - Both Cilium and Calico policies selecting the same pod.
 - Discovery failed, so which policy kinds exist is not known.
 
-AI agents (through the [[MCP server|MCP-server]]) and [[Extensions]] get nothing new from this page.
+AI agents (through the [[MCP server|MCP-server]]) can ask the same check with the read-only `check_connectivity` tool, computed only from the policies, pods and namespaces their rules let them read: whatever they may not read makes the answer **Unknown** where it could matter (see [Diagnostic tools](MCP-server#diagnostic-tools)). [[Extensions]] get nothing new from this page. The same engine judges the network-policy step of a [[Traffic diagnosis|Traffic-diagnosis]].
 
 Next: [[Using Sextant|Using-Sextant]].
