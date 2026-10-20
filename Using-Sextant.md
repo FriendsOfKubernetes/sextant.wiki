@@ -1,6 +1,6 @@
 # Using Sextant
 
-Contents: [Resource tables](#resource-tables) · [Saved views, favourites and workspaces](#saved-views-favourites-and-workspaces) · [Command palette](#command-palette) · [Details](#details) · [Related objects and the map](#related-objects-and-the-map) · [Changing things](#changing-things) · [The YAML editor](#the-yaml-editor) · [Change preview](#change-preview) · [Rollout history and rollback](#rollout-history-and-rollback) · [Logs](#logs) · [Logs of several pods](#logs-of-several-pods) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Panes, snippets and broadcast](#panes-snippets-and-broadcast) · [Debug containers](#debug-containers) · [Copying files](#copying-files-to-and-from-a-container) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Storage](#storage) · [Right-sizing](#right-sizing) · [Cost](#cost) · [Problems and notifications](#problems-and-notifications) · [Security posture](#security-posture) · [Best practices](#best-practices) · [Upgrade readiness](#upgrade-readiness) · [All clusters](#all-clusters) · [Change timeline](#change-timeline) · [Cleanup](#cleanup) · [Autoscaling](#autoscaling) · [Network connectivity](#network-connectivity) · [Traffic diagnosis](#traffic-diagnosis) · [Events](#events) · [Gateway API](#gateway-api) · [Service mesh](#service-mesh) · [Compare and drift](#compare-and-drift) · [Keyboard and accessibility](#keyboard-and-accessibility) · [cert-manager and certificates](#cert-manager-and-certificates) · [Permissions (RBAC)](#permissions-rbac) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Cluster icons and colors](#cluster-icons-and-colors) · [Managing your kubeconfig](#managing-your-kubeconfig) · [AI agents](#ai-agents)
+Contents: [Resource tables](#resource-tables) · [Custom columns](#custom-columns) · [Saved views, favourites and workspaces](#saved-views-favourites-and-workspaces) · [Command palette](#command-palette) · [Details](#details) · [Related objects and the map](#related-objects-and-the-map) · [Changing things](#changing-things) · [Set image](#set-image) · [The YAML editor](#the-yaml-editor) · [Change preview](#change-preview) · [Rollout history and rollback](#rollout-history-and-rollback) · [Logs](#logs) · [Logs of several pods](#logs-of-several-pods) · [Shells and the terminal](#shells-and-the-terminal) · [Shell on a node](#shell-on-a-node) · [Panes, snippets and broadcast](#panes-snippets-and-broadcast) · [Debug containers](#debug-containers) · [Copying files](#copying-files-to-and-from-a-container) · [Port forwarding](#port-forwarding) · [Metrics](#metrics) · [Storage](#storage) · [Right-sizing](#right-sizing) · [Cost](#cost) · [Problems and notifications](#problems-and-notifications) · [Security posture](#security-posture) · [Best practices](#best-practices) · [Upgrade readiness](#upgrade-readiness) · [All clusters](#all-clusters) · [Change timeline](#change-timeline) · [Cleanup](#cleanup) · [Autoscaling](#autoscaling) · [Network connectivity](#network-connectivity) · [Traffic diagnosis](#traffic-diagnosis) · [Events](#events) · [Gateway API](#gateway-api) · [Service mesh](#service-mesh) · [Compare and drift](#compare-and-drift) · [Keyboard and accessibility](#keyboard-and-accessibility) · [cert-manager and certificates](#cert-manager-and-certificates) · [Permissions (RBAC)](#permissions-rbac) · [Helm](#helm) · [Flux](#flux) · [Argo CD](#argo-cd) · [Argo Rollouts and Argo Workflows](#argo-rollouts-and-argo-workflows) · [Knative, Crossplane, Kyverno and other operators](#knative-crossplane-kyverno-and-other-operators) · [Cluster icons and colors](#cluster-icons-and-colors) · [Managing your kubeconfig](#managing-your-kubeconfig) · [AI agents](#ai-agents)
 
 ## Resource tables
 
@@ -23,6 +23,8 @@ The **Sections** tree on the left has a section per group of kinds:
 | **cert-manager** | Certificates, Certificate Requests, Issuers, Cluster Issuers, Orders, Challenges; shown only when cert-manager is installed (see [[cert-manager and certificates|cert-manager-and-certificates]]) |
 | **Trivy** | Trivy Operator's reports (vulnerabilities, configuration audits, exposed secrets, RBAC and infrastructure assessments, compliance, SBOMs); shown only when Trivy Operator is installed (see [[Security posture|Security-posture]]) |
 | **Flux**, **Argo CD** | Their kinds, shown only when the tool is installed in the cluster (Sextant can install a missing one: see [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]) |
+| **Argo Rollouts**, **Argo Workflows** | Rollouts, analysis runs and templates, experiments; workflows, cron workflows and templates; shown only when installed (see [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]]) |
+| **Knative**, **Crossplane**, **Kyverno**, **External Secrets**, **CloudNativePG**, **Strimzi**, **Prometheus Operator** | Each project's kinds, and Crossplane's **Composite Resources** page; each shown only when the project is installed (see [[Ecosystem views|Ecosystem-views]]) |
 | **Custom Resources** | Every CRD of the cluster, with its resources |
 
 Tables update live through Kubernetes watches, so a pod that restarts or a deployment that rolls out changes in front of you, and they stay smooth with thousands of rows. Sextant handles clusters where you can list only some namespaces: it shows what you may see and says where permission is missing.
@@ -30,12 +32,16 @@ Tables update live through Kubernetes watches, so a pod that restarts or a deplo
 - **Namespaces:** the selector at the top right filters by one or several namespaces ("All namespaces" by default). When you open its list, the namespaces already selected come first, then a separator and the others, so on a cluster with many namespaces you can untick them without searching. The order is taken when the list opens and does not change while it is open, so ticking or unticking never moves an item from under the pointer; the search filters both groups.
 - **Search:** type a name, a namespace, or a label such as `app=web`. Label terms (`app=web`, `tier!=db`, `app=` for "has the label") and terms on fields the API server can filter by (`status.phase=Running`, `spec.nodeName=node-1` for pods, `metadata.name=web` for any kind) are sent to the API server a moment after you stop typing, so only matching objects are downloaded; other words search the rows in the window.
 - **Sort:** click a column header.
-- **Columns** come from the kind; for custom resources they come from the CRD's `additionalPrinterColumns`. CPU and memory columns appear in the pod and node tables when metrics are available (see [Metrics](#metrics)).
+- **Columns** come from the kind; for custom resources they come from the CRD's `additionalPrinterColumns`. CPU and memory columns appear in the pod and node tables when metrics are available (see [Metrics](#metrics)). **Add column…** in the **Columns** menu adds your own (see [Custom columns](#custom-columns)).
 - **Row actions:** the **⋮** button on a row opens the actions for that kind. Tick rows to act on several at once (for example delete).
 - **Keyboard:** Tab reaches the table once; ↑/↓, Home/End and Page Up/Down move between rows, Enter opens the details, Space ticks the row, Shift+F10 or the context-menu key opens its actions (see [[Accessibility]]).
 - **Big lists:** the first rows show while a long list is still loading ("Loading… N so far"), a table keeps at most 20 000 objects ("Showing the first 20000 of M"), and before listing more than 10 000 objects of a kind in all namespaces it asks first. The sidebar shows how many objects the kinds of an open section have. See [[Large clusters|Large-clusters]].
 
 Custom resources, including ones installed after you connected (Flux, Argo CD, any operator), show up without reconnecting.
+
+## Custom columns
+
+**Columns → Add column…** in a table's header adds a column read from a **Label**, an **Annotation** or a **Field path** such as `.spec.nodeName`, `.status.phase` or `.spec.containers[0].image`, with your header, for **This cluster** or **All clusters**. Custom columns sort, search and keep their width like the others, read only the objects the table already has, travel with saved views and exports, and can never show a Secret's values. See [[Custom columns|Custom-columns]].
 
 ## Saved views, favourites and workspaces
 
@@ -79,14 +85,20 @@ The **Related** tab in every object's details starts with **If it is deleted**: 
 | **Edit** | Details panel, row menu | Opens the object's YAML in a dock tab. **Save** checks for conflicts: if someone changed the object after you opened it, nothing is saved and you can **Reload** to get the current version. **Preview changes** shows what the API server would store first (see [Change preview](#change-preview)). |
 | **Create resource** | **+** in the dock's bar | Paste or type YAML; several objects can be separated by `---`. **Apply** uses server-side apply and lists what was applied. **Preview changes** shows what each document would do first. |
 | **Delete** | Details panel, row menu, several rows | Asks for confirmation and names what will be deleted. |
+| **Set image…** | Deployments, Stateful Sets, Daemon Sets, Cron Jobs, Pods | Changes container images, with a check of each image name and an optional preview; sends only the image fields. See [Set image](#set-image). |
 | **Scale** | Deployments, Stateful Sets, Replica Sets | Sets the replica count. |
 | **Restart** | Deployments, Stateful Sets, Daemon Sets | Rollout restart. |
 | **Roll back…** | Deployments, Stateful Sets, Daemon Sets | Goes back to an earlier revision of the pod template, like `kubectl rollout undo`. See [Rollout history and rollback](#rollout-history-and-rollback). |
 | **Cordon / Uncordon** | Nodes | Marks the node unschedulable, or schedulable again. |
 | **Drain** | Nodes | Shows a preview first: pods to evict, pods without a controller, pods with `emptyDir` data and DaemonSet pods that stay. Pods without a controller and with `emptyDir` data are touched only if you tick **force** and **delete emptyDir data**. Behaves like `kubectl drain`. |
 | **Trigger now**, **Suspend / Resume** | Cron Jobs | Starts a Job from the CronJob's template; pauses or resumes the schedule. |
+| **Promote**, **Promote fully**, **Abort**, **Retry** | Argo Rollouts | As the `kubectl argo rollouts` plugin does; the confirmation lists the exact changes. See [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]]. |
 
 Changes made through Sextant are marked with the field manager `sextant`.
+
+## Set image
+
+**Set image…** on a Deployment, StatefulSet, DaemonSet, CronJob or bare Pod lists every container and init container with its current image; change one or several, and **What changes** lists each change before you confirm. Image names are checked as you type (a `latest` tag or no tag gets a warning). **Preview changes** shows what the API server would store; a cluster that asks for previews shows it first. Sextant sends one patch of the image fields only, and refuses if the object changed since the preview or a container's image is no longer the one shown. A Pod owned by a controller points you to its Deployment, StatefulSet, DaemonSet or CronJob instead. See [[Set image|Set-image]].
 
 ## The YAML editor
 
@@ -300,6 +312,14 @@ Actions: **Sync…** (revision, prune, dry run), **Refresh**, **Hard refresh**, 
 **Diff** shows, per resource, what Argo CD would apply next to what is in the cluster. It needs a session in Argo CD's API, which Sextant opens through a port forward to `argocd-server`. Sextant looks for credentials in this order: the login you saved, the `admin` password in `argocd-initial-admin-secret`, an API token in a Secret labelled `app.kubernetes.io/part-of=argocd` with a `token` key, and finally asks you for a user and password or an API token. **Remember on this computer** saves the login in your system keychain. Single sign-on through the browser is not supported. Argo CD passwords and tokens stay in Sextant's backend and are not logged; Secret values in the diff are hidden.
 
 Argo CD is not in the cluster? Right-click the cluster and choose **Install Argo CD…**: see [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]; Sextant then signs in with the initial admin secret by itself.
+
+## Argo Rollouts and Argo Workflows
+
+With Argo Rollouts installed, an **Argo Rollouts** section lists Rollouts with their status, step, weight and readiness; a Rollout's details show its steps, set and actual weight, its ReplicaSets marked stable and canary (or active and preview) and its analysis runs, and **Promote**, **Promote fully**, **Abort** and **Retry** send the same changes as the `kubectl argo rollouts` plugin, after a confirmation that lists them. With Argo Workflows installed, an **Argo Workflows** section lists Workflows with their phase, progress, duration and failed step; a Workflow's details show its tree of steps, **Show the failed step**, and **Logs** of a step's pod; Cron Workflows show their schedule and runs. See [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]].
+
+## Knative, Crossplane, Kyverno and other operators
+
+Knative Serving, Crossplane, Kyverno, External Secrets, CloudNativePG, Strimzi and Prometheus Operator each get a section when installed, explaining their objects from the operator's own status: a Knative Service's failing revision and traffic split, a Crossplane claim's chain to its composite and managed resources (and a **Composite Resources** page), Kyverno's **Policy results** on every object, an ExternalSecret's last sync and key names (never values), a CloudNativePG cluster's primary, replicas, backups and hibernation, Strimzi's readiness and listeners, and what a ServiceMonitor selects and which Prometheus picks it up. Each feeds a problem category; **Kyverno policies** and **Prometheus Operator** are off until you turn them on. See [[Ecosystem views|Ecosystem-views]].
 
 ## Cluster icons and colors
 

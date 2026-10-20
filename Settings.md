@@ -98,7 +98,7 @@ Sextant has no account and no server. Everything stays on your computer, in two 
 
 | File | Folder | What it holds |
 |---|---|---|
-| `settings.json` | settings | Theme, language (`system` or a language code), whether closing the window keeps Sextant in the tray, editor scheme, `helm` path, node shell image, default debug container image, notification settings (on/off, categories turned off and opt-in categories turned on, clusters turned off, muted until, certificate warning days), the clusters chosen for **All clusters**, whether the change timeline is kept between restarts, the Cleanup page's settings (excluded namespaces, ages, whether ConfigMaps and Secrets are offered), the best-practice checks turned off and their excluded namespaces, kubeconfig sources and which of them Sextant may edit, the credential warning days, saved views, pins, workspaces and the active workspace, per-cluster settings (names, colors, icons, Prometheus, agent access rules, change preview), window size, MCP on/off and port, installed extensions and the permissions you granted them |
+| `settings.json` | settings | Theme, language (`system` or a language code), whether closing the window keeps Sextant in the tray, editor scheme, `helm` path, node shell image, default debug container image, notification settings (on/off, categories turned off and opt-in categories turned on, clusters turned off, muted until, certificate warning days), the clusters chosen for **All clusters**, whether the change timeline is kept between restarts, the Cleanup page's settings (excluded namespaces, ages, whether ConfigMaps and Secrets are offered), the best-practice checks turned off and their excluded namespaces, kubeconfig sources and which of them Sextant may edit, the credential warning days, saved views, pins, workspaces and the active workspace, custom table columns, per-cluster settings (names, colors, icons, Prometheus, agent access rules, change preview), window size, MCP on/off and port, installed extensions and the permissions you granted them |
 | `mcp-token` | settings | The MCP token (readable only by you on Linux and macOS) |
 | `kubeconfigs/` | data | Private copies of pasted kubeconfigs, `cloud-aws.yaml`, `cloud-gcp.yaml`, `cloud-azure.yaml` with the cloud clusters you added (addresses and certificate authorities, no credentials), and `merged.yaml` with the files you merged; readable only by you on Linux and macOS |
 | `mcp-audit.jsonl` | data | The agent activity log (last 2000 entries) |
@@ -110,7 +110,7 @@ Temporary files: Sextant gives the local terminal and `helm` a private single-co
 
 Kubeconfig backups: before every change Sextant makes to a kubeconfig file, it copies the file next to itself as `<file>.bak-<date>-<time>` (readable only by you on Linux and macOS) and keeps the newest five of these per file. See [[Kubeconfig management|Kubeconfig-management]].
 
-Saved views, pins, workspaces and terminal snippets are in `settings.json`; to move them to another computer use **Export…** and **Import…** in **Views and workspaces**, see [[Views and workspaces|Views-and-workspaces]].
+Saved views, pins, workspaces, terminal snippets and custom columns are in `settings.json`; to move them to another computer use **Export…** and **Import…** in **Views and workspaces**, see [[Views and workspaces|Views-and-workspaces]].
 
 ### A damaged settings file
 

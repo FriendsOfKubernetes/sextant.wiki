@@ -14,7 +14,8 @@ A **view** is a resource table saved under a name, such as "Failing pods in shop
 - **Only problems** (for kinds that have it);
 - a **label selector**, such as `app=web,tier!=db` — it is sent to the cluster with the watch, so only matching objects are listed;
 - the **sort** column and direction;
-- which **columns** are shown (the **Columns** menu in the table header hides and shows them).
+- which **columns** are shown (the **Columns** menu in the table header hides and shows them);
+- the table's [custom columns](Custom-columns) (labels, annotations, field paths), at most 20. Opening the view shows them, marked **From the saved view**, also where the cluster does not have them; **Keep column … for this cluster** in the **Columns** menu keeps one for good.
 
 To save one, set the table up and press **Save view** in its header. Give it a **Name**, choose **Show in**: **This cluster** or **All clusters** (a view for every cluster, useful for "Pods with problems"), change the **Label selector** if you like, and tick **Pin to favourites** to put it on the strip as well.
 
@@ -60,19 +61,19 @@ Limits: 500 views, 500 pins, 100 workspaces; names up to 120 characters.
 
 ## Export and import
 
-**Export…** writes a JSON file with your views, pins and workspaces, and the clusters they belong to **by reference**: the kubeconfig file path and the context name. It also carries the clusters' shareable settings: display name, colour, icon, namespace filter and **Preview changes**. Tick **Include agent access rules** to add each cluster's [MCP agent access rules](MCP-server) as well; they are left out otherwise. **Include terminal snippets** (ticked by default) adds your [terminal snippets](Terminal#snippets); they are exported exactly as written, so do not keep tokens or passwords in them.
+**Export…** writes a JSON file with your views, pins and workspaces, and the clusters they belong to **by reference**: the kubeconfig file path and the context name. It also carries the clusters' shareable settings: display name, colour, icon, namespace filter and **Preview changes**. Tick **Include agent access rules** to add each cluster's [MCP agent access rules](MCP-server) as well; they are left out otherwise. **Include terminal snippets** (ticked by default) adds your [terminal snippets](Terminal#snippets); they are exported exactly as written, so do not keep tokens or passwords in them. Your [custom columns](Custom-columns) are always exported (a column of a Secret's `data` or `stringData` can never exist, so none carries a value).
 
 **Import…** opens a file chooser and reads only the file you pick (at most 1 MiB). Nothing is saved until you confirm:
 
 1. The file is checked strictly: an unknown field or a wrong value is reported by name and nothing is imported.
-2. The **Preview** lists each section — **Clusters**, **Views**, **Pins**, **Workspaces**, **Snippets** — with each entry as **Added**, **Changed**, **Unchanged**, **Skipped** or **Missing on this computer**.
+2. The **Preview** lists each section — **Clusters**, **Views**, **Pins**, **Workspaces**, **Snippets**, **Custom columns** — with each entry as **Added**, **Changed**, **Unchanged**, **Skipped** or **Missing on this computer**.
 3. Each cluster of the file is matched to one of yours: **Same kubeconfig file and context** (an exact match), or **Matched by the context name only: it may be another cluster**. A cluster with no match is listed as missing; Sextant never creates clusters or kubeconfig entries. Views and pins of a missing cluster are skipped.
 4. **Replace entries that differ from mine** decides what happens to changed entries and cluster settings: without it, yours stay.
 5. **Apply the agent access rules from the file** is off by default. Agent access rules decide what AI agents may do in a cluster, so apply them only from a file you trust. They are **never** applied to a cluster matched by name only, whatever you tick.
 6. A changed or added snippet is shown with its command, spaces and hidden characters made visible (**Here now:** and **From the file:**); a snippet with control, invisible or text-direction characters is refused.
 7. **Import** saves what the preview listed.
 
-Files exported by Sextant 0.13 (version 1) are still imported; they have no snippets.
+Sextant 0.18 writes version 3 of the file, which adds custom columns (and a view's own columns). Files exported by Sextant 0.13 (version 1, no snippets) and 0.14 to 0.17 (version 2, no custom columns) are still imported. Each version is read strictly: a field of a newer version in an older file is an error, and a file of a newer Sextant says its version is not supported. A custom column of a cluster that is not on this computer is skipped; a changed column differs only in its header, which is replaced only with **Replace entries that differ from mine**.
 
 Sharing a file with a colleague works best when you both use the same kubeconfig paths and context names; otherwise its clusters show as missing.
 
@@ -90,4 +91,4 @@ An export file never contains:
 
 ## When a context is renamed or deleted
 
-A cluster is identified by its kubeconfig file and context name. When you rename a context in Sextant ([Kubeconfig management](Kubeconfig-management)), its views, pins and place in workspaces move to the new name with its other settings. When you delete a context in Sextant, they are deleted with it, so a new context with the same name later starts clean. If a context is renamed outside Sextant (with `kubectl config rename-context`, say), Sextant sees a new cluster, and the old cluster's views show **Cluster not found**.
+A cluster is identified by its kubeconfig file and context name. When you rename a context in Sextant ([Kubeconfig management](Kubeconfig-management)), its views, pins, custom columns and place in workspaces move to the new name with its other settings. When you delete a context in Sextant, they are deleted with it, so a new context with the same name later starts clean. If a context is renamed outside Sextant (with `kubectl config rename-context`, say), Sextant sees a new cluster, and the old cluster's views show **Cluster not found**.

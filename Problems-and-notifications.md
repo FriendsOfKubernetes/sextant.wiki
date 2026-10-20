@@ -12,7 +12,7 @@ Contents: [Turning notifications off](#turning-notifications-off) · [The Proble
 |---|---|
 | **all notifications, for good** | Untick **Show desktop notifications about new problems in connected clusters**. Nothing is watched for notifications any more; the Problems page still works. |
 | **all notifications for an hour** | Press **Mute for 1 hour**: in **Settings → General → Notifications**, under **Recent notifications** on the Problems page, or on a notification itself where your system shows its buttons. **Unmute** ends it early. |
-| **one kind of problem** | Under **Notify about**, untick the category: **Nodes**, **Pods**, **Workloads**, **Jobs**, **Volume claims**, **Certificates**, **Flux**, **Argo CD**, **Gateway API** or **Service mesh**. **Security**, **Best practices**, **Credentials** and **Disk almost full** are the other way round: off until you tick them. |
+| **one kind of problem** | Under **Notify about**, untick the category: **Nodes**, **Pods**, **Workloads**, **Jobs**, **Volume claims**, **Certificates**, **Flux**, **Argo CD**, **Argo Rollouts**, **Argo Workflows**, **Gateway API**, **Service mesh**, **Knative**, **Crossplane**, **External Secrets**, **CloudNativePG** or **Strimzi**. **Security**, **Best practices**, **Credentials**, **Disk almost full**, **Kyverno policies** and **Prometheus Operator** are the other way round: off until you tick them. |
 | **one cluster** (a noisy development cluster) | Under **Clusters**, untick it. A cluster turned off here never notifies. |
 | **notifications from Sextant at the system level** | Use your system's notification settings (Windows: Settings → System → Notifications; macOS: System Settings → Notifications; Linux: your desktop's notification settings or do-not-disturb). Sextant uses the system's notification service, so the system's do-not-disturb applies too. |
 
@@ -26,10 +26,12 @@ The settings are kept in `settings.json` under `notifications` (see [Settings](S
 
 Open **Cluster → Problems** in the sections tree (or type `problems` in the [command palette](Using-Sextant#command-palette)). It lists the problems of the open cluster:
 
-- **grouped** by category (nodes, pods, workloads, jobs, volume claims, certificates, Flux, Argo CD, Gateway API, service mesh, security, best practices, Warning events) and then by namespace; each row has the reason, the message, how long ago it began, and a link to the object's details;
+- **grouped** by category (nodes, pods, workloads, jobs, volume claims, certificates, Flux, Argo CD, Argo Rollouts, Argo Workflows, Gateway API, service mesh, Knative, Crossplane, Kyverno policies, External Secrets, CloudNativePG, Strimzi, Prometheus Operator, security, best practices, Warning events) and then by namespace; each row has the reason, the message, how long ago it began, and a link to the object's details;
 - **filtered** by the namespace selector at the top, like any table;
 - **Security findings** turns on the **Security** category (off by default): Baseline Pod Security violations of workloads, see [[Security posture|Security-posture]]; it is the same setting as **Security** under **Notify about**;
 - **Best-practice findings** turns on the **Best practices** category (off by default): missing probes, unpinned images, single replicas, disruption budgets, requests and limits, see [[Best practices|Best-practices]]; it is the same setting as **Best practices** under **Notify about**;
+- **Kyverno policy failures** turns on the **Kyverno policies** category (off by default): objects with failed Kyverno policy results, see [Ecosystem views](Ecosystem-views#kyverno); it is the same setting as **Kyverno policies** under **Notify about**;
+- **Prometheus Operator monitors and servers** turns on the **Prometheus Operator** category (off by default): monitors that select nothing and Prometheus or Alertmanager objects that are not available, see [Ecosystem views](Ecosystem-views#prometheus-operator); it is the same setting as **Prometheus Operator** under **Notify about**;
 - **Only new since…** hides what began before your mark; **Mark all as seen** moves the mark to now (the first visit sets it);
 - **Recent notifications** below: the last 100 notifications of every cluster, including those muted for the hour and those folded into a summary, with **Mute for 1 hour** and **Clear**.
 
@@ -51,15 +53,24 @@ On a very large cluster the page keeps at most 2000 objects with problems per ki
 | **Certificates** (cert-manager) | Not ready (not while being issued), issuance failed, expiring (within 14 days by default: **Settings → General → Notifications → Warn this many days before a certificate expires**), expired. TLS Secrets without cert-manager are not checked in the background: see [[cert-manager and certificates|cert-manager-and-certificates]] | yes |
 | **Flux** | Sources, Kustomizations and Helm Releases that are not ready (not while reconciling or waiting for a dependency) | yes |
 | **Argo CD** | Applications that are degraded or whose sync failed | yes |
+| **Argo Rollouts** | Rollouts that are Degraded (after a minute) or aborted, or whose analysis run failed or ended in an error; see [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]] | yes, once per Rollout |
+| **Argo Workflows** | Workflows that failed or ended in an error in the last 24 hours (watched by their phase label, names and labels only) | yes; the runs of one cron workflow as one |
 | **Gateway API** | Gateways, listeners and routes with a problem, as the [[Gateway API|Gateway-API]] section explains it | yes |
 | **Service mesh** | Istio configuration mistakes: unknown hosts, missing DestinationRules, subsets or Gateways, TLS modes against STRICT mTLS, conflicting VirtualServices (see [[Service mesh|Service-mesh]]) | yes |
+| **Knative** | Knative Services and Configurations that are not ready (after 2 minutes); only the latest revision's failure counts; see [[Ecosystem views|Ecosystem-views]] | yes |
+| **Crossplane** | Claims and composite resources that are not Synced, or not Ready other than while being created or deleted (after 2 minutes; still being created after 30 minutes); paused objects never | yes |
+| **External Secrets** | ExternalSecrets, ClusterExternalSecrets and PushSecrets whose sync failed; stores that do not validate | yes |
+| **CloudNativePG** | Clusters that are not healthy (after 5 minutes) or whose archiving or last backup fails; failed Backups, for a day; hibernated Clusters never | yes |
+| **Strimzi** | Kafka objects that are not ready after 5 minutes (Strimzi's warnings do not count) | yes |
+| **Kyverno policies** (off by default) | Objects with failed Kyverno policy results, one problem per object; rules that could not be evaluated, listed separately | yes for failures, once turned on; evaluation errors on the screen only |
+| **Prometheus Operator** (off by default) | ServiceMonitors and PodMonitors that select nothing; Prometheus and Alertmanager objects not available, degraded or not reconciled (after 5 minutes); monitors no Prometheus picks up are shown as warnings | yes, once turned on (the warnings on the screen only, not counted) |
 | **Security** (off by default) | Workloads and Pods that violate the Baseline Pod Security Standard; see [[Security posture|Security-posture]] | yes, once turned on |
 | **Best practices** (off by default) | One problem per workload and check of the [[Best practices|Best-practices]] page (except the right-sizing check), outside the namespaces excluded in its settings | yes for High and Medium findings, once turned on; Low ones on the screen only |
 | **Credentials** (off by default) | Kubeconfig credentials (a client certificate, a JWT or OIDC token) that expire within the warning days (**Settings → Clusters → Kubeconfig → Warn about credentials expiring within (days)**, 14 by default) or have expired, read from the kubeconfig without connecting; also for clusters that are not connected. See [[Kubeconfig management|Kubeconfig-management]] | yes, once turned on (not listed on the Problems page; the badge on the cluster icon is shown either way) |
 | **Disk almost full** (off by default) | PersistentVolumeClaims at or over the warning (85 %) or critical (95 %) level of space or inodes (**Settings → General → Notifications → Volume usage**), read once a minute from the kubelets or Prometheus; see [[Storage]] | yes, once turned on, once per level |
 | **Warning events** | Every Warning event | screen only |
 
-States that often heal by themselves count only after a short grace (2 to 5 minutes), so a pod that is pending for a few seconds is not a problem. Cert-manager, Flux, Argo CD, Gateway API and Istio are watched only when the cluster has them.
+States that often heal by themselves count only after a short grace (2 to 5 minutes), so a pod that is pending for a few seconds is not a problem. Cert-manager, Flux, Argo CD, Argo Rollouts, Argo Workflows, Gateway API, Istio and the projects of the [[Ecosystem views|Ecosystem-views]] are watched only when the cluster has them. **Kyverno policies** and **Prometheus Operator** are opt-in because, once on, they watch every policy report or every monitor with the Services and Pods it looks at, and a failing Audit policy can be a lasting state of hundreds of objects rather than an incident.
 
 ## When you get a notification
 
@@ -70,7 +81,7 @@ States that often heal by themselves count only after a short grace (2 to 5 minu
 
 ## AI agents
 
-An AI agent connected through the [[MCP server|MCP-server]] can read the same problems with the read-only `get_problems` tool, only for objects its rules let it read. The opt-in categories (**Security**, **Best practices**, **Disk almost full**) are included only while you have them turned on here; **Credentials** never. See [Diagnostic tools](MCP-server#diagnostic-tools).
+An AI agent connected through the [[MCP server|MCP-server]] can read the same problems with the read-only `get_problems` tool, only for objects its rules let it read. The opt-in categories (**Security**, **Best practices**, **Disk almost full**) are included only while you have them turned on here; **Credentials** never, and neither are the categories added in 0.18 (**Argo Rollouts**, **Argo Workflows**, **Knative**, **Crossplane**, **Kyverno policies**, **External Secrets**, **CloudNativePG**, **Strimzi**, **Prometheus Operator**). See [Diagnostic tools](MCP-server#diagnostic-tools).
 
 ## Privacy
 
