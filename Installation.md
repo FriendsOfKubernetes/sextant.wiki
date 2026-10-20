@@ -12,15 +12,14 @@ Download the installer for your system from the [latest release](https://github.
 
 Linux builds exist for **x86_64 and arm64**. The `.rpm` needs WebKitGTK 4.1 and GTK 3 (the tray icon needs `libayatana-appindicator`, but it is optional).
 
-## Package managers (coming soon)
+## Package managers
 
-These are prepared but not available yet; until they are, use the installers above. This page will say when each one works.
+Homebrew and Scoop are available; winget is coming soon (the first version is waiting to be submitted).
 
 ```sh
 brew install --cask friendsofkubernetes/sextant/sextant                 # macOS, Homebrew
-scoop bucket add sextant https://github.com/FriendsOfKubernetes/scoop-sextant
+scoop bucket add sextant https://github.com/FriendsOfKubernetes/sextant-scoop
 scoop install sextant/sextant                                           # Windows, Scoop
-winget install FriendsOfKubernetes.Sextant                              # Windows, winget
 ```
 
 Scoop installs the portable `.zip`; winget installs the `.msi`; the Homebrew cask installs the `.dmg`.
