@@ -2,7 +2,7 @@
 
 CPU and memory say how busy a workload is; they do not say whether it answers well. Sextant shows **request metrics** — how many requests a workload gets, how many fail and how slow they are — and a **traffic graph** of who calls whom, for clusters that already collect such metrics in Prometheus: an Istio or Linkerd mesh, ingress-nginx, Grafana Beyla or Cilium Hubble.
 
-Kubernetes itself has no request metrics, and Sextant installs nothing to get them: it reads what your mesh, ingress controller or eBPF agent already reports to Prometheus, with fixed queries of its own. Nothing in the cluster is changed.
+Kubernetes itself has no request metrics, and Sextant installs nothing to get them: it reads what your mesh, ingress controller or eBPF agent already reports to Prometheus (or VictoriaMetrics), with fixed queries of its own. Nothing in the cluster is changed.
 
 Contents: [The Requests section](#the-requests-section) · [CPU throttling](#cpu-throttling) · [The traffic graph](#the-traffic-graph) · [Sources and what they need](#sources-and-what-they-need) · [When there is nothing to show](#when-there-is-nothing-to-show) · [Limits](#limits) · [Privacy and safety](#privacy-and-safety)
 
@@ -41,13 +41,13 @@ When a container with a CPU limit was throttled in 25 % of its periods or more, 
 
 An end the source cannot name — a caller outside the mesh, a callee outside the cluster, a pod without the labels the source needs — is drawn as **Outside the mesh or unlabelled** (one per namespace when the source tells the namespace), never dropped. Its panel says why there is nothing to open.
 
-The graph shows the 200 busiest calls; when there are more the page says "Showing the 200 busiest of N". If Prometheus does not answer some of the detail queries (error rates, answers by status, latency), the calls are still drawn and the page says which details could not be read.
+The graph shows the 200 busiest calls; when there are more the page says "Showing the 200 busiest of N". If your Prometheus does not answer some of the detail queries (error rates, answers by status, latency), the calls are still drawn and the page says which details could not be read.
 
 The graph is read only while the Traffic mode is shown and the window is visible; a refresh is skipped while the previous one is still running.
 
 ## Sources and what they need
 
-Sextant uses the Prometheus of the cluster's settings (**Find automatically**, a manual address, or **Off**; see [[Settings]]). Once per connection (kept for 5 minutes) it asks that Prometheus which of a short, fixed list of metric names it has, and decides the sources from them. When that Prometheus has no Linkerd metrics, the Prometheus that linkerd-viz installs (`linkerd-viz/prometheus:9090`) is asked too.
+Sextant uses the Prometheus or VictoriaMetrics of the cluster's settings (**Find automatically**, a manual address, or **Off**; see [[Settings]] and its VictoriaMetrics section). Once per connection (kept for 5 minutes) it asks that Prometheus which of a short, fixed list of metric names it has, and decides the sources from them. When that Prometheus has no Linkerd metrics, the Prometheus that linkerd-viz installs (`linkerd-viz/prometheus:9090`) is asked too.
 
 | Source | Metrics Sextant looks for | Requests section | Traffic graph | What to make sure of |
 |---|---|---|---|---|
@@ -79,7 +79,7 @@ Notes:
 
 ## Limits
 
-- The numbers come from Prometheus, so they are as fresh and as complete as its scrapes: rates are over 5 minutes (or the hour on the graph), latencies are histogram estimates.
+- The numbers come from Prometheus (or VictoriaMetrics), so they are as fresh and as complete as its scrapes (VictoriaMetrics answers about 30 seconds behind by default): rates are over 5 minutes (or the hour on the graph), latencies are histogram estimates.
 - Requests section: one request per source for the current values and one for the last hour, plus one for CPU throttling, once a minute; at most 50 containers in the throttling table.
 - Traffic graph: at most 5 namespaces, 200 calls (the busiest), 4000 series and 8 MiB per Prometheus answer (a bigger answer is an error, never cut short), 18 seconds per query.
 - Every query is kept short enough for a proxy in front of Prometheus (under 6 KiB of URL with five namespaces of the longest names). A Prometheus set by its URL gets a query again as a POST if it answers 414 or 431.
@@ -89,7 +89,7 @@ Notes:
 
 - **Nothing is installed or enabled.** Sextant never installs a mesh, Beyla, Hubble, linkerd-viz or Prometheus, and never changes their settings; without a source the page only says what would provide one.
 - **Fixed queries.** Every PromQL query is built in Sextant's backend from a fixed template per source. What the window sends is only a cluster, a namespace, a kind and a name (or up to 5 namespaces and a window), each checked to be a valid Kubernetes name and escaped again in the query; nothing you type becomes part of a query.
-- **Read-only.** Only Prometheus is asked, through the API server's service proxy (or the address you set), plus a look-up by name when you click **Open** on the graph. Nothing is written to the cluster.
+- **Read-only.** Only your Prometheus or VictoriaMetrics is asked, through the API server's service proxy (or the address you set), plus a look-up by name when you click **Open** on the graph. Nothing is written to the cluster.
 - **Window only.** Request metrics and the traffic graph are not available to [AI agents](MCP-server) or [extensions](Extensions): there is no MCP tool and no extension method for them.
 
 Next: [[Resource map|Resource-map]], [[Right-sizing]], [[Service mesh|Service-mesh]], [[Traffic diagnosis|Traffic-diagnosis]].

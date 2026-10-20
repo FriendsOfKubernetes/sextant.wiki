@@ -15,11 +15,11 @@ Contents: [Where it is](#where-it-is) · [Where the numbers come from](#where-th
 
 | Source | What you get |
 |---|---|
-| **Prometheus** (with the cAdvisor metrics most installations scrape) | Usage history over the window: CPU at the 95th percentile of its 5-minute rate, the memory peak (working set), the share of CPU periods that were throttled, and how long the container has been running inside the window. This is the only source that gives **recommendations**. |
+| **Prometheus or VictoriaMetrics** (with the cAdvisor metrics most installations scrape) | Usage history over the window: CPU at the 95th percentile of its 5-minute rate, the memory peak (working set), the share of CPU periods that were throttled, and how long the container has been running inside the window. This is the only source that gives **recommendations**. |
 | **metrics-server** only | The current CPU and memory: a single point. Sextant shows it and checks requests and limits, but gives no recommendation ("Snapshot"). |
 | Neither | Only the requests and limits in the pod specs are checked (for example "No memory request"). |
 
-Sextant uses the Prometheus of the cluster's settings (**Find automatically**, a manual address, or **Off**; see [[Settings]]). History is read when the view opens and refreshed every five minutes while it is shown.
+Sextant uses the Prometheus or VictoriaMetrics of the cluster's settings (**Find automatically**, a manual address, or **Off**; see [[Settings]]). History is read when the view opens and refreshed every five minutes while it is shown. VictoriaMetrics gives the same kind of answer, with CPU values a few percent apart (it does not extrapolate `rate`); see [[Settings]].
 
 A workload's history includes pods that were replaced during the window (after a rollout, a restart or a scale-down): Sextant recognises them by the names their controller gives them (`web-7d4b9c6f5-x2k8p` for a Deployment `web`, `db-0` for a Stateful Set `db`), so a pod of `web-api` is never counted for `web`.
 
@@ -84,7 +84,7 @@ The **Requests** section of the same details shows each container's CPU throttli
 
 ## Limits and privacy
 
-- Sextant sends Prometheus fixed queries of its own; nothing you type becomes part of a query.
+- Sextant sends Prometheus (or VictoriaMetrics) fixed queries of its own; nothing you type becomes part of a query.
 - At most 5000 containers come with history; the page says when a namespace selection matched more.
 - Right-sizing reads only. It is not available to [AI agents](MCP-server) or [extensions](Extensions).
 

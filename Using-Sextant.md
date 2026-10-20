@@ -199,19 +199,19 @@ Both show progress (bytes, and a percentage when the size is known) and can be c
 
 ## Metrics
 
-- **Current CPU and memory** come from metrics-server, or from Prometheus when metrics-server is not there, and show in the pod and node tables and in details, next to requests and limits.
-- **Last-hour charts** (CPU, memory, pods, disk) in the cluster overview and in details come from Prometheus.
-- **Requests**: Deployments, StatefulSets, DaemonSets and pods show their request rate, error rate, latency (p50/p95/p99) and CPU throttling, from Istio, Linkerd, ingress-nginx, Grafana Beyla or Cilium Hubble metrics in Prometheus. See [[Request metrics and traffic|Request-metrics-and-traffic]].
+- **Current CPU and memory** come from metrics-server, or from Prometheus or VictoriaMetrics when metrics-server is not there, and show in the pod and node tables and in details, next to requests and limits.
+- **Last-hour charts** (CPU, memory, pods, disk) in the cluster overview and in details come from Prometheus or VictoriaMetrics.
+- **Requests**: Deployments, StatefulSets, DaemonSets and pods show their request rate, error rate, latency (p50/p95/p99) and CPU throttling, from Istio, Linkerd, ingress-nginx, Grafana Beyla or Cilium Hubble metrics in Prometheus or VictoriaMetrics. See [[Request metrics and traffic|Request-metrics-and-traffic]].
 
-Sextant finds Prometheus in the cluster automatically. If yours is somewhere else, or you want a particular source for the current values, set it in the cluster's settings (see [[Settings]]). Without any source, metrics columns show `n/a` and a hint to open the cluster settings.
+Sextant finds Prometheus or VictoriaMetrics in the cluster automatically. If yours is somewhere else, or you want a particular source for the current values, set it in the cluster's settings (see [[Settings]]). Without any source, metrics columns show `n/a` and a hint to open the cluster settings.
 
 ## Storage
 
-The **Persistent Volume Claims** table has a **Usage** column, and claims and pods show how full each volume is (space and inodes), from the kubelets or Prometheus. **Disk almost full** can warn you on the Problems page and by notification (off until you turn it on). With the snapshot CRDs or Velero installed, the **Volume Snapshots** and **Velero** sections explain their objects, and **Create snapshot…**, **Restore to a new PVC…**, **Back up namespace…** and **Restore from this backup…** create one new object each after you review it — never changing an existing one. See [[Storage]].
+The **Persistent Volume Claims** table has a **Usage** column, and claims and pods show how full each volume is (space and inodes), from the kubelets or Prometheus or VictoriaMetrics. **Disk almost full** can warn you on the Problems page and by notification (off until you turn it on). With the snapshot CRDs or Velero installed, the **Volume Snapshots** and **Velero** sections explain their objects, and **Create snapshot…**, **Restore to a new PVC…**, **Back up namespace…** and **Restore from this backup…** create one new object each after you review it — never changing an existing one. See [[Storage]].
 
 ## Right-sizing
 
-**Workloads → Right-sizing** compares each container's requests and limits with its usage over the last day or 7 days from Prometheus and suggests new values, with findings such as **CPU over-provisioned**, **Memory near limit** or **OOMKilled recently**; **Copy resources YAML** copies the suggestion. Deployments, Stateful Sets, Daemon Sets and pods show the same in their details. Nothing is changed in the cluster. See [[Right-sizing]].
+**Workloads → Right-sizing** compares each container's requests and limits with its usage over the last day or 7 days from Prometheus or VictoriaMetrics and suggests new values, with findings such as **CPU over-provisioned**, **Memory near limit** or **OOMKilled recently**; **Copy resources YAML** copies the suggestion. Deployments, Stateful Sets, Daemon Sets and pods show the same in their details. Nothing is changed in the cluster. See [[Right-sizing]].
 
 ## Cost
 

@@ -29,10 +29,37 @@ Right-click a cluster in the rail and choose **Settings**.
 | Section | What it does |
 |---|---|
 | **General** | **Display name** (empty: the context name), **Icon** (letters, an emoji or a picture, **Reset icon**), **Color label**, and read-only information: context, cluster, server, user and the kubeconfig the cluster comes from. |
-| **Metrics** | **Prometheus**: **Find automatically** (default), **Manual address** (a Service as `namespace/service:port` with an optional path prefix, or an `http://` / `https://` URL) or **Off**. **Current CPU and memory from**: Automatic (metrics-server, else Prometheus), metrics-server, Prometheus or Off. Shows what was found. Prometheus is used for the last-hour charts, for the usage history of [[Right-sizing]], for [[request metrics and the traffic graph|Request-metrics-and-traffic]], and for volume usage when the kubelets' stats may not be read (see [[Storage]]). |
+| **Metrics** | **Prometheus** (or VictoriaMetrics): **Find automatically** (default), **Manual address** (a Service as `namespace/service:port` with an optional path prefix, or an `http://` / `https://` URL; presets fill the port and path prefix for Prometheus, VictoriaMetrics single-node and VictoriaMetrics cluster) or **Off**. **Current CPU and memory from**: Automatic (metrics-server, else Prometheus or VictoriaMetrics), metrics-server, Prometheus or VictoriaMetrics, or Off. Shows what was found and what kind it is. The Prometheus-compatible source is used for the last-hour charts, for the usage history of [[Right-sizing]], for [[request metrics and the traffic graph|Request-metrics-and-traffic]], and for volume usage when the kubelets' stats may not be read (see [[Storage]]). |
 | **Change preview** | **Preview changes before applying**: saving in the editor, applying in **Create resource**, and Helm upgrades and installs first show what the API server would store (a server-side dry run), and the change is sent only when you confirm it. Until you choose, it is on for clusters whose name contains "prod" or "production" as a word, off for others; the section says which default applies, and **Use the default** returns to it. See [[Safe apply|Safe-apply]]. |
 | **AI agent access** | What agents connected through the MCP server may do in this cluster: **Off** (default), **Read-only**, **Read + write (no delete)**, **Full** or **Custom** rules. See [MCP server](MCP-server). |
 | **GitOps** | Whether **Flux** and **Argo CD** are installed in this cluster (**Installed** / **Partly installed** / **Not installed**), and **Install Flux…** / **Install Argo CD…** for a missing one. Needs a connected cluster. See [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]. |
+
+### VictoriaMetrics
+
+Sextant reads metrics from any source that speaks the Prometheus HTTP API, so VictoriaMetrics works with the same views and the same fixed queries as Prometheus. Under **Metrics** the cluster's settings say which kind answered: Prometheus, VictoriaMetrics single-node or VictoriaMetrics cluster.
+
+**Find automatically** looks, in this order:
+
+1. Every Prometheus first (as before), then VictoriaMetrics. A cluster that has both keeps the Prometheus it had, so nothing changes for it.
+2. Services named `vmsingle-<name>` (port 8429, else 8428), `<release>-victoria-metrics-single-server` (8428), `vmselect-<name>` or `<name>-vmselect` (8481, with the path prefix `/select/0/prometheus`, tenant 0). The names are the ones the VictoriaMetrics Helm charts and operator create by default; `vmagent`, `vminsert`, `vmalert` and `vmauth` Services are not matched.
+3. The namespaces searched now also include `vm` and `victoria-metrics`, next to the existing ones.
+
+Set it by hand when yours is named differently, lives in another namespace or sits behind **vmauth** (its routing is your configuration, so Sextant does not guess it). In **Manual address**, pick a preset to fill the port and path prefix:
+
+| Preset | Port | Path prefix |
+|---|---|---|
+| **Prometheus** | 9090 | none |
+| **VictoriaMetrics single-node** | 8428 | none |
+| **VictoriaMetrics cluster** | 8481 | `/select/<tenant>/prometheus`, with an editable tenant: `accountID` or `accountID:projectID` (use `0` if you have no tenants) |
+| **Other** | any | any prefix |
+
+Small differences from Prometheus are normal, because VictoriaMetrics evaluates a few things differently:
+
+- `rate` does not extrapolate to the edges of the window, so CPU values differ by a few percent (memory, pods and disk by about 1 to 2 percent). A right-sizing recommendation can move by the same amount.
+- Current values are answered as of about 30 seconds ago (VictoriaMetrics' default latency offset), so a "now" CPU number covers a slightly different window than Prometheus' would.
+- A container younger than about 10 minutes has no "first seen" time in [[Right-sizing]] yet.
+
+The views do not label these differences; treat the numbers as accurate to within a few percent.
 
 ## Settings on pages
 

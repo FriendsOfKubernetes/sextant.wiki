@@ -66,7 +66,7 @@ The **Service mesh** section of Pods, Deployments, StatefulSets, DaemonSets and 
 
 For a workload, the pod template is read as what its pods will get.
 
-When linkerd-viz is installed the section says so, and **Show request metrics** opens the **Requests** section of the same details: Linkerd's success rate (as an error rate), request rate and latency p50/p95/p99, read from your Prometheus or from linkerd-viz's own (see [[Request metrics and traffic|Request-metrics-and-traffic]]).
+When linkerd-viz is installed the section says so, and **Show request metrics** opens the **Requests** section of the same details: Linkerd's success rate (as an error rate), request rate and latency p50/p95/p99, read from your Prometheus or VictoriaMetrics or from linkerd-viz's own (see [[Request metrics and traffic|Request-metrics-and-traffic]]).
 
 ## Problems
 

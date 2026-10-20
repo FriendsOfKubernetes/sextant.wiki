@@ -28,7 +28,7 @@ Besides the pod template, the checks look at what surrounds a workload: its Hori
 | **All replicas on one node** | Reliability | Medium | Every running replica is on one node, without topology spread or anti-affinity, while at least two nodes could take the pods (not cordoned, matching the template's nodeSelector and required node affinity, every NoSchedule/NoExecute taint tolerated). |
 | **No resource requests** | Efficiency | Medium | A container has no CPU or memory request. A limit set alone, or a LimitRange default, counts as a request. |
 | **No memory limit** | Efficiency | Low | A container has no memory limit. A CPU limit is never asked for: it throttles even when the node has CPU to spare. |
-| **Limit far above the right-sizing recommendation** | Efficiency | Low | A limit is more than twice what [[Right-sizing]] recommends from Prometheus history. Without history this check is skipped. |
+| **Limit far above the right-sizing recommendation** | Efficiency | Low | A limit is more than twice what [[Right-sizing]] recommends from Prometheus or VictoriaMetrics history. Without history this check is skipped. |
 | **HorizontalPodAutoscaler cannot scale** | Efficiency | Low | The HPA's minimum equals its maximum. |
 
 Init containers are skipped by the probe checks, and one probe of a kind anywhere in the pod is enough.

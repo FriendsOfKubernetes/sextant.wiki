@@ -66,10 +66,10 @@ Other errors of the tools are shown as they are ("`aws` failed", with the tool's
 ## Metrics
 
 **CPU and memory show `n/a`, or "Metrics are unavailable".**
-There is no source. Current values come from **metrics-server** (install it in the cluster) or from **Prometheus**. Open the cluster's settings → **Metrics** to see what Sextant found, and set the Prometheus address by hand if yours is not found automatically.
+There is no source. Current values come from **metrics-server** (install it in the cluster) or from **Prometheus** or **VictoriaMetrics**. Open the cluster's settings → **Metrics** to see what Sextant found, and set the address by hand (with a preset for Prometheus, VictoriaMetrics single-node or cluster) if yours is not found automatically, for example behind vmauth or under other names.
 
 **There are no charts.**
-The last-hour charts need Prometheus. If it is in the cluster, Sextant looks for it automatically; otherwise set **Manual address** in the cluster's **Metrics** settings.
+The last-hour charts need Prometheus or VictoriaMetrics. If it is in the cluster, Sextant looks for it automatically (see [VictoriaMetrics](Settings#victoriametrics)); otherwise set **Manual address** in the cluster's **Metrics** settings.
 
 **The Requests section or the Traffic map says "Prometheus has no request metrics" (or "no metrics that name both ends of a call").**
 Prometheus is there, but none of Istio, Linkerd, ingress-nginx, Grafana Beyla or Cilium Hubble reports to it — or not under the metric names Sextant looks for. Check that your Prometheus scrapes the mesh proxies, the ingress controller or Beyla; for Hubble, that its HTTP metrics are on with a `labelsContext` naming the source and destination workloads; for the graph from Beyla, that its service graph metrics are on. Sextant looks the sources up again after 5 minutes or on reconnecting. See [Sources and what they need](Request-metrics-and-traffic#sources-and-what-they-need).

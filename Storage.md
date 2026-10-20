@@ -19,7 +19,7 @@ Contents: [Volume usage](#volume-usage) · [Where the numbers come from](#where-
 | Source | When |
 |---|---|
 | **The kubelets** (their stats summary, read through the API server) | When you may read `nodes/proxy`. Sextant asks at most 8 nodes at a time; a node that does not answer is named, and the claims mounted there are missing. |
-| **Prometheus** (`kubelet_volume_stats_*`) | When `nodes/proxy` is not allowed or no node answers, and the cluster has a Prometheus (see the cluster's **Metrics** settings in [[Settings]]). The view says it uses Prometheus and why. |
+| **Prometheus or VictoriaMetrics** (`kubelet_volume_stats_*`) | When `nodes/proxy` is not allowed or no node answers, and the cluster has a Prometheus or VictoriaMetrics (see the cluster's **Metrics** settings in [[Settings]]). The view says it uses Prometheus and why. |
 | Neither | The view says why usage cannot be read. Snapshots and Velero still work. |
 
 ## Disk almost full

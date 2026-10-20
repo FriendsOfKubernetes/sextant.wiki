@@ -222,7 +222,7 @@ The agent sees these tools. **Needs** is the permission on the kind named; `ns` 
 | `get_resource` | One object as JSON, without `managedFields`. | Read on the kind; **Secret values** for Secret data |
 | `get_events` | Events of an object, a namespace or all readable namespaces, newest first. | Read on `Event` |
 | `get_logs` | Last lines of a container log (200 by default, at most 2000), optionally of the previous instance. | Logs on `Pod` |
-| `get_metrics` | Current CPU and memory of pods or nodes (metrics-server or Prometheus). | Read on `Pod` / `Node` |
+| `get_metrics` | Current CPU and memory of pods or nodes (metrics-server, Prometheus or VictoriaMetrics). | Read on `Pod` / `Node` |
 | `helm_list_releases` | Helm releases with chart, version and status. | Read on Helm releases |
 | `helm_get_release` | One release: status, chart, notes, history. Values and manifest only with the permission. | Read on Helm releases; **Secret values** for values and manifest |
 | `get_secret_value` | The decoded value of one key of a Secret. | Secret values on `Secret` |

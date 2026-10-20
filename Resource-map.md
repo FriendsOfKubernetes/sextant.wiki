@@ -61,7 +61,7 @@ routes and Ingresses → Services and policies → workloads → ReplicaSets and
 
 ## Traffic mode
 
-At the top of the Map page, **Objects** and **Traffic** switch what it shows. **Traffic** draws the calls between workloads and Services with an end in the namespaces of the filter (at most the first 5), from the request metrics that Istio, Linkerd, Grafana Beyla's service graph or Cilium Hubble report to Prometheus — in the same columns and boxes, callers on the left:
+At the top of the Map page, **Objects** and **Traffic** switch what it shows. **Traffic** draws the calls between workloads and Services with an end in the namespaces of the filter (at most the first 5), from the request metrics that Istio, Linkerd, Grafana Beyla's service graph or Cilium Hubble report to Prometheus or VictoriaMetrics — in the same columns and boxes, callers on the left:
 
 - a line per pair of ends, as thick as its request rate and coloured by its error rate (under 1 %, 1–5 %, 5 % or more, dashed when unknown);
 - **Last 5 minutes** or **Last hour**; filters by namespace, protocol (HTTP, gRPC, TCP) and status (failed, 5xx, 4xx, 2xx);
