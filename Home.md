@@ -22,6 +22,7 @@
 - **Debugging and files**: a debug container (busybox, netshoot or your image) for pods without a shell, as an ephemeral container or in a copy of the pod that Sextant removes for you; download and upload files and folders like `kubectl cp`.
 - **Problems and notifications**: one page with everything that is red in a cluster, and desktop notifications when something starts to fail, which you can turn off completely, per kind of problem, per cluster or for an hour.
 - **Metrics**: CPU and memory from metrics-server, last-hour charts from Prometheus.
+- **Request metrics**: a workload's request rate, error rate and latency (p50, p95, p99) over the last hour, and its CPU throttling with a hint when the CPU limit is the cause, from what Istio, Linkerd, ingress-nginx, Grafana Beyla or Cilium Hubble already report to Prometheus — nothing installed.
 - **Right-sizing**: requests and limits against a day or a week of real usage from Prometheus, with a suggested `resources:` block per container and the waste and risks (throttling, OOM kills, memory near the limit) of every namespace.
 - **Storage**: how full each PersistentVolumeClaim is (space and inodes) with an optional "disk almost full" warning; VolumeSnapshots and Velero backups explained, and snapshots, restores to a new claim, namespace backups and restores created after a review, never overwriting anything.
 - **Cost**: with OpenCost or Kubecost in the cluster, what each namespace, workload, Pod, node or label value costs, split by resource with the idle cost, a monthly estimate per workload and the savings of its right-sizing recommendation.
@@ -30,7 +31,7 @@
 - **Security posture**: workloads checked against the Pod Security Standards with the exact field and a fix to copy, what each namespace's Pod Security labels would reject, and Trivy Operator's vulnerability reports.
 - **Best practices**: workloads checked for missing probes, `:latest` images, single replicas, missing or blocking PodDisruptionBudgets, all replicas on one node, missing requests or memory limits and oversized limits, each with the field and a fix to copy; checks whose input Sextant cannot read are skipped.
 - **Traffic diagnosis**: why a Service, Ingress or Gateway API route gets no traffic, link by link — class and controller, certificate, backend Service, selector, Ready pods, ports, endpoints and network policies — from objects only, without sending traffic.
-- **Resource map**: a **Related** tab on every object that says what would break if you deleted it and what uses it, and a map of a namespace coloured by health.
+- **Resource map and live traffic**: a **Related** tab on every object that says what would break if you deleted it and what uses it, a map of a namespace coloured by health, and a live graph of who calls whom with the rate, errors and latency of each call.
 - **Change timeline**: what changed before it broke — every change of the objects Sextant watches, field by field, with the program that made it and the problems that began soon after, plus what the cluster keeps from before; Secret values never recorded, kept between restarts only if you choose.
 - **Cleanup**: objects that look unused or left over, each with the reason and what deleting it would touch, deleted only after a confirmation and a fresh check of each object; when in doubt, nothing is offered, and ConfigMaps and Secrets only if you turn them on.
 - **Autoscaling insights**: why an HPA did or did not scale, by the controller's own formula; why a Pending pod has no node; what KEDA, Karpenter and Cluster Autoscaler decided.
@@ -65,7 +66,8 @@
 | [Security posture](Security-posture) | Pod Security Standards findings and fixes, namespace labels, "added at admission", Trivy Operator reports, the Security problem category |
 | [Best practices](Best-practices) | The checks, findings and fixes, the details section, settings, the Best practices problem category |
 | [Right-sizing](Right-sizing) | Requests and limits against real usage, how recommendations and findings are made |
-| [Resource map](Resource-map) | The Related tab, what a deletion would break, the Map page |
+| [Resource map](Resource-map) | The Related tab, what a deletion would break, the Map page and its Traffic mode |
+| [Request metrics and traffic](Request-metrics-and-traffic) | The Requests section, CPU throttling, the traffic graph, **which metrics each source needs**, limits, what is never installed or sent |
 | [Change timeline](Change-timeline) | What changed, when and by which program; history before Sextant; problems after a change; keeping the timeline between restarts |
 | [Cleanup](Cleanup) | Unused and left-over objects, **what is never offered for deletion and why**, the safe bulk deletion, its settings |
 | [Autoscaling](Autoscaling) | The HPA scaling decision, why a Pod is not scheduled, Karpenter, Cluster Autoscaler, KEDA |

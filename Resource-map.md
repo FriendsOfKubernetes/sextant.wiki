@@ -4,7 +4,9 @@ The resource map answers two questions a table cannot: **what uses this object**
 
 Both are read-only: nothing is deleted or changed from them. **Delete** stays the usual action with its confirmation.
 
-Contents: [What is related to what](#what-is-related-to-what) · [The Related tab](#the-related-tab) · [If it is deleted](#if-it-is-deleted) · [The Map page](#the-map-page) · [What it does not see](#what-it-does-not-see)
+The Map page also has a **Traffic** mode: not how objects are linked, but who calls whom right now (see [Traffic mode](#traffic-mode)).
+
+Contents: [What is related to what](#what-is-related-to-what) · [The Related tab](#the-related-tab) · [If it is deleted](#if-it-is-deleted) · [The Map page](#the-map-page) · [Traffic mode](#traffic-mode) · [What it does not see](#what-it-does-not-see)
 
 ## What is related to what
 
@@ -57,6 +59,18 @@ routes and Ingresses → Services and policies → workloads → ReplicaSets and
 - **Kinds**: hide or show kinds with the checkboxes; cluster objects and Endpoint Slices start hidden. At most 400 boxes are drawn; the page says how many more there are.
 - Click any object to open its details.
 
+## Traffic mode
+
+At the top of the Map page, **Objects** and **Traffic** switch what it shows. **Traffic** draws the calls between workloads and Services with an end in the namespaces of the filter (at most the first 5), from the request metrics that Istio, Linkerd, Grafana Beyla's service graph or Cilium Hubble report to Prometheus — in the same columns and boxes, callers on the left:
+
+- a line per pair of ends, as thick as its request rate and coloured by its error rate (under 1 %, 1–5 %, 5 % or more, dashed when unknown);
+- **Last 5 minutes** or **Last hour**; filters by namespace, protocol (HTTP, gRPC, TCP) and status (failed, 5xx, 4xx, 2xx);
+- a click on a line shows the rate, error rate, latency p50/p95 and answers by status, with **Open** and **Requests of** for both ends; a click on a box lists its callers and callees;
+- **List** shows the same calls as a table for the keyboard and screen readers;
+- at most the 200 busiest calls; ends the source cannot name are **Outside the mesh or unlabelled**, never dropped.
+
+Nothing is installed or changed, and the graph is read only while it is shown. Which metrics each source needs, the limits and what the messages mean are on [[Request metrics and traffic|Request-metrics-and-traffic]].
+
 ## What it does not see
 
 - The relations are found among the objects Sextant watches for the view: the namespace of the object (or of the map), and for a cluster object only what can name it (the pods of a node, the volumes of a storage class, the objects of a class). The Related tab opens at most 4 namespaces at once while you expand objects of other namespaces.
@@ -66,4 +80,4 @@ routes and Ingresses → Services and policies → workloads → ReplicaSets and
 
 The watches are shared between the tab and the map and closed a few seconds after you leave them.
 
-Next: [[Using Sextant|Using-Sextant]].
+Next: [[Request metrics and traffic|Request-metrics-and-traffic]], [[Using Sextant|Using-Sextant]].

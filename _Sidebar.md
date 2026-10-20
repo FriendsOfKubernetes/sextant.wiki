@@ -17,6 +17,7 @@
 - [[Right-sizing]]
 - [[Cost]]
 - [[Resource map|Resource-map]]
+- [[Request metrics and traffic|Request-metrics-and-traffic]]
 - [[Change timeline|Change-timeline]]
 - [[Cleanup]]
 - [[Autoscaling]]

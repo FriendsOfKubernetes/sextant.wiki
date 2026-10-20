@@ -8,7 +8,7 @@ The **Sections** tree on the left has a section per group of kinds:
 
 | Section | Contents |
 |---|---|
-| **Cluster** | **Overview**: nodes, pods and workloads by state, current CPU and memory, last-hour charts, warnings. **Problems**: everything that is red in the cluster on one page (see [[Problems and notifications|Problems-and-notifications]]); the section header shows how many problems need attention. **Map**: the objects of a namespace and how they relate (see [[Resource map|Resource-map]]). **Security**: workloads against the Pod Security Standards (see [[Security posture|Security-posture]]). **Best practices**: probes, pinned images, replicas, disruption budgets, requests and limits (see [[Best practices|Best-practices]]). **Upgrade readiness**: deprecated and removed API versions in use and version skew before a Kubernetes upgrade (see [[Upgrade readiness|Upgrade-readiness]]). **Compare namespaces**: two namespaces, in the same or different clusters, kind by kind (see [[Compare and drift|Compare]]) |
+| **Cluster** | **Overview**: nodes, pods and workloads by state, current CPU and memory, last-hour charts, warnings. **Problems**: everything that is red in the cluster on one page (see [[Problems and notifications|Problems-and-notifications]]); the section header shows how many problems need attention. **Map**: the objects of a namespace and how they relate (see [[Resource map|Resource-map]]), or the calls between its workloads (see [[Request metrics and traffic|Request-metrics-and-traffic]]). **Security**: workloads against the Pod Security Standards (see [[Security posture|Security-posture]]). **Best practices**: probes, pinned images, replicas, disruption budgets, requests and limits (see [[Best practices|Best-practices]]). **Upgrade readiness**: deprecated and removed API versions in use and version skew before a Kubernetes upgrade (see [[Upgrade readiness|Upgrade-readiness]]). **Compare namespaces**: two namespaces, in the same or different clusters, kind by kind (see [[Compare and drift|Compare]]) |
 | **Nodes** | Nodes |
 | **Workloads** | Pods, Deployments, Daemon Sets, Stateful Sets, Replica Sets, Jobs, Cron Jobs, **Right-sizing** (see [[Right-sizing]]) |
 | **Config** | Config Maps, Secrets, Resource Quotas, Limit Ranges, HPA, Pod Disruption Budgets, Priority Classes, **TLS Certificates** (the TLS Secrets of the namespaces in view by expiry) |
@@ -70,7 +70,7 @@ A TLS Secret also shows its **Certificate**: names, issuer, validity and days le
 
 The **Related** tab in every object's details starts with **If it is deleted**: what would be deleted with it, what would create it again, and what would fail ("3 pods mount it: restarted or new ones will fail to start", "1 route sends traffic to it"). Below are the related objects one hop both ways, grouped ("Owned by", "Mounted by", "Selects", "Sends traffic to"…), each coloured by health; open one, or expand it to follow the chain further.
 
-**Cluster → Map** draws the objects of up to three namespaces of the namespace filter, from routes and Ingresses through Services, workloads and pods to their configuration and claims, coloured like the Problems page; large groups such as "42 pods" expand on a click. See [[Resource map|Resource-map]].
+**Cluster → Map** draws the objects of up to three namespaces of the namespace filter, from routes and Ingresses through Services, workloads and pods to their configuration and claims, coloured like the Problems page; large groups such as "42 pods" expand on a click. See [[Resource map|Resource-map]]. Its **Traffic** mode draws who calls whom in up to five namespaces, with the rate, error rate and latency of each call, from the request metrics in Prometheus (see [[Request metrics and traffic|Request-metrics-and-traffic]]).
 
 ## Changing things
 
@@ -189,6 +189,7 @@ Both show progress (bytes, and a percentage when the size is known) and can be c
 
 - **Current CPU and memory** come from metrics-server, or from Prometheus when metrics-server is not there, and show in the pod and node tables and in details, next to requests and limits.
 - **Last-hour charts** (CPU, memory, pods, disk) in the cluster overview and in details come from Prometheus.
+- **Requests**: Deployments, StatefulSets, DaemonSets and pods show their request rate, error rate, latency (p50/p95/p99) and CPU throttling, from Istio, Linkerd, ingress-nginx, Grafana Beyla or Cilium Hubble metrics in Prometheus. See [[Request metrics and traffic|Request-metrics-and-traffic]].
 
 Sextant finds Prometheus in the cluster automatically. If yours is somewhere else, or you want a particular source for the current values, set it in the cluster's settings (see [[Settings]]). Without any source, metrics columns show `n/a` and a hint to open the cluster settings.
 

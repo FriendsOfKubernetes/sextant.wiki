@@ -71,6 +71,15 @@ There is no source. Current values come from **metrics-server** (install it in t
 **There are no charts.**
 The last-hour charts need Prometheus. If it is in the cluster, Sextant looks for it automatically; otherwise set **Manual address** in the cluster's **Metrics** settings.
 
+**The Requests section or the Traffic map says "Prometheus has no request metrics" (or "no metrics that name both ends of a call").**
+Prometheus is there, but none of Istio, Linkerd, ingress-nginx, Grafana Beyla or Cilium Hubble reports to it — or not under the metric names Sextant looks for. Check that your Prometheus scrapes the mesh proxies, the ingress controller or Beyla; for Hubble, that its HTTP metrics are on with a `labelsContext` naming the source and destination workloads; for the graph from Beyla, that its service graph metrics are on. Sextant looks the sources up again after 5 minutes or on reconnecting. See [Sources and what they need](Request-metrics-and-traffic#sources-and-what-they-need).
+
+**"Prometheus has metrics of …, but none for these pods."**
+The source works, but not for this workload: it is not in the mesh, no request came through the ingress, or the scrape renamed the `pod` or `namespace` label. See [[Request metrics and traffic|Request-metrics-and-traffic]].
+
+**"The query for … was too long for a proxy in front of Prometheus."**
+A proxy between Sextant and Prometheus answered 414 (URI too long) or 431. Sextant keeps its queries under 6 KiB of URL, but some proxies allow less. Raise the proxy's URL or header limit, or set Prometheus by its `http://` / `https://` URL in the cluster's **Metrics** settings: Sextant then sends a too-long query again as a POST. Through the API server's service proxy it cannot, since a POST there needs the `create` verb on `services/proxy`.
+
 ## Helm
 
 **"Helm is not installed".**

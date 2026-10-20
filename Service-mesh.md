@@ -2,7 +2,7 @@
 
 Sextant reads the configuration objects of [Istio](https://istio.io) and [Linkerd](https://linkerd.io) and explains them in plain words: where a request goes, who may call a workload, which mTLS mode applies, whether a pod is in the mesh, and what is misconfigured.
 
-Everything here is read-only. Mesh objects have the usual **Edit** and **Delete** actions; nothing else on this page changes the cluster or talks to istiod, a proxy or linkerd-viz. The answers come from the objects you wrote, not from what the proxies currently enforce.
+Everything here is read-only. Mesh objects have the usual **Edit** and **Delete** actions; nothing else on this page changes the cluster or talks to istiod or a proxy. The answers come from the objects you wrote, not from what the proxies currently enforce.
 
 Contents: [The sections](#the-sections) · [Request routing](#request-routing) · [Who may call this workload?](#who-may-call-this-workload) · [mTLS](#mtls) · [In the mesh or not](#in-the-mesh-or-not) · [Problems](#problems) · [Assumptions and limits](#assumptions-and-limits)
 
@@ -66,7 +66,7 @@ The **Service mesh** section of Pods, Deployments, StatefulSets, DaemonSets and 
 
 For a workload, the pod template is read as what its pods will get.
 
-When linkerd-viz is installed the section says so; Sextant does not read its success rate, request rate and latency — use `linkerd viz stat` or the linkerd-viz dashboard.
+When linkerd-viz is installed the section says so, and **Show request metrics** opens the **Requests** section of the same details: Linkerd's success rate (as an error rate), request rate and latency p50/p95/p99, read from your Prometheus or from linkerd-viz's own (see [[Request metrics and traffic|Request-metrics-and-traffic]]).
 
 ## Problems
 
@@ -84,4 +84,4 @@ The Istio section shows a red counter of configuration problems, **Only problems
 - The cluster domain is taken as `cluster.local` and Istio's root namespace as `istio-system`; the mesh configuration (`meshConfig`) is not read.
 - Hosts are judged missing only in up to 40 namespaces that the Istio objects name.
 - The answers are from objects; an object Istio rejected or has not pushed yet still counts.
-- Linkerd golden metrics and Kiali-style traffic graphs are not part of Sextant.
+- Request rates, errors and latency (Istio and Linkerd included) and a graph of who calls whom are not read from the mesh objects but from Prometheus: see [[Request metrics and traffic|Request-metrics-and-traffic]].

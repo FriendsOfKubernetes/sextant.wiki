@@ -80,6 +80,8 @@ How much history the recommendation rests on is shown next to it:
 
 Risks are listed first, then waste, then missing values.
 
+The **Requests** section of the same details shows each container's CPU throttling over the last hour; when a container with a CPU limit is throttled in 25% of its periods or more, it names the CPU limit recommended here as the likely fix (see [[Request metrics and traffic|Request-metrics-and-traffic#cpu-throttling]]).
+
 ## Limits and privacy
 
 - Sextant sends Prometheus fixed queries of its own; nothing you type becomes part of a query.
