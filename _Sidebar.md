@@ -1,6 +1,7 @@
 **Sextant**
 
 - [[Home]]
+- [[Why Sextant|Why-Sextant]]
 - [[Installation]]
 - [[Getting started|Getting-started]]
 - [[Using Sextant|Using-Sextant]]
