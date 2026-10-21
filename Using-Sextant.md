@@ -93,7 +93,7 @@ The **Related** tab in every object's details starts with **If it is deleted**: 
 | **Cordon / Uncordon** | Nodes | Marks the node unschedulable, or schedulable again. |
 | **Drain** | Nodes | Shows a preview first: pods to evict, pods without a controller, pods with `emptyDir` data and DaemonSet pods that stay. Pods without a controller and with `emptyDir` data are touched only if you tick **force** and **delete emptyDir data**. Behaves like `kubectl drain`. |
 | **Trigger now**, **Suspend / Resume** | Cron Jobs | Starts a Job from the CronJob's template; pauses or resumes the schedule. |
-| **Promote**, **Promote fully**, **Abort**, **Retry** | Argo Rollouts | As the `kubectl argo rollouts` plugin does; the confirmation lists the exact changes. See [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]]. |
+| **Promote**, **Promote fully**, **Abort**, **Retry**, **Pause**, **Resume** | Argo Rollouts | As the `kubectl argo rollouts` plugin does; the confirmation lists the exact changes. See [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]]. |
 
 Changes made through Sextant are marked with the field manager `sextant`.
 
@@ -262,7 +262,7 @@ A HorizontalPodAutoscaler's details explain its **Scaling decision**: each metri
 
 ## Network connectivity
 
-**Network → Connectivity** answers "can this pod reach that pod (or Service, or address) on this port?" from the cluster's NetworkPolicies and Cilium and Calico policies, with the policy and rule that decide each side, a DNS check and a per-namespace policy map. What the objects cannot decide is **Unknown**, never **Allowed**. Policies have an **In plain words** section and pods a **Network policies** section. See [[Connectivity]].
+**Network → Connectivity** answers "can this pod reach that pod (or Service, or address) on this port?" from the cluster's NetworkPolicies and Cilium and Calico policies, with the policy and rule that decide each side, a DNS check, a per-namespace policy map and a coverage view of which pods no policy isolates. What the objects cannot decide is **Unknown**, never **Allowed**. Policies have an **In plain words** section and pods a **Network policies** section. See [[Connectivity]].
 
 ## Traffic diagnosis
 
@@ -326,7 +326,7 @@ Argo CD is not in the cluster? Right-click the cluster and choose **Install Argo
 
 ## Argo Rollouts and Argo Workflows
 
-With Argo Rollouts installed, an **Argo Rollouts** section lists Rollouts with their status, step, weight and readiness; a Rollout's details show its steps, set and actual weight, its ReplicaSets marked stable and canary (or active and preview) and its analysis runs, and **Promote**, **Promote fully**, **Abort** and **Retry** send the same changes as the `kubectl argo rollouts` plugin, after a confirmation that lists them. With Argo Workflows installed, an **Argo Workflows** section lists Workflows with their phase, progress, duration and failed step; a Workflow's details show its tree of steps, **Show the failed step**, and **Logs** of a step's pod; Cron Workflows show their schedule and runs. See [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]].
+With Argo Rollouts installed, an **Argo Rollouts** section lists Rollouts with their status, step, weight and readiness; a Rollout's details show its steps, set and actual weight, its ReplicaSets marked stable and canary (or active and preview) and its analysis runs, and **Promote**, **Promote fully**, **Abort**, **Retry**, **Pause** and **Resume** send the same changes as the `kubectl argo rollouts` plugin, after a confirmation that lists them. With Argo Workflows installed, an **Argo Workflows** section lists Workflows with their phase, progress, duration and failed step; a Workflow's details show its tree of steps, **Show the failed step**, and **Logs** of a step's pod, and offer **Suspend**, **Resume**, **Stop** and **Terminate**; Cron Workflows show their schedule and runs. See [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]].
 
 ## Knative, Crossplane, Kyverno and other operators
 

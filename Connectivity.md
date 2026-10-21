@@ -4,7 +4,7 @@
 
 Sextant reasons from the **policy objects**, not from live traffic: nothing is sent between pods and no pod is entered. A NetworkPolicy has an effect only when the cluster's network plugin (CNI) enforces it.
 
-Contents: [The check](#the-check) · [Allowed, Denied, Unknown](#allowed-denied-unknown) · [The policy map](#the-policy-map) · [In the details](#in-the-details) · [What is evaluated](#what-is-evaluated) · [What Sextant answers "Unknown" for](#what-sextant-answers-unknown-for)
+Contents: [The check](#the-check) · [Allowed, Denied, Unknown](#allowed-denied-unknown) · [The policy map](#the-policy-map) · [Coverage](#coverage) · [In the details](#in-the-details) · [What is evaluated](#what-is-evaluated) · [What Sextant answers "Unknown" for](#what-sextant-answers-unknown-for)
 
 ## The check
 
@@ -41,10 +41,31 @@ Pods using the host network are not subject to NetworkPolicy, and an address out
 
 The **Policy map** tab shows, for one namespace, which pods are isolated for ingress and for egress and by which policies, and what those policies allow, in words. Every NetworkPolicy's and Cilium/Calico policy's details have a **Namespace policy map** button that opens it.
 
+## Coverage
+
+The **Coverage** tab answers "**which pods does no policy isolate?**", for ingress and egress separately. A pod that no policy selects for a direction accepts (or sends) all traffic of that direction, which is often not what the namespace's owners think.
+
+- **Namespaces.** Choose namespaces in the namespace filter at the top; with "All namespaces" the tab asks you to choose. Only the **first 10 namespaces** of the filter are computed (the tab says so); other namespaces say **Not in filter** in the columns below. The table has, for each namespace, its pods, **Ingress isolated** and **Egress isolated** (**All**, **Some**, **None**, **Cannot tell**, **No pods**, with the counts) and **Default deny**.
+- **Per namespace.** Below the table, each namespace has the policies that isolate pods in it (and the pods each isolates for ingress and for egress) and the pods that are not isolated in some direction, with the reason (or "Every pod is isolated for ingress and egress").
+- **Default deny** is a policy that selects every pod of the namespace, whatever its labels (an empty pod selector, or a Cilium or Calico selector that names only the namespace), and allows nothing in that direction by itself. It is **Cannot tell** when such a policy uses a feature Sextant does not model, or when a policy list that could hold one cannot be read.
+- **Namespace columns.** The Namespaces table has **Ingress isolated** and **Egress isolated** columns with the same values; they show **Loading…** while computed and **Not in filter** for a namespace outside the filter (choose it in the namespace filter to see its coverage).
+- **On a pod.** The **Network policies** section of a pod's details gets a **Coverage** line and a **Namespace default deny** line, next to the policies that select the pod.
+
+A pod is **Isolated** for a direction only when a policy Sextant evaluates **certainly** selects it for that direction: Kubernetes `policyTypes` with its defaulting, a Cilium policy with rules of the direction and default deny on, Calico `types`. It is **Cannot tell**, never "not isolated", when:
+
+- a policy might select it but Sextant cannot decide (a selector it cannot evaluate, or a policy-level feature it does not model, such as a Calico tier other than default or a `serviceAccountSelector`);
+- a policy list of its namespace, or a cluster-wide one, cannot be read;
+- an object of a policy kind Sextant does not evaluate could apply (see [below](#what-sextant-answers-unknown-for));
+- a Calico policy has a **Pass** rule in that direction: Pass sends the traffic to the next tier or to the profiles, which Sextant does not model, so the policy makes the pod **Cannot tell** (and a default deny **Cannot tell**) for that direction only; the other direction is judged as before.
+
+**Pods on the host network** are not subject to NetworkPolicy, so they are **Not isolated** (the line says "Host network: not subject to policy") only while no host policy exists. A Cilium policy with `nodeSelector` or any Calico GlobalNetworkPolicy can govern the node's own traffic, which Sextant does not evaluate; then such a pod is **Cannot tell** ("Host network: cannot tell (a host policy may apply)") with the policy named.
+
+Coverage is read-only, uses the same shared watches as the other tabs, adds no problem category, and gives nothing new to AI agents or extensions.
+
 ## In the details
 
 - **In plain words** on every NetworkPolicy, CiliumNetworkPolicy, CiliumClusterwideNetworkPolicy and Calico NetworkPolicy / GlobalNetworkPolicy: which pods it selects, each rule as a sentence ("Pods matching app=web in namespace shop, on TCP port 8080"), rules that are ignored because `policyTypes` leaves them out, a policy that isolates and allows nothing, and a warning when it does not allow DNS.
-- **Network policies** on every pod: isolated or not, for ingress and for egress, with the policies that select it, and **Check connectivity…**.
+- **Network policies** on every pod: isolated or not, for ingress and for egress, with the policies that select it, its [coverage](#coverage) and the namespace's default deny, and **Check connectivity…**.
 
 ## What is evaluated
 
@@ -60,7 +81,8 @@ The page watches only what a question needs: pods and policies of the namespaces
 
 - A list it could not read (no permission to list pods or policies of a namespace, or namespaces' labels).
 - An `ipBlock` that contains a **pod** IP: whether ipBlock applies to pod traffic depends on the network plugin.
-- Features it does not model: Cilium L7 rules, `toFQDNs`, `toServices`, `fromRequires`, CIDR groups, authentication; Calico tiers other than `default`, Pass, service-account and service matches, network sets, `http` matches.
+- Features it does not model: Cilium L7 rules, `toFQDNs`, `toServices`, `fromRequires`, CIDR groups, authentication; Calico tiers other than `default`, Pass, service-account and service matches, network sets, `http` matches. In [coverage](#coverage), a Calico Pass rule makes the pod **Cannot tell** for its direction.
+- For a pod on the host network: a Cilium policy with `nodeSelector` or any Calico GlobalNetworkPolicy (host policies, which Sextant does not evaluate), in [coverage](#coverage).
 - Any object of a policy kind it does not evaluate, in its namespace (or everywhere, for a cluster-wide kind): AdminNetworkPolicy, BaselineAdminNetworkPolicy, ClusterNetworkPolicy, Antrea NetworkPolicy and ClusterNetworkPolicy, OVN-Kubernetes EgressFirewall and AdminPolicyBasedExternalRoute, GKE FQDNNetworkPolicy. These can deny what NetworkPolicies allow, so ignoring them would give a wrong "Allowed".
 - Both Cilium and Calico policies selecting the same pod.
 - Discovery failed, so which policy kinds exist is not known.
