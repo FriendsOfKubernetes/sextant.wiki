@@ -1,8 +1,8 @@
 # Ecosystem views
 
-Many clusters run operators whose state lives in custom resources: Knative, Crossplane, Kyverno, External Secrets, CloudNativePG, Strimzi, Prometheus Operator. Any custom resource is already listed under **Custom Resources**, but its YAML rarely says plainly whether it works. For these seven projects Sextant has its own sidebar sections, with the operator's status explained in plain words, the links between objects, and problems on the [Problems page](Problems-and-notifications). Argo Rollouts and Argo Workflows have their own page: [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]].
+Many clusters run operators whose state lives in custom resources: Knative, Crossplane, Kyverno, External Secrets, CloudNativePG, Strimzi, Prometheus Operator, Traefik, Contour. Any custom resource is already listed under **Custom Resources**, but its YAML rarely says plainly whether it works. For these projects Sextant has its own sidebar sections, with the operator's status explained in plain words, the links between objects, and problems on the [Problems page](Problems-and-notifications). Argo Rollouts and Argo Workflows have their own page: [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]].
 
-Contents: [How the sections work](#how-the-sections-work) · [Knative Serving](#knative-serving) · [Crossplane](#crossplane) · [Kyverno](#kyverno) · [External Secrets](#external-secrets) · [CloudNativePG](#cloudnativepg) · [Strimzi](#strimzi) · [Prometheus Operator](#prometheus-operator) · [Problems](#problems) · [What Sextant does not do](#what-sextant-does-not-do)
+Contents: [How the sections work](#how-the-sections-work) · [Knative Serving](#knative-serving) · [Knative Eventing](#knative-eventing) · [Crossplane](#crossplane) · [Kyverno](#kyverno) · [External Secrets](#external-secrets) · [CloudNativePG](#cloudnativepg) · [Strimzi](#strimzi) · [Prometheus Operator](#prometheus-operator) · [Traefik](#traefik) · [Contour](#contour) · [Problems](#problems) · [What Sextant does not do](#what-sextant-does-not-do)
 
 ## How the sections work
 
@@ -19,6 +19,16 @@ Section **Knative**: Services, Configurations, Revisions, Routes and Domain Mapp
 - Details explain the first condition that fails (ConfigurationsReady, RoutesReady, ContainerHealthy, ResourcesAvailable…) in a sentence, for example "The latest revision web-00004 failed (ContainerMissing). Traffic stays on web-00003, the last revision that became ready."
 - **Traffic** shows the split between revisions, with tags, the share of each and whether it follows the latest revision, as links to the Revisions. While Knative has not applied a new split yet, the asked one is shown and marked "asked, not yet in effect".
 - A Revision shows its actual and desired replicas, images, requests per container at once and request timeout. A revision that is scaled to zero is **Ready**, not failed: the first request starts a Pod.
+
+## Knative Eventing
+
+Section **Knative Eventing**, next to Knative Serving's (either half can be installed without the other): Brokers, Triggers, Channels, In-Memory Channels, Subscriptions, Sequences, Parallels and the sources (ApiServerSource, PingSource, ContainerSource, SinkBinding, KafkaSource), each listed only when the cluster serves it.
+
+- **State** is the object's own `Ready` condition, as for Serving. The details name the first failing condition (IngressReady, FilterReady, SubscriberResolved, SinkProvided, SufficientPermissions…) and the destination that did not resolve.
+- **Destinations** (a Trigger's subscriber, a source's sink, a Subscription's subscriber and reply) are links to the object they name, whatever its kind (a Knative Service, a Service, a Broker, a Channel), with the address Knative resolved. A Trigger's **filter** is shown as Knative reads it: the attributes that must match (an empty value matches any value) or, when `spec.filters` is set, the CloudEvents filter expressions, which then override the simple filter.
+- **The event path** in the details is a tree: sources → Broker → its Triggers → subscribers; sources → Channel → its Subscriptions → subscribers and replies; a Sequence's steps in order, then its reply; a Parallel's branches. It is read from **one namespace only**, the one of the object you opened, so a source in another namespace that sends to a Broker across namespaces is not listed among its senders. A fan-out shows at most 50 items and counts the rest.
+
+Knative creates many of these objects itself (a Broker's backing channel, a Trigger's Subscription, a Sequence's channels). Problems are therefore told through the owner: a Trigger whose only failure is its Broker's is told through the Broker, and an object controlled by another Eventing object is told through that one, so one broken Broker is one problem, not a dozen. Eventing problems are in the **Knative** category (see [Problems](#problems)). Other eventing kinds (KafkaChannel, IntegrationSource, JobSink, third-party sources) appear only under Custom Resources.
 
 ## Crossplane
 
@@ -61,11 +71,14 @@ Section **CloudNativePG**: Clusters, Backups, Scheduled Backups and Poolers.
 
 ## Strimzi
 
-Section **Strimzi**: Kafkas, Kafka Node Pools, Kafka Topics, Kafka Users, Kafka Connects and Kafka MirrorMaker 2.
+Section **Strimzi**: Kafkas, Kafka Node Pools, Kafka Topics, Kafka Users, Kafka Connects, Kafka Connectors and Kafka MirrorMaker 2.
 
 - Each object is **Ready**, **Not ready** (with its reason) or **Pending**, from Strimzi's `Ready` and `NotReady` conditions. Strimzi's **Warnings** (deprecated fields, for example) are listed in the details and never count as a problem.
 - **A Kafka** shows its version, metadata state, cluster ID and node pools, and its **Listeners** with the type, port, TLS and the bootstrap address and addresses Strimzi reports for each. A node pool has no readiness of its own; its roles, replicas, node IDs and storage are shown.
 - **Topics** show partitions, replication factor and config; **Users** their authentication, authorization (with the ACL rules) and the Secret holding their credentials, as a link (its data is not read). **Kafka Connect** shows its REST address, connector plugins and connectors; **MirrorMaker 2** its mirrors.
+- **Kafka Connectors** are listed too. A connector and each of its tasks show their state (running, paused, failed…) and worker as Kafka Connect reports it, which Strimzi copies into the connector's status. Nothing is asked of Kafka Connect itself.
+- **Failures.** A failed connector or task is a problem at once and replaces the generic "not ready" one, whose text only says to look at the status. The problem carries the first line of the failure's stack trace (on a MirrorMaker 2 prefixed with the connector's name: a MirrorMaker 2 with a failed task stays Ready, so this is the only place it shows). The details show each failure with its trace folded.
+- **Auto-restart.** When a KafkaConnector has `autoRestart` enabled and has restarts left (`maxRestarts`), Strimzi may cure the failure itself, so it counts as a problem only from the end of Strimzi's next restart window (plus two minutes for its reconciliation); a failure a restart cures never notifies. Restarts back off (up to an hour apart), and without `maxRestarts` the wait stops growing after 7 restarts, about three hours in all. The details say when Strimzi stopped restarting because `maxRestarts` is reached. A MirrorMaker 2's auto-restart is set per mirror and is not matched to its connectors, so its failures count at once.
 
 ## Prometheus Operator
 
@@ -78,24 +91,56 @@ Section **Prometheus Operator**: Service Monitors, Pod Monitors, Probes, Prometh
 
 Selectors are read the way the operator reads them: a missing selector selects nothing, an empty one everything. The Services or Pods are listed by the selector on the API server, in at most 20 namespaces; a monitor of every namespace is listed cluster-wide by its selector, and an empty selector over every namespace is not listed at all.
 
+## Traefik
+
+Section **Traefik** (shown when the cluster serves Traefik's CRDs): IngressRoutes, IngressRouteTCP and UDP, Middlewares, MiddlewareTCPs, TLSOptions, TLSStores, TraefikServices and ServersTransports. Kinds in the older `traefik.containo.us` group, where the cluster still serves them, are listed with the group in their name.
+
+**Traefik writes no status on any of these objects.** A route it refuses is only a line in Traefik's log, so there is no "Ready" to read. Sextant therefore judges one thing it can see: **whether the references of an object lead anywhere**. The status column says **References found**, **Broken reference** or **Not all checked**, and never "Ready".
+
+- **Broken:** a Middleware, Service, TraefikService or TLSOption that does not exist; a service `kind` other than Service or TraefikService; a route with an empty match. A missing target in another namespace is broken whatever Traefik's settings say. The details list each reference and what it points at, as links.
+- **Unknown, never broken and never fine:** a reference into **another namespace** whose target exists, because whether Traefik follows it depends on `allowCrossNamespace` in its static configuration, which no Kubernetes object shows (the details say so); a `name@provider` reference to another provider (`@internal` ones are Traefik's own and always exist); and a list that could not be read or was capped.
+- **A route's TLS never breaks it.** Traefik builds the router whether or not its certificate loads and serves a default certificate otherwise, so a missing TLS Secret of an IngressRoute is not a broken reference. The Secret references of Middlewares and TLSOptions are checked in the details of one object while they are open (names only; no Secret value reaches the window), never in the background, so a missing one is shown there and not as a problem.
+- **Both groups.** Where a cluster serves a kind in both `traefik.io` and `traefik.containo.us`, a reference from a `traefik.io` object is looked up in `traefik.io`; a target only in the old group is "legacy only", open and not judged. The details say when the other group holds an object of the same name.
+- **Problems.** The **Traefik** category lists broken references, after a 2-minute grace (objects are often applied in the wrong order). It is **off by default**, because it lists every Traefik object of the cluster and the Services they name; turn it on with **Traefik references** on the Problems page or under **Notify about** (the same setting). The section counter shows nothing while it is off.
+- **Diagnose** on an IngressRoute opens the [[Traffic diagnosis|Traffic-diagnosis]]: entry points (with the note that Traefik writes no status), TLS, then for each route its rule, each middleware and each service, on into the Service's own checks; a TraefikService is followed through its weighted, mirroring and failover children. IngressRouteTCP and UDP are not diagnosed.
+
+Traefik's own reasons for rejecting a route (a syntax error in a match rule, an entry point Traefik does not have, an ingress class its provider ignores, `allowExternalNameServices` off) cannot be seen from the objects: such a route is shown as fine or unknown, and the details say Traefik writes no status. Traefik objects are read in all namespaces (at most 5000 per kind); Services are listed by name only, in at most 40 namespaces, and references beyond that stay unknown.
+
+## Contour
+
+Section **Contour** (shown when the cluster serves `projectcontour.io`): HTTPProxies, TLS Certificate Delegations and Extension Services.
+
+- **State is what Contour wrote**: an HTTPProxy is **valid**, **invalid** or **orphaned** (an included proxy no root reaches), or not processed yet when no Contour has looked at it. The details explain the reason in words (duplicate virtual host, root proxy not allowed in the namespace, an include that creates a cycle, delegation not permitted…) and list every error and warning. Sextant does not re-validate a proxy.
+- **Served in part.** After some errors (an unresolved service, an include that is not found, a root that includes a root, duplicate or invalid match conditions) Contour still serves the rest of the proxy and answers 502 or 503 for the failed part; the details say "in part". Any other error drops the virtual host or every route of the proxy: "rejected".
+- **Services and weights** are shown as Contour programs Envoy: with no weight on any service of a route the split is equal; if some have a weight, a service without one gets nothing; a mirror takes no share and copies the percentage its weight says. Services are always looked up in the proxy's own namespace.
+- **The includes tree.** A root shows everything it includes, with the path prefixes joined from the root down the way Contour joins them (`/api` + `/v1/` = `/api/v1/`; slashes collapsed, a trailing slash kept). An included proxy shows the roots that reach it and the branches that lead to it. A missing include, a root that is included and a cycle are marked. The tree is drawn from the cluster-wide HTTPProxy watch the problems use, at most 200 nodes and 5 roots; with more than 5000 proxies it may be incomplete and says so.
+- **TLS** shows the Secret, and for a Secret in another namespace the TLS Certificate Delegation that allows it, looked up in the Secret's namespace.
+- **Root namespaces are invisible.** Contour's `--root-namespaces` flag is not visible to Sextant; a root outside them is told only by Contour's own error, and the words say that the flag exists. The same for ExternalName Services (`enableExternalNameService`): they get a warning, not a verdict.
+- **Problems.** The **Contour** category (on by default) lists invalid proxies, named by Contour's first error, and orphaned ones, after a 2-minute grace. A proxy not processed yet is no problem. An orphan below an invalid proxy is told through that proxy: Contour stops at an invalid root and marks everything it includes orphaned, so one bad TLS Secret on a root with 20 includes is one problem, not 21.
+- **Diagnose** on an HTTPProxy opens the [[Traffic diagnosis|Traffic-diagnosis]]: Contour's state first, then for a root the host, the address Contour reports, the delegation and the certificate; then per route and per service the Service's own checks, and per include its existence, its state and what is below it (3 levels, 30 services). An include in a namespace the diagnosis does not read is "unknown", never "fine".
+
 ## Problems
 
-Each project has a problem category. Seven are on by default; **Kyverno policies** and **Prometheus Operator** are off until you turn them on, because they can be large and lasting rather than incidents.
+Each project has a problem category. Most are on by default; **Kyverno policies**, **Prometheus Operator** and **Traefik** are off until you turn them on, because they can be large and lasting rather than incidents, or cost a watch of every object of the project.
 
 | Category | Problems | By default |
 |---|---|---|
-| **Knative** | A Service that is not ready, or a Configuration that is not (one a Service owns is told through the Service), after 2 minutes. Only the latest revision's failure counts; an old revision that failed is history. | on |
+| **Knative** | A Service that is not ready, or a Configuration that is not (one a Service owns is told through the Service), after 2 minutes. Only the latest revision's failure counts; an old revision that failed is history. Also every Eventing kind the cluster serves (Brokers, Triggers, Channels, Subscriptions, Sequences, Parallels, sources) that is not ready, told through its owner or Broker where Knative made it. | on |
 | **Crossplane** | A claim or composite resource that is not Synced, or not Ready for another reason than being created or deleted, after 2 minutes; one still being created after 30 minutes. A composite is told through its claim. Paused and deleting objects are never problems. | on |
 | **External Secrets** | An ExternalSecret, ClusterExternalSecret or PushSecret whose sync failed, and a store that does not validate. | on |
 | **CloudNativePG** | A Cluster that is not healthy (after 5 minutes), whose continuous archiving or last backup fails; a failed Backup, for a day after it stopped. A hibernated Cluster is not a problem. | on |
-| **Strimzi** | A Kafka, topic, user, Connect or MirrorMaker 2 that is not ready after 5 minutes. | on |
+| **Strimzi** | A Kafka, topic, user, Connect or MirrorMaker 2 that is not ready after 5 minutes; a failed connector or task at once, unless auto-restart can still cure it. | on |
+| **Contour** | An invalid HTTPProxy, named by Contour's first error, and an orphaned one (not one below an invalid proxy), after 2 minutes. | on |
 | **Kyverno policies** | An object with failed policy results (one problem per object, naming the policies). A rule that could not be evaluated is listed as a problem of its own, but does not notify. | **off** |
+| **Traefik** | An object with a broken reference (a missing Middleware, Service, TraefikService or TLSOption), after 2 minutes. Cross-namespace references are unknown, not broken. | **off** |
 | **Prometheus Operator** | A ServiceMonitor or PodMonitor that selects nothing; a Prometheus or Alertmanager that is not available, degraded or not reconciled (after 5 minutes). A monitor no Prometheus picks up is shown as a warning, never notified or counted, and only when the cluster has a Prometheus object at all. | **off** |
 
-Turn the two opt-in categories on with **Kyverno policy failures** and **Prometheus Operator monitors and servers** on the Problems page, or under **Notify about** in **Settings → General → Notifications** (the same setting). Turned on:
+Turn the three opt-in categories on with **Kyverno policy failures**, **Prometheus Operator monitors and servers** and **Traefik references** on the Problems page, or under **Notify about** in **Settings → General → Notifications** (the same setting). Turned on:
 
 - **Kyverno policies** watches the PolicyReports and ClusterPolicyReports of the whole cluster (at most 5000 of each kind).
 - **Prometheus Operator** watches the monitors and Prometheus objects in all namespaces, and the names and labels of the Services and Pods in the namespaces the monitors look in, at most 40 namespaces. A monitor of every namespace, or of more namespaces than that, is never reported as selecting nothing; its details still show what it selects.
+
+- **Traefik** watches every Traefik object of the cluster (at most 5000 per kind) and the names of the Services they reference.
 
 Strimzi topics and users are watched up to 5000 of each. When a list is cut short, the Problems page says it is incomplete.
 
@@ -103,9 +148,9 @@ AI agents do not get these categories from `get_problems`.
 
 ## What Sextant does not do
 
-- It installs, configures or upgrades none of these operators, and runs none of their CLIs (`kn`, `crossplane`, `kyverno`, `kubectl cnpg`…).
-- It does not trigger syncs, backups, switchovers, hibernation or reconciles; use the operator's own tools, or change the object with **Edit**.
-- It does not read Secret values for External Secrets, Strimzi users or CloudNativePG, and does not talk to Prometheus, Kafka or a database: everything comes from the Kubernetes API.
+- It installs, configures or upgrades none of these operators, and runs none of their CLIs (`kn`, `crossplane`, `kyverno`, `kubectl cnpg`…). It never sends a request through Traefik or Contour.
+- It does not trigger syncs, backups, switchovers, hibernation, connector restarts or reconciles; use the operator's own tools, or change the object with **Edit**.
+- It does not read Secret values for External Secrets, Strimzi users or CloudNativePG, does not read Traefik's or Contour's static configuration or logs, and does not talk to Prometheus, Kafka, Kafka Connect or a database: everything comes from the Kubernetes API.
 - AI agents and extensions get nothing new from these views.
 
 Next: [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]], [[Problems and notifications|Problems-and-notifications]], [[Using Sextant|Using-Sextant]].

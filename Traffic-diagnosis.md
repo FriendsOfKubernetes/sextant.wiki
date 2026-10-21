@@ -1,12 +1,12 @@
 # Traffic diagnosis
 
-"Why does this Service get no traffic?" Sextant walks the path traffic would take to a Service, an Ingress or a Gateway API route, link by link, and says where it stops and why, in plain words. It reads the cluster's objects only: **no probe pod is started and no traffic is sent**, and nothing is changed.
+"Why does this Service get no traffic?" Sextant walks the path traffic would take to a Service, an Ingress, a Gateway API route, a Traefik IngressRoute or a Contour HTTPProxy, link by link, and says where it stops and why, in plain words. It reads the cluster's objects only: **no probe pod is started and no traffic is sent**, and nothing is changed.
 
 Contents: [Open it](#open-it) · [Reading the result](#reading-the-result) · [What is checked](#what-is-checked) · [Ingress controllers](#ingress-controllers) · [Network policies](#network-policies) · [Limits](#limits)
 
 ## Open it
 
-- **Diagnose** in the actions of a Service, an Ingress, an HTTPRoute or a GRPCRoute (the **⋮** button on a row or the top of the details) opens the diagnosis in a dialog: "Why *kind name* gets no traffic".
+- **Diagnose** in the actions of a Service, an Ingress, an HTTPRoute, a GRPCRoute, a Traefik IngressRoute or a Contour HTTPProxy (the **⋮** button on a row or the top of the details) opens the diagnosis in a dialog: "Why *kind name* gets no traffic".
 - The **Diagnosis** tab in the details of the same kinds shows the same, and stays up to date while it is open.
 
 ## Reading the result
@@ -46,6 +46,20 @@ A path stops at its first broken link ("The checks after the broken link were no
 - Its parent Gateways: whether each accepted the route and on which listeners, the Gateway's addresses and its own problems, as in the [[Gateway API|Gateway-API]] section.
 - Each rule and backend: no backends, a redirect, weight 0, a backend the controller refused (for example a missing ReferenceGrant), the backend Service and port — then the Service checks.
 
+**A Traefik IngressRoute** (see [[Ecosystem views|Ecosystem-views#traefik]])
+
+- Its entry points, with the note that Traefik writes no status, so Sextant cannot say whether Traefik accepted the route.
+- TLS: the certificate in the Secret, read by Sextant's backend as for an Ingress, against the hosts of the `Host` and `HostSNI` rules and `tls.domains`. A missing Secret, one without a valid certificate or one that does not cover a host are warnings, not breaks (Traefik serves a default certificate), and they do not stop the walk. A certificate resolver's certificate is unknown.
+- Each route: the rule, each middleware, and each service. A Service goes on into the Service checks above; a TraefikService is followed through its weighted, mirroring, highest-random-weight and failover children (4 levels, 30 services). A reference into another namespace is unknown, since it depends on Traefik's `allowCrossNamespace` setting.
+- IngressRouteTCP and UDP are not diagnosed.
+
+**A Contour HTTPProxy** (see [[Ecosystem views|Ecosystem-views#contour]])
+
+- Contour's own state first: a proxy Contour rejected stops the walk, one it serves in part gets a warning and the walk goes on.
+- For a root: the host and the address Contour reports, the delegation and the certificate (read as for an Ingress).
+- For each route, each service with a share above 0 (or a mirror): that the Service exists in the proxy's namespace, then the Service checks. For each include: that it exists, is not a root and makes no cycle, its own state, and its routes and includes, up to 3 levels down and 30 services.
+- An include in a namespace the diagnosis does not read is unknown, never fine. Contour's `--root-namespaces` flag is invisible to Sextant.
+
 ## Ingress controllers
 
 Sextant finds a controller's pods only for controllers whose usual installation labels them in a known way: ingress-nginx, NGINX Ingress Controller, Traefik and the AWS Load Balancer Controller. For any other controller the step is **Unknown**, unless the controller published an address for the Ingress (then it clearly handles it).
@@ -60,7 +74,8 @@ The last step asks whether network policies let the traffic into the backend pod
 
 - The answer comes from objects, never from live traffic: a process that does not listen on its port, a broken application or a cloud firewall are not seen.
 - At most 4 namespaces are read for one diagnosis (the object's own, its backends' and its parents'), and at most 8 TLS Secrets of an Ingress.
+- Traefik and Contour diagnoses are for the window only: AI agents cannot ask for them.
 - What you may not read is **Unknown**, not empty.
 - AI agents can ask for the same diagnosis with the `diagnose_service` tool (see [MCP server](MCP-server#diagnostic-tools)); for them a TLS step also needs **Secret values** on Secrets of that namespace.
 
-Next: [[Connectivity]], [[Gateway API|Gateway-API]], [[Using Sextant|Using-Sextant]].
+Next: [[Connectivity]], [[Gateway API|Gateway-API]], [[Ecosystem views|Ecosystem-views]], [[Using Sextant|Using-Sextant]].
