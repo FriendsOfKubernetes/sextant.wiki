@@ -33,6 +33,7 @@
 - [[Problems and notifications|Problems-and-notifications]]
 - [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]]
 - [[Ecosystem views|Ecosystem-views]]
+- [[GPU and AI-ML|GPU-and-AI-ML]]
 - [[Gateway API|Gateway-API]]
 - [[Service mesh|Service-mesh]]
 - [[Installing Flux and Argo CD|Installing-Flux-and-Argo-CD]]

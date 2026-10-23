@@ -211,4 +211,4 @@ AI agents do not get these categories from `get_problems`.
 - It does not read Secret values for External Secrets, Strimzi users, CloudNativePG, Sealed Secrets or Reflector (nor the Sealed Secrets sealing certificate), does not read Traefik's or Contour's static configuration or logs, and does not talk to Prometheus, Kafka, Kafka Connect or a database: everything comes from the Kubernetes API.
 - AI agents and extensions get nothing new from these views.
 
-Next: [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]], [[Problems and notifications|Problems-and-notifications]], [[Using Sextant|Using-Sextant]].
+Next: [[GPU and AI-ML|GPU-and-AI-ML]], [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]], [[Problems and notifications|Problems-and-notifications]], [[Using Sextant|Using-Sextant]].
