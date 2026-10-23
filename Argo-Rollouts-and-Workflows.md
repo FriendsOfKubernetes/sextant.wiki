@@ -40,6 +40,7 @@ A Rollout offers the actions that apply to it now:
 | **Retry** | the update was aborted | starts the aborted update again from the first step | `kubectl argo rollouts retry` |
 | **Pause** | the Rollout is not paused by hand (`spec.paused` is not set) | pauses the Rollout; it makes no progress until it is resumed or promoted | `kubectl argo rollouts pause` |
 | **Resume** | the Rollout is paused, by hand or by the controller | leaves the pause (see below) | the plugin's former `resume` command, and Argo CD's Rollout `resume` action |
+| **Restart** | always | replaces the pods one by one by setting `spec.restartAt` (see [Restart](#restart)) | `kubectl argo rollouts restart` |
 
 Each action opens a confirmation that reads the Rollout again and lists **exactly what will be sent**: the change to the Rollout's status (where the controller reads promote, abort and retry), the change to the Rollout itself (`spec.paused: false`, when it is paused; `spec.paused: true` for Pause), and the change sent instead to a cluster whose Argo Rollouts (v0.9) has no status subresource. These are the plugin's own JSON merge patches; Sextant chooses between them the same way the plugin does. **Promote fully** on a rollout that is already fully promoted and not paused says there is nothing to change and cannot be confirmed.
 
@@ -50,6 +51,10 @@ When you confirm, Sextant reads the Rollout once more. If the controller moved i
 **Resume.** The plugin no longer has a `resume` command (it was replaced by `promote`); its last version sent `{"spec":{"paused":false},"status":{"pauseConditions":null}}`, and Argo CD's Resume action sets the same two fields. Sextant sends that change in two parts, each only where it applies: `{"spec":{"paused":false}}` to the Rollout when `spec.paused` is set, and `{"status":{"pauseConditions":null}}` to the status subresource when pause conditions exist (for Argo Rollouts v0.9, which has no status subresource, the whole old patch goes to the Rollout). **Resume on a canary pause step advances the rollout like Promote:** with the pause conditions cleared, the controller counts that step as completed and goes on to the next one. Unlike Promote, Resume never writes `currentStepIndex` and never lifts the controller's own pause; the dialog says this in plain words.
 
 Only the Rollout kind can have its status changed this way, and only from the window: AI agents and extensions have no tool or method for it.
+
+## Restart
+
+**Restart** on a Rollout (row menu, details, or several selected Rollouts) asks Argo Rollouts to replace the pods one by one, the way `kubectl argo rollouts restart` does: Sextant sends the JSON merge patch `{"spec":{"restartAt":"<time>"}}`, with the time of sending, to the Rollout. The same **Restart** action also handles ReplicaSets, Pods and workloads; a ReplicaSet owned by a Rollout is restarted through the Rollout, since an old ReplicaSet would only be scaled down again. One confirmation lists every step and the patch, steps are sent one at a time, once each, and **Stop** ends the run after the current one. See [[Using Sextant|Using-Sextant#restart]].
 
 ## Workflow actions
 

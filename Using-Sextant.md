@@ -88,7 +88,7 @@ The **Related** tab in every object's details starts with **If it is deleted**: 
 | **Copy namespace/name** | Every kind: row menu, details actions, Ctrl+C on a row | Copies `namespace/name` to the clipboard (just the name for cluster-scoped kinds, where the action is called **Copy name**). See [Copying a name](#copying-a-name). |
 | **Set image…** | Deployments, Stateful Sets, Daemon Sets, Cron Jobs, Pods | Changes container images, with a check of each image name and an optional preview; sends only the image fields. See [Set image](#set-image). |
 | **Scale** | Deployments, Stateful Sets, Replica Sets | Sets the replica count. |
-| **Restart** | Deployments, Stateful Sets, Daemon Sets | Rollout restart. |
+| **Restart** | Deployments, Stateful Sets, Daemon Sets, Replica Sets, Argo Rollouts, Pods; one object or several selected rows | Rollout restart, or a pod deleted so its controller creates a new one. One confirmation lists every step; they are sent one at a time, with **Stop**. See [Restart](#restart). |
 | **Roll back…** | Deployments, Stateful Sets, Daemon Sets | Goes back to an earlier revision of the pod template, like `kubectl rollout undo`. See [Rollout history and rollback](#rollout-history-and-rollback). |
 | **Cordon / Uncordon** | Nodes | Marks the node unschedulable, or schedulable again. |
 | **Drain** | Nodes | Shows a preview first: pods to evict, pods without a controller, pods with `emptyDir` data and DaemonSet pods that stay. Pods without a controller and with `emptyDir` data are touched only if you tick **force** and **delete emptyDir data**. Behaves like `kubectl drain`. |
@@ -96,6 +96,17 @@ The **Related** tab in every object's details starts with **If it is deleted**: 
 | **Promote**, **Promote fully**, **Abort**, **Retry**, **Pause**, **Resume** | Argo Rollouts | As the `kubectl argo rollouts` plugin does; the confirmation lists the exact changes. See [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]]. |
 
 Changes made through Sextant are marked with the field manager `sextant`.
+
+### Restart
+
+**Restart** works on one object or on a multi-selection, and always shows one confirmation first:
+
+- **Deployments, Stateful Sets, Daemon Sets**: a rollout restart, like `kubectl rollout restart` (the pod template gets a `kubectl.kubernetes.io/restartedAt` annotation, and the pods are replaced one by one). A paused Deployment is refused, as kubectl refuses it.
+- **Argo Rollouts**: Argo Rollouts replaces the pods one by one, as `kubectl argo rollouts restart` does (see [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows#restart]]).
+- **Replica Sets**: a ReplicaSet owned by a Deployment or an Argo Rollout cannot be restarted on its own, so its owner is restarted instead; the confirmation says so, and several ReplicaSets of one owner make one step. A ReplicaSet with no controller has its pods deleted **one at a time**: after each deletion Sextant waits until the ReplicaSet has as many Ready pods as before (up to 5 minutes), and stops, leaving the rest alone, if the new pod does not become Ready.
+- **Pods**: a pod is deleted, with its identity as a precondition, and its ReplicaSet, Stateful Set, Daemon Set or Replication Controller creates a new one. Bare pods, Job pods, pods of other controllers, static (mirror) pods, Sextant's own node-shell and debug pods and anything already being deleted are not offered Restart. When you select several pods of one controller, the confirmation warns that deleting them back to back can take the workload down, and offers **Delete the pods of one controller one at a time, each after the new pod is Ready**, ticked by default. Pods of different controllers, or a single pod, are deleted without waiting.
+
+The confirmation lists the steps (the first 20, then "and N more") and the patches as they will be sent. Steps run one at a time in the listed order; each reads its objects again right before sending and sends nothing if one was replaced, is being deleted or changed owner since the list was shown. Every request is sent once and a failed step does not stop the others. While it runs, **Stop** lets the request in flight finish and starts nothing more (a ReplicaSet's pods stop between two pods); Escape does nothing. The result lists each object as restarted, not restarted (with the reason), stopped partway ("2 of 5 pods restarted") or not started. If the cluster disconnects, the run stops after the current step. One object restarted without trouble simply closes the dialog.
 
 ### Copying a name
 
@@ -327,6 +338,10 @@ Argo CD is not in the cluster? Right-click the cluster and choose **Install Argo
 ## Argo Rollouts and Argo Workflows
 
 With Argo Rollouts installed, an **Argo Rollouts** section lists Rollouts with their status, step, weight and readiness; a Rollout's details show its steps, set and actual weight, its ReplicaSets marked stable and canary (or active and preview) and its analysis runs, and **Promote**, **Promote fully**, **Abort**, **Retry**, **Pause** and **Resume** send the same changes as the `kubectl argo rollouts` plugin, after a confirmation that lists them. With Argo Workflows installed, an **Argo Workflows** section lists Workflows with their phase, progress, duration and failed step; a Workflow's details show its tree of steps, **Show the failed step**, and **Logs** of a step's pod, and offer **Suspend**, **Resume**, **Stop** and **Terminate**; Cron Workflows show their schedule and runs. See [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]].
+
+## Vertical Pod Autoscaler and Cluster API
+
+With the Vertical Pod Autoscaler installed, a section lists VerticalPodAutoscalers and their checkpoints, explains each VPA's state and update mode, and shows the recommendation next to what a new pod would get; a workload's details show the VPAs that target it and warn when one fights an HPA. On a Cluster API management cluster, a **Cluster API** section lists Clusters, control planes, Machine Deployments, Machine Sets, Machines and Machine Health Checks from their own conditions (in both the v1beta1 and the v1beta2 status shape), with a Cluster's tree of machines; **Open cluster** connects the workload cluster only when you click it. Both feed a problem category that is on by default. See [[Ecosystem views|Ecosystem-views]].
 
 ## Knative, Crossplane, Kyverno and other operators
 

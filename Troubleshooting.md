@@ -14,9 +14,22 @@ The message below it says why. The usual causes:
 |---|---|
 | The cluster cannot be reached | The server is down, the address is wrong, or you are not on the VPN. Check that `kubectl --kubeconfig <file> get nodes` works from a terminal. Sextant waits about 10 s for a connection before it gives up. |
 | The cluster did not accept the credentials (401) | Expired token or certificate. Log in again with your usual tool (for example your cloud CLI) and press **Reconnect**. |
-| The authentication plugin from the kubeconfig is missing or failed | The kubeconfig runs a helper program (`aws`, `gke-gcloud-auth-plugin`, `kubelogin`...) that Sextant could not start. A program started from a launcher may have a shorter `PATH` than your terminal; start Sextant from a terminal, or give the plugin's full path in the kubeconfig. |
+| The authentication plugin from the kubeconfig is missing or failed | The kubeconfig runs a helper program (`aws`, `gke-gcloud-auth-plugin`, `kubelogin`, `yc`...) that Sextant could not start, or that ran and failed. See the next two points. |
 | The server certificate was not accepted | The cluster's certificate authority is missing from the kubeconfig or does not match the server. |
 | You don't have permission to do this (403) | You are connected, but your account may not do that. See the next point. |
+
+**"The login program … was not found" (exec auth plugin not found).**
+The kubeconfig's `exec.command` names a program Sextant cannot start. The message names the command exactly as the kubeconfig writes it and says which case it is:
+
+- *not in any folder of Sextant's PATH*: the command is a bare name such as `aws` or `kubelogin`, and no folder on Sextant's `PATH` has it.
+- *does not exist*: the file at that path is not there.
+- *the folder does not exist on this computer*: the command is a path such as `/home/me/yandex-cloud/bin/yc`, and the folder is missing. This is typical of a kubeconfig **generated on another computer or in WSL**, and then copied or used on Windows.
+- *cannot be run, it is not an executable file*: the file exists but is not a program.
+
+What to do: generate the kubeconfig again on this computer with the cloud CLI, or edit the kubeconfig file (Sextant does not change a context's `exec` block) so the command is the bare tool name and the tool is on `PATH`. If you installed the tool after Sextant (or after your desktop session) started, Sextant's `PATH` does not have it yet: restart Sextant, and on Windows sign out and in first. Sextant checks every context of every source when it reads the kubeconfig and marks such a cluster in the rail with the command and the reason, before you connect; it never runs the plugin to check.
+
+**"The auth plugin … failed with exit code …".**
+The program started and refused. Below the message Sextant shows **What the login program printed (secrets masked)**: the last lines the program wrote to its error output, in a scrollable block with **Copy**. Typical causes are that you are not signed in, your session expired, or a profile or cluster id the kubeconfig names does not exist for this account. Sign in by running the program in a terminal, then press **Reconnect**: `yc init`, `aws sso login`, `gcloud auth login`, `az login` or `kubelogin` (the one your kubeconfig uses). The same block appears when you check a kubeconfig before adding it. Only the error output is shown, never the program's normal output (which holds the token), and tokens, passwords, keys, certificates and the program's own arguments and environment values are replaced by `<hidden>`. The masking is a best effort over free text: look at it before pasting it into an issue. It is not written to logs, notifications, the MCP activity log, and not given to AI agents or extensions.
 
 **A table says "No permission in…" or "You don't have permission to list…".**
 Your account may read only some namespaces, or not that kind. Sextant shows what it can and names the namespaces it cannot read. Pick the namespaces you may read in the namespace selector, or ask the cluster administrator for access.

@@ -4,7 +4,7 @@
 
 Nothing is changed in the cluster. A recommendation is a `resources:` snippet you copy into your manifests, Helm values or GitOps repository.
 
-Contents: [Where it is](#where-it-is) · [Where the numbers come from](#where-the-numbers-come-from) · [The page](#the-page) · [How a recommendation is made](#how-a-recommendation-is-made) · [Findings](#findings) · [Limits and privacy](#limits-and-privacy)
+Contents: [Where it is](#where-it-is) · [Where the numbers come from](#where-the-numbers-come-from) · [The page](#the-page) · [How a recommendation is made](#how-a-recommendation-is-made) · [Findings](#findings) · [The cluster's own VPA](#the-clusters-own-vpa) · [Limits and privacy](#limits-and-privacy)
 
 ## Where it is
 
@@ -81,6 +81,10 @@ How much history the recommendation rests on is shown next to it:
 Risks are listed first, then waste, then missing values.
 
 The **Requests** section of the same details shows each container's CPU throttling over the last hour; when a container with a CPU limit is throttled in 25% of its periods or more, it names the CPU limit recommended here as the likely fix (see [[Request metrics and traffic|Request-metrics-and-traffic#cpu-throttling]]).
+
+## The cluster's own VPA
+
+If the cluster runs the Vertical Pod Autoscaler, a Deployment, Stateful Set, Daemon Set, Replica Set, Job or Cron Job that a VPA targets also shows a **Vertical Pod Autoscaler** block right below its right-sizing. The two are different sources: right-sizing computes a suggestion from the usage history Sextant reads from Prometheus; the VPA block shows the recommendation the cluster's recommender made, the range around it, and **what a new pod would get** after the admission controller applies the policy's `minAllowed` / `maxAllowed` and the container's limit. They can disagree, and if a VPA changes running pods you should not also copy right-sizing's snippet into the manifest without deciding which one owns the requests. The block also warns when the VPA fights an HorizontalPodAutoscaler on the same CPU or memory utilization. Right-sizing's own rules are unchanged. See [[Ecosystem views|Ecosystem-views#vertical-pod-autoscaler]].
 
 ## Limits and privacy
 
