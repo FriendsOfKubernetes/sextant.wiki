@@ -31,6 +31,7 @@
 - [[RBAC: who can do what|RBAC]]
 - [[cert-manager and certificates|cert-manager-and-certificates]]
 - [[Problems and notifications|Problems-and-notifications]]
+- [[Alerts, logs and dashboards|Alerts-logs-and-dashboards]]
 - [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]]
 - [[Ecosystem views|Ecosystem-views]]
 - [[GPU and AI-ML|GPU-and-AI-ML]]

@@ -31,7 +31,7 @@ Opening a view switches to its cluster if needed (connecting it, as clicking its
 
 The **Favourites** strip above the sections holds pinned objects and views of the open cluster.
 
-- **Pin an object**: **Pin to favourites** in its actions (in the table's row menu, the details panel or the command palette). It opens the object's details in its cluster. **Unpin from favourites** removes it.
+- **Pin an object**: **Pin to favourites** in the table's row menu or the command palette, or the pin icon next to the object's name in the details header (a toggle: press it again to unpin). It opens the object's details in its cluster. **Unpin from favourites** removes it.
 - **Pin a view**: the pin button next to a view in the **Views** list, or **Pin to favourites** when saving it.
 - Pins also appear in the command palette under **Favourites**.
 
@@ -61,7 +61,7 @@ Limits: 500 views, 500 pins, 100 workspaces; names up to 120 characters.
 
 ## Export and import
 
-**Export…** writes a JSON file with your views, pins and workspaces, and the clusters they belong to **by reference**: the kubeconfig file path and the context name. It also carries the clusters' shareable settings: display name, colour, icon, namespace filter and **Preview changes**. Tick **Include agent access rules** to add each cluster's [MCP agent access rules](MCP-server) as well; they are left out otherwise. **Include terminal snippets** (ticked by default) adds your [terminal snippets](Terminal#snippets); they are exported exactly as written, so do not keep tokens or passwords in them. Your [custom columns](Custom-columns) are always exported (a column of a Secret's `data` or `stringData` can never exist, so none carries a value).
+**Export…** writes a JSON file with your views, pins and workspaces, and the clusters they belong to **by reference**: the kubeconfig file path and the context name. It also carries the clusters' shareable settings: display name, colour, icon, namespace filter and **Preview changes**. Tick **Include agent access rules** to add each cluster's [MCP agent access rules](MCP-server) as well; they are left out otherwise. Tick **Include dashboard and trace links** to add each cluster's [Grafana and trace links](Alerts-logs-and-dashboards#dashboards-and-traces); they are left out otherwise. **Include terminal snippets** (ticked by default) adds your [terminal snippets](Terminal#snippets); they are exported exactly as written, so do not keep tokens or passwords in them. Your [custom columns](Custom-columns) are always exported (a column of a Secret's `data` or `stringData` can never exist, so none carries a value).
 
 **Import…** opens a file chooser and reads only the file you pick (at most 1 MiB). Nothing is saved until you confirm:
 
@@ -70,10 +70,11 @@ Limits: 500 views, 500 pins, 100 workspaces; names up to 120 characters.
 3. Each cluster of the file is matched to one of yours: **Same kubeconfig file and context** (an exact match), or **Matched by the context name only: it may be another cluster**. A cluster with no match is listed as missing; Sextant never creates clusters or kubeconfig entries. Views and pins of a missing cluster are skipped.
 4. **Replace entries that differ from mine** decides what happens to changed entries and cluster settings: without it, yours stay.
 5. **Apply the agent access rules from the file** is off by default. Agent access rules decide what AI agents may do in a cluster, so apply them only from a file you trust. They are **never** applied to a cluster matched by name only, whatever you tick.
+   **Apply the dashboard and trace links from the file** is off by default too, with a warning beside it: links decide which addresses Sextant opens with the names of a cluster's objects in them, so apply them only from a file you trust. They are applied only to a cluster matched by the same kubeconfig file and context and only when ticked; a cluster matched by name only is listed as "Dashboard and trace links are not applied". Without the tick nothing of the file's links is written, whatever **Replace entries that differ from mine** says, and each template is checked again.
 6. A changed or added snippet is shown with its command, spaces and hidden characters made visible (**Here now:** and **From the file:**); a snippet with control, invisible or text-direction characters is refused.
 7. **Import** saves what the preview listed.
 
-Sextant 0.18 writes version 3 of the file, which adds custom columns (and a view's own columns). Files exported by Sextant 0.13 (version 1, no snippets) and 0.14 to 0.17 (version 2, no custom columns) are still imported. Each version is read strictly: a field of a newer version in an older file is an error, and a file of a newer Sextant says its version is not supported. A custom column of a cluster that is not on this computer is skipped; a changed column differs only in its header, which is replaced only with **Replace entries that differ from mine**.
+Sextant 0.18 writes version 3 of the file, which adds custom columns (and a view's own columns); links added in 0.24 stay in version 3, and an older Sextant reports `observabilityLinks` as an unknown field. Files exported by Sextant 0.13 (version 1, no snippets) and 0.14 to 0.17 (version 2, no custom columns) are still imported. Each version is read strictly: a field of a newer version in an older file is an error, and a file of a newer Sextant says its version is not supported. A custom column of a cluster that is not on this computer is skipped; a changed column differs only in its header, which is replaced only with **Replace entries that differ from mine**.
 
 Sharing a file with a colleague works best when you both use the same kubeconfig paths and context names; otherwise its clusters show as missing.
 
@@ -86,6 +87,7 @@ An export file never contains:
 - the MCP server's token or settings;
 - extensions or the permissions you granted them;
 - agent access rules, unless you ticked **Include agent access rules**;
+- dashboard and trace links, unless you ticked **Include dashboard and trace links**;
 - terminal snippets, if you untick **Include terminal snippets**;
 - notification, window and other application settings.
 

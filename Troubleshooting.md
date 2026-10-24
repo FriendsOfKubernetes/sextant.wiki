@@ -93,6 +93,43 @@ The source works, but not for this workload: it is not in the mesh, no request c
 **"The query for … was too long for a proxy in front of Prometheus."**
 A proxy between Sextant and Prometheus answered 414 (URI too long) or 431. Sextant keeps its queries under 6 KiB of URL, but some proxies allow less. Raise the proxy's URL or header limit, or set Prometheus by its `http://` / `https://` URL in the cluster's **Metrics** settings: Sextant then sends a too-long query again as a POST. Through the API server's service proxy it cannot, since a POST there needs the `create` verb on `services/proxy`.
 
+## Alerts and Loki
+
+See [[Alerts, logs and dashboards|Alerts-logs-and-dashboards]] for how each source is found.
+
+**The Alerts page says "No Alertmanager was found: silenced and inhibited alerts are not shown".**
+Sextant looked for the Services the kube-prometheus-stack, kube-prometheus, `alertmanager` and VictoriaMetrics charts create, in the namespaces it searches for Prometheus, and none answered through the API server. Firing alerts from Prometheus are still shown, but not silenced or inhibited ones, nor silences. If Alertmanager has another name or namespace, or runs under a route prefix, open the cluster's settings → **Metrics** → **Alerts**, choose **Service address** and enter `namespace/service:port` and the path prefix. If it is only reachable by URL, Sextant cannot read it.
+
+**The Alerts page says "No Prometheus-compatible source was found: pending alerts are not shown".**
+Pending alerts come only from Prometheus (or vmalert). Fix the source in the cluster's **Metrics** settings; see the Metrics problems above.
+
+**"VictoriaMetrics … gives alerts only through vmalert, and -vmalert.proxyURL is not set."**
+VictoriaMetrics answers its alerts path only when it knows vmalert. Set `-vmalert.proxyURL` on vmselect or vmsingle (the VictoriaMetrics k8s stack chart does when vmalert is enabled), or read the alerts through Alertmanager.
+
+**The Alertmanager's silences "could not be read" or an alert source "did not answer".**
+The message names the address and the API server's answer. A 403 means you lack `get` on `services/proxy` for that Service; a refused connection means nothing listens on the port or the Service has no endpoints; "not Alertmanager" means the Service or its path prefix is wrong. A manual address is checked as you save it: a namespace, Service or port that is not valid, or a path prefix with `..`, `?` or `#`, is refused before anything is requested.
+
+**An alert is on the page but on no object.**
+Its labels name nothing Sextant maps (for example `kubernetes_pod_name`), or name the exporter that was scraped rather than the object: see [Which object an alert belongs to](Alerts-logs-and-dashboards#which-object-an-alert-belongs-to).
+
+**The logs say "Logs of pods that are gone can be read from Grafana Loki, but this cluster has none that Sextant could find".**
+Sextant looks for the Loki charts' Services in the namespaces `loki`, `logging`, `monitoring`, `observability`, `grafana` and `loki-stack`, and for Services labelled `app.kubernetes.io/name=loki`. If yours is elsewhere, choose **Use this Service** under the cluster settings → **Metrics** → **Loki** and enter `namespace/name:port` (for example `loki/loki-gateway:80`).
+
+**"The Loki Service named in the cluster settings did not answer as Loki through the API server."**
+Below it Sextant shows what the API server said: no permission (`get` on `services/proxy`), nothing behind the port, or not Loki. Check the Service, the port (the gateway is on 80, the others on 3100) and the **Path prefix**, which is empty or starts with `/`.
+
+**Loki answers "no org id", or the pod's lines are empty although Loki has logs.**
+A multi-tenant Loki needs the **Tenant (X-Scope-OrgID)** in the same settings block. Several tenants are joined with `|`.
+
+**"Loki answered, but its log streams have neither the labels namespace and pod nor k8s_namespace_name and k8s_pod_name".**
+Sextant cannot tell which lines belong to a pod. Relabel the shipper (Promtail, Grafana Alloy or OpenTelemetry) to give the streams one of those two label sets.
+
+**Loki is behind a login or an OAuth proxy.**
+It cannot be read: Sextant sends no credentials of its own, only your Kubernetes credentials through the API server.
+
+**An "Open in Grafana" link does nothing, or a link is missing.**
+A link is not built when the template is empty, uses a variable that target does not have, or when a value of the object is not a plain Kubernetes name. Open the cluster's settings → **Dashboards and traces**; each field says what is wrong when you **Save**. A Grafana whose dashboards or data sources have other uids than the presets assume (`loki`, `tempo`) needs the template edited. Sextant does not check the address, so a wrong uid shows as an error page in Grafana.
+
 ## Helm
 
 **"Helm is not installed".**

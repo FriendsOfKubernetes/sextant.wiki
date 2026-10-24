@@ -66,7 +66,14 @@ Each container (of a pod, and of a workload's pod template) has a **Probes** blo
 
 Every object also has a **Related** tab: what would break if it were deleted, and the objects it uses and that use it (see [Related objects and the map](#related-objects-and-the-map)).
 
-At the top of the panel are the actions for the object: **Logs**, **Shell** (on a pod, or on a node: see [Shell on a node](#shell-on-a-node)), **Port forward…**, **Edit**, **Delete** and whatever else applies (Scale, Restart, Cordon, Drain, Trigger, Suspend).
+The header shows the object's name with two small icon buttons: **Copy name** right after the name and, for a namespaced object, **Copy namespace** right after the namespace (each copies just that text, with the same short confirmation as [Copying a name](#copying-a-name)), and a **Pin to favourites** toggle next to the name that shows whether the object is pinned (press it again to unpin). The icons have no text; their names are in the tooltips and for screen readers.
+
+Below the header is the action bar: the everyday actions are buttons, and the occasional ones are in one **Actions** menu at the end of the bar. The menu is an ordinary menu (arrow keys, Escape returns focus to its button) and is not drawn when nothing would be in it.
+
+- **Buttons** (when the kind has them): **Logs**, **Shell** (on a pod, or on a node: see [Shell on a node](#shell-on-a-node)), **Port forward…**, **Edit**, **Scale**, **Restart**, **Cordon / Uncordon**, **Drain**, **Trigger now**, **Suspend / Resume**, **Diagnose** (Services, Ingresses, routes), Flux **Reconcile** and **Suspend / Resume**, Argo CD **Sync** and **Refresh**, Argo Rollouts **Promote**, **Pause / Resume** and **Abort**, Argo Workflows **Suspend / Resume** and **Stop**, and **Delete**, always last.
+- **In the Actions menu**: **Set image…**, **Compare with…**, **Roll back…**, Flux **Reconcile with source**, Argo CD **Hard refresh**, **Diff**, **Terminate operation** and **Open Argo CD UI**, Argo Rollouts **Promote fully** and **Retry**, Argo Workflows **Terminate**, the storage actions (snapshots, Velero backups and restores) and every action added by an [extension](Extensions).
+
+**Copy namespace/name** and **Pin to favourites** are not in the action bar any more (they are the header icons above); they stay in the table's row menu.
 
 **Secrets** show their keys but not their values. A value is read from the cluster only when you press **Show** next to a key, and hidden again with **Hide**. The same applies to the YAML view of a Secret. Sextant does not keep Secret values in the table or in the watch.
 
@@ -85,7 +92,7 @@ The **Related** tab in every object's details starts with **If it is deleted**: 
 | **Edit** | Details panel, row menu | Opens the object's YAML in a dock tab. **Save** checks for conflicts: if someone changed the object after you opened it, nothing is saved and you can **Reload** to get the current version. **Preview changes** shows what the API server would store first (see [Change preview](#change-preview)). |
 | **Create resource** | **+** in the dock's bar | Paste or type YAML; several objects can be separated by `---`. **Apply** uses server-side apply and lists what was applied. **Preview changes** shows what each document would do first. |
 | **Delete** | Details panel, row menu, several rows | Asks for confirmation and names what will be deleted. |
-| **Copy namespace/name** | Every kind: row menu, details actions, Ctrl+C on a row | Copies `namespace/name` to the clipboard (just the name for cluster-scoped kinds, where the action is called **Copy name**). See [Copying a name](#copying-a-name). |
+| **Copy namespace/name** | Every kind: row menu, the copy icons in the details header, Ctrl+C on a row | Copies `namespace/name` to the clipboard (just the name for cluster-scoped kinds, where the action is called **Copy name**). See [Copying a name](#copying-a-name). |
 | **Set image…** | Deployments, Stateful Sets, Daemon Sets, Cron Jobs, Pods | Changes container images, with a check of each image name and an optional preview; sends only the image fields. See [Set image](#set-image). |
 | **Scale** | Deployments, Stateful Sets, Replica Sets | Sets the replica count. |
 | **Restart** | Deployments, Stateful Sets, Daemon Sets, Replica Sets, Argo Rollouts, Pods; one object or several selected rows | Rollout restart, or a pod deleted so its controller creates a new one. One confirmation lists every step; they are sent one at a time, with **Stop**. See [Restart](#restart). |
@@ -110,7 +117,7 @@ The confirmation lists the steps (the first 20, then "and N more") and the patch
 
 ### Copying a name
 
-**Copy namespace/name** is in the actions of every kind (the row's **⋮** menu and the details panel); for a cluster-scoped kind such as a Node or a Namespace it is **Copy name**. The text is only the name, for example `shop/web-7d9f`: no YAML, no kind and no `-n` flag. A short confirmation shows at the bottom of the window ("Copied shop/web-7d9f"); if the system refuses the clipboard, it says so.
+**Copy namespace/name** is in the row's **⋮** menu of every kind, and the details header has **Copy name** and **Copy namespace** icons next to the name and the namespace; for a cluster-scoped kind such as a Node or a Namespace it is **Copy name**. The text is only the name, for example `shop/web-7d9f`: no YAML, no kind and no `-n` flag. A short confirmation shows at the bottom of the window ("Copied shop/web-7d9f"); if the system refuses the clipboard, it says so.
 
 With a table row focused, **Ctrl+C** (Cmd+C on macOS) does the same. Tick several rows (or select them with Shift) and copy: you get one name per line ("Copied 3 names, one per line"). If you have selected text somewhere, Ctrl+C copies that text as usual, and in a terminal Ctrl+Shift+C is still the copy.
 
@@ -139,7 +146,7 @@ A rollback changes exactly what `kubectl rollout undo --to-revision=N` changes: 
 
 ## Logs
 
-Press **Logs** on a pod (or on a workload, then choose a pod) to open a tab in the dock. The toolbar has the container choice (init containers are marked), **Follow**, **Timestamps**, **Previous container** (the log of the container before its last restart), **Wrap lines**, **Save** to a file and **Reconnect**. The search box highlights matches and jumps between them. Streaming starts immediately; Sextant keeps the newest 100,000 lines in a tab and tells you if older ones were dropped.
+Press **Logs** on a pod (or on a workload, then choose a pod) to open a tab in the dock. The toolbar has the container choice (init containers are marked), **Follow**, **Timestamps**, **Previous container** (the log of the container before its last restart), **Wrap lines**, **Save** to a file and **Reconnect**. The search box highlights matches and jumps between them. Streaming starts immediately; Sextant keeps the newest 100,000 lines in a tab and tells you if older ones were dropped. With Grafana Loki in the cluster, **Load older lines from Loki** adds the lines of earlier runs and of pods that are gone (see [[Alerts, logs and dashboards|Alerts-logs-and-dashboards#logs-of-gone-pods-from-loki]]).
 
 ## Logs of several pods
 
@@ -223,6 +230,7 @@ Both show progress (bytes, and a percentage when the size is known) and can be c
 
 - **Current CPU and memory** come from metrics-server, or from Prometheus or VictoriaMetrics when metrics-server is not there, and show in the pod and node tables and in details, next to requests and limits.
 - **Last-hour charts** (CPU, memory, pods, disk) in the cluster overview and in details come from Prometheus or VictoriaMetrics.
+- **Shares of a request or limit** under 1 % read **<1%** (for example 5m of a 1000m request), never "1%"; "0%" is shown only when the usage is zero.
 - **Requests**: Deployments, StatefulSets, DaemonSets and pods show their request rate, error rate, latency (p50/p95/p99) and CPU throttling, from Istio, Linkerd, ingress-nginx, Grafana Beyla or Cilium Hubble metrics in Prometheus or VictoriaMetrics. See [[Request metrics and traffic|Request-metrics-and-traffic]].
 
 Sextant finds Prometheus or VictoriaMetrics in the cluster automatically. If yours is somewhere else, or you want a particular source for the current values, set it in the cluster's settings (see [[Settings]]). Without any source, metrics columns show `n/a` and a hint to open the cluster settings.
@@ -242,6 +250,10 @@ With OpenCost or Kubecost in the cluster, **Cluster → Cost** shows what each n
 ## Problems and notifications
 
 The **Problems** page in the **Cluster** section lists everything that is red in the cluster, and Sextant can tell you with a desktop notification when something starts to fail. Notifications can be turned off completely, per kind of problem, per cluster or for an hour. See [[Problems and notifications|Problems-and-notifications]].
+
+## Alerts, older logs and dashboards
+
+**Cluster → Alerts** shows the firing and pending alerts of Prometheus, VictoriaMetrics (vmalert) and Alertmanager grouped by severity, with the silences read-only, and an **Alerts** section appears on the objects the alerts name. In a pod's **Logs**, **Load older lines from Loki** reads the logs of a pod that is gone, and a workload lists **Logs of previous pods (Loki)**. A **Dashboards and traces** section opens your Grafana dashboards and trace search from an object, with addresses you set in the cluster settings; Sextant never requests them itself. All read-only. See [[Alerts, logs and dashboards|Alerts-logs-and-dashboards]].
 
 ## Security posture
 
