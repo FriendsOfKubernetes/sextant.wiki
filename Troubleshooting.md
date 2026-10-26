@@ -190,6 +190,8 @@ A stream ends when the container ends. Press **Reconnect** in the log tab, or ti
 
 **"Closing the window keeps Sextant in the tray" is disabled and says no system tray was found.** Sextant could not create a tray icon, or on Linux no StatusNotifier/AppIndicator host is running. GNOME needs the "AppIndicator and KStatusNotifierItem Support" extension; Sextant also needs the `libayatana-appindicator` library (Debian and Ubuntu: `libayatana-appindicator3-1`). Until then closing the window quits Sextant, so nothing is hidden where you cannot bring it back. Reopen Settings after enabling the extension, and restart Sextant if it still says so. See [Settings](Settings#the-tray-icon-and-closing-the-window).
 
+**On Linux the window opens empty, with "Failed to create GBM buffer" in the terminal.** WebKitGTK, which draws Sextant's window on Linux, needs GBM for its default renderer, and NVIDIA's proprietary driver has it only from version 495 on (older GPUs such as Kepler are limited to the 470 legacy driver). Since 0.24.1 Sextant notices such a driver and turns that renderer off by itself. With another driver that shows the same symptom, start Sextant as `WEBKIT_DISABLE_DMABUF_RENDERER=1 sextant`; a value you set yourself is always kept.
+
 **The window is gone and I cannot find Sextant.** It is in the tray (the menu bar on macOS): use **Show Sextant** in the icon's menu, or click the Dock icon on macOS, or on Windows click the icon. **Quit Sextant** in the same menu really quits it. To stop it hiding, turn off **Settings → Window**.
 
 ## Notifications
