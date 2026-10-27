@@ -4,6 +4,8 @@ Find your problem below. If it is not here, [open an issue](https://github.com/F
 
 ## Clusters
 
+**"Forbidden" errors everywhere, because I may not list namespaces.** Since 0.25 Sextant notices this when it connects: "All namespaces" becomes "All accessible (N)" with the namespaces it found (the kubeconfig context's, your ServiceAccount's, your OpenShift projects) and you may read. Type any other namespace into the namespace filter and press Enter: it is checked and remembered. The list is under the cluster's settings → **Connection** → **Accessible namespaces**. See [Using Sextant](Using-Sextant#resource-tables).
+
 **"No clusters found" or a cluster is missing.**
 Sextant reads `KUBECONFIG` (every file in it) or `~/.kube/config`, plus files you add. The welcome screen lists the paths it checked. If you set `KUBECONFIG` in a shell profile, a program started from a launcher or the Dock may not see it: start Sextant from a terminal, or add the file with **+ → Add kubeconfig file**. After editing a kubeconfig, press **Refresh kubeconfig** (the circular arrows in the cluster rail). A file that cannot be parsed is flagged next to its source and in **Settings → Kubeconfig**; the clusters from the other files keep working.
 

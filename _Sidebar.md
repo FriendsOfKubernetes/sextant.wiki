@@ -34,6 +34,7 @@
 - [[Alerts, logs and dashboards|Alerts-logs-and-dashboards]]
 - [[Argo Rollouts and Argo Workflows|Argo-Rollouts-and-Workflows]]
 - [[Ecosystem views|Ecosystem-views]]
+- [[Platforms: OpenShift, OLM, vcluster, k3s|Platforms]]
 - [[GPU and AI-ML|GPU-and-AI-ML]]
 - [[Gateway API|Gateway-API]]
 - [[Service mesh|Service-mesh]]

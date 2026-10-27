@@ -168,7 +168,7 @@ Without the **Secret values** action:
 - for Helm releases the agent gets status, chart, revisions and notes, but **not** the user values or the rendered manifest (both can contain secrets).
 - a [dry run](#dry-runs) of `apply_yaml` or `patch_resource` that touches a Secret is refused.
 
-Grant **Secret values** only in a rule for the namespaces the agent really needs. It is never part of a set: you must add it in a Custom rule yourself. Secrets hidden this way are the core Secret kind only; the contents of other kinds (a ConfigMap, a SealedSecret, an ExternalSecret, any CRD) are returned as they are if the agent may read them.
+Grant **Secret values** only in a rule for the namespaces the agent really needs. It is never part of a set: you must add it in a Custom rule yourself. Besides Secrets, a few fields of other kinds that carry secrets inline are hidden the same way: an OpenShift Route's TLS private key, a BuildConfig's webhook secrets, a k3s HelmChart's values, an OLM InstallPlan's manifests and a k3s/RKE2 node's start arguments and environment ([[Platforms]]); `get_resource` returns them only with **Secret values**, `list_resources` never. The contents of other kinds (a ConfigMap, a SealedSecret, an ExternalSecret, any other CRD) are returned as they are if the agent may read them.
 
 ### Helm releases
 
