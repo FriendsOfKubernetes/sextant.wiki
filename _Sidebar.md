@@ -9,6 +9,7 @@
 - [[Terminal]]
 - [[Views and workspaces|Views-and-workspaces]]
 - [[Custom columns|Custom-columns]]
+- [[Table filters|Table-filters]]
 - [[Kubeconfig management|Kubeconfig-management]]
 - [[All clusters|All-clusters]]
 - [[Set image|Set-image]]
