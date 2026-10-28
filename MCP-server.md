@@ -124,6 +124,14 @@ Pick one of the sets:
 
 The sets are fixed. Choosing **Custom** copies the rules of the set you had selected into the rule editor so you can edit them from there.
 
+### Clusters where your own RBAC is limited
+
+The rules never widen your own Kubernetes permissions: an agent acts with the credentials Sextant connects with. If you may read only some namespaces (and may not list Namespaces), the agent can still find its way (0.25.5):
+
+- `get_access` tells the agent its rules, and the namespaces you work in as hints: the kubeconfig context's namespace and the [accessible namespaces](Using-Sextant) you keep in Sextant. It names only those the agent may read in.
+- When the cluster refuses a list over all namespaces, `list_resources`, `get_events`, `get_metrics` and `helm_list_releases` list those namespaces one by one instead (at most 20). The answer names them, and names in `refused` the ones the cluster refused too. If Sextant knows none, add them under **Accessible namespaces** in the cluster's settings (Connection tab).
+- **Let agents see my effective permissions** (below the access set, off by default, never exported) lets `get_permissions` with `mine: true` ask the API server what your credentials may do (a SelfSubjectRulesReview). Only the namespaces the agent may read are asked about. The answer lists only the kinds the agent's rules cover, with the actions Sextant lets the agent take there. Without it, your own permissions never reach an agent.
+
 ### Custom rules
 
 A rule has three parts and one switch:
@@ -217,8 +225,9 @@ The agent sees these tools. **Needs** is the permission on the kind named; `ns` 
 | Tool | What it does | Needs |
 |---|---|---|
 | `list_clusters` | Clusters from your kubeconfig, with state and the agent's access set (`off`, `readOnly`, …). Works for every cluster. | nothing |
+| `get_access` | The agent's rules in a cluster (namespaces, kinds, actions, whether you are asked first), plus the context's namespace and your accessible namespaces it may read in as hints. Reads Sextant's settings only; nothing is sent to the cluster. | any access (not Off) |
 | `list_kinds` | Kinds of a cluster the agent has some permission on (built-in, CRDs, Helm releases). Connects the cluster if needed. | any permission on the kind |
-| `list_resources` | Objects of one kind, by namespace and label/field selector. Up to 100 by default (`limit` up to 500); `truncated` says there are more. Secrets always come without values here. | Read on the kind |
+| `list_resources` | Objects of one kind, by namespace and label/field selector. Up to 100 by default (`limit` up to 500); `truncated` says there are more. Secrets always come without values here. `fields` (up to 20 paths such as `.status.phase`, as in [custom columns](Custom-columns)) or `summary: true` return a few fields of each object instead of the whole object. If the cluster refuses the list over all namespaces, your accessible namespaces are listed instead. | Read on the kind |
 | `get_resource` | One object as JSON, without `managedFields`. | Read on the kind; **Secret values** for Secret data |
 | `get_events` | Events of an object, a namespace or all readable namespaces, newest first. | Read on `Event` |
 | `get_logs` | Last lines of a container log (200 by default, at most 2000), optionally of the previous instance. | Logs on `Pod` |
@@ -271,10 +280,10 @@ These six tools give the agent the answers Sextant's window already computes for
 
 | Tool | What it answers | Needs |
 |---|---|---|
-| `get_problems` | What is broken, as the Problems page sees it: category, reason, message, object, since when and whether it needs attention, for one `namespace` or every namespace the agent may read (`categories` and `limit`, 100 by default, at most 500). The opt-in categories **Security**, **Best practices** and **Disk almost full** are included only while you have them turned on (they come back in `off` otherwise); **Credentials** never, nor the categories of the Argo Rollouts, Argo Workflows and [ecosystem views](Ecosystem-views). A category the agent cannot look at where it would need to (often: in all namespaces) is listed in `notChecked`. | Read on the namespace or the cluster, and on the object of each problem |
+| `get_problems` | What is broken, as the Problems page sees it: category, reason, message, object, since when and whether it needs attention, for one `namespace` or every namespace the agent may read (`categories` and `limit`, 100 by default, at most 500). The opt-in categories **Security**, **Best practices** and **Disk almost full** are included only while you have them turned on (they come back in `off` otherwise); **Credentials** never, nor the categories of the Argo Rollouts, Argo Workflows and [ecosystem views](Ecosystem-views). A category the agent cannot look at where it would need to (often: in all namespaces) is listed in `notChecked`. A list the cluster refused, or that failed, is named in `failed`: its problems are unknown, not absent. | Read on the namespace or the cluster, and on the object of each problem |
 | `diagnose_service` | Why a Service, Ingress, HTTPRoute or GRPCRoute gets no traffic: the links of the path in order, each OK, warning, broken or unknown, with its words and objects, and the overall status. | Read on the object; a TLS step also needs Read and **Secret values** on Secrets of that namespace, otherwise it is "unknown — not checked (needs Secret values)" |
 | `check_connectivity` | Whether a pod, pods with labels or an address may reach a pod, a Service port or an address under the network policies: allowed, denied or unknown (or partly, over a Service's pods), the deciding rules, the reasons for unknown and the DNS check. | Read on the pods (or Service) of both ends |
-| `get_permissions` | What a User, Group or ServiceAccount may do (`subject`: grants, through which binding and role, where), or who may do an action (`whoCan`: verb, resource or non-resource URL), computed from Roles, ClusterRoles and their bindings, with the lists the agent could not read named. The access reviews of **Can I** stay in the window: they describe your own credentials. | Read on the namespace or the cluster |
+| `get_permissions` | What a User, Group or ServiceAccount may do (`subject`: grants, through which binding and role, where), or who may do an action (`whoCan`: verb, resource or non-resource URL), computed from Roles, ClusterRoles and their bindings, with the lists the agent could not read named. The access reviews of **Can I** stay in the window: they describe your own credentials. With `mine: true` instead, and only while you turned on **Let agents see my effective permissions**: what your credentials may do, as the API server answers it, cut to the agent's rules. | Read on the namespace or the cluster |
 | `get_recent_changes` | What the change timeline already holds for an object, a namespace or the cluster, newest first (`limit`, 50 by default, at most 200): created, updated or deleted, the fields that changed, the field manager, and problems that began soon after. It never opens a watch: only what the window observed. A Secret's changes keep key names only. | Read on the objects |
 | `get_autoscaling_status` | Per HorizontalPodAutoscaler of a `namespace` (or one by `name`): the verdict, metrics against targets, the replicas by the controller's formula, its conditions in plain words; KEDA ScaledObjects' state; pending pods with the scheduler's reasons. The per-node "would it fit" check of the window is left out. | Read on the namespace |
 
