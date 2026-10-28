@@ -6,7 +6,7 @@ Contents: [Keyboard shortcuts](#keyboard-shortcuts) · [Tables](#tables) · [Dia
 
 ## Keyboard shortcuts
 
-On macOS, Cmd takes the place of Ctrl where noted.
+On macOS, Cmd takes the place of Ctrl where noted. Closing an editor tab with unsaved text — by its **×**, Delete, Cmd+W or Ctrl+W — asks first.
 
 | Key | Where | What it does |
 |---|---|---|
@@ -24,6 +24,9 @@ On macOS, Cmd takes the place of Ctrl where noted.
 | ← / → | Dock tabs | Previous / next tab |
 | Home / End | Dock tabs | First / last tab |
 | Delete | Dock tab | Close the tab |
+| Cmd+W (macOS) | Anywhere | Close the dock tab in front; with no tab shown, close the window (Shift+Cmd+W always closes the window) |
+| Ctrl+W | Anywhere but a terminal | Close the dock tab in front (never the window; in a terminal Ctrl+W deletes the word before the cursor) |
+| Cmd+, (macOS) | Anywhere | Open Settings |
 | Escape | Dock tab | Go back to what was focused before the tab opened |
 | **Ctrl+Shift+E** | Terminal | Leave the terminal: the focus moves to its dock tab |
 | Ctrl+Shift+C / Ctrl+Shift+V | Terminal | Copy the selection / paste |
