@@ -2,7 +2,7 @@
 
 Shells in containers, on nodes, in debug containers and on your own computer open as tabs in the dock at the bottom. A tab can be **split into panes**, each its own shell; **snippets** type saved commands with the current namespace, pod or cluster filled in and safely quoted; and **broadcast** sends what you type to several panes at once — only after you confirm.
 
-Contents: [Panes](#panes) · [Keyboard](#keyboard) · [Snippets](#snippets) · [Placeholders and quoting](#placeholders-and-quoting) · [Broadcast input](#broadcast-input) · [Moving snippets to another computer](#moving-snippets-to-another-computer)
+Contents: [Panes](#panes) · [Keyboard](#keyboard) · [Snippets](#snippets) · [Placeholders and quoting](#placeholders-and-quoting) · [Broadcast input](#broadcast-input) · [Moving snippets to another computer](#moving-snippets-to-another-computer) · [Terminal tools](#terminal-tools)
 
 For opening shells see [Shells and the terminal](Using-Sextant#shells-and-the-terminal), [Shell on a node](Using-Sextant#shell-on-a-node) and [Debug containers](Using-Sextant#debug-containers).
 
@@ -75,5 +75,27 @@ Broadcast ends when you choose **Stop broadcast**, when you refuse the confirmat
 ## Moving snippets to another computer
 
 **Export…** in [Views and workspaces](Views-and-workspaces) includes your snippets when **Include terminal snippets** is ticked (the default). They are exported exactly as written, so do not keep tokens or passwords in them. **Import…** previews each added or changed snippet with spaces and hidden characters made visible, and refuses snippets with control, invisible or text-direction characters. Files exported by Sextant 0.13 are still imported (without snippets).
+
+## Terminal tools
+
+*Since 0.26.0.* Sextant can install `kubectl`, Helm, k9s and kubectx/kubens for its own terminals, so a computer without them (or with an old `kubectl`) still gets a working shell.
+
+**kubectl for the cluster's version.** When a cluster's local terminal opens and it would run no `kubectl`, or one more than one minor version away from the cluster's server, a bar above it says so and offers **Install kubectl 1.N** — the newest patch of the server's minor version. **Not now** hides it until Sextant restarts; **Don't ask again** turns the offer off (back on in Settings → Clusters → Terminal tools). The kubectl is used from the next terminal of that cluster: a shell already open keeps its `PATH`. Each cluster's terminal gets the kubectl of its own version, so clusters on 1.35 and 1.37 can both be served.
+
+**Helm, k9s and kubectx/kubens** are installed from **Settings → Clusters → Terminal tools**, with **Check for updates**, **Update to …** and **Remove**. While no `helm` is found, the **Helm** section offers **Install Helm**, and Sextant then uses that Helm for releases too.
+
+Where they come from and where they go:
+
+| Tool | Source | Checked against |
+|---|---|---|
+| kubectl | `dl.k8s.io` (`stable-1.N.txt`, then the binary) | its published `.sha256` |
+| Helm | `get.helm.sh` (`helm-latest-version`, then the archive) | its published `.sha256sum` |
+| k9s | the latest GitHub release of `derailed/k9s` | the release's `checksums.sha256` |
+| kubectx, kubens | the latest GitHub release of `ahmetb/kubectx` | the release's `checksums.txt` |
+
+- A file whose SHA-256 does not match is never installed. Nothing else is fetched: no other site, no version or address you type.
+- Everything goes into Sextant's own folder (`tools/` in its data folder; Settings shows the path and each size). Nothing is installed system-wide and your shell profile is not changed: only terminals opened by Sextant get these tools in front of their `PATH`.
+- A tool you installed yourself is not replaced: kubectl is offered only when yours is missing or out of skew, and the other tools come in front only in Sextant's terminals.
+- AI agents (MCP) and extensions cannot install, list or remove tools.
 
 AI agents (MCP) and extensions cannot open panes, use snippets or broadcast.
