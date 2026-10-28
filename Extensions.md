@@ -1,6 +1,6 @@
 # Extensions
 
-An extension adds to Sextant what it does not have out of the box: a page for your own custom resources, a panel in the details of an object, an action in its menu, a column in a table, a button in the dock, a section in Settings. Extensions are small web pages (HTML, JavaScript, CSS) that you install from a file, from a GitHub release or from a folder on your disk.
+An extension adds to Sextant what it does not have out of the box: a page for your own custom resources, a panel in the details of an object, an action in its menu, a column in a table, a button in the dock, a section in Settings. Extensions are small web pages (HTML, JavaScript, CSS), sometimes with a **backend** (a sandboxed WebAssembly program that talks to systems Sextant does not know, such as a paging or ticket service). You install them from the **catalog**, from a file, from a GitHub release or from a folder on your disk.
 
 You stay in control:
 
@@ -9,11 +9,12 @@ You stay in control:
 - changes and deletes **ask you first** in the Sextant window (unless the extension's rule says otherwise, which you see at install);
 - Secret values never reach an extension unless it asks for **Secret values** and you agree;
 - an extension runs in an **isolated frame** with no network and no way into Sextant's window, files or credentials;
-- every call to a cluster is written to an **activity log**.
+- every call to a cluster is written to an **activity log**;
+- a **backend** reaches the network only at the hosts you agreed to, and the credentials you give it stay in your system's keyring.
 
 ![A page added by an extension: the pods of a namespace, live](images/extension-page.png)
 
-Contents: [What an extension can do](#what-an-extension-can-do) · [Install an extension](#install-an-extension) · [Permissions and consent](#permissions-and-consent) · [Confirmations](#confirmations) · [Activity log](#activity-log) · [Manage extensions](#manage-extensions) · [Security](#security) · [Limits](#limits) · [Where the files are](#where-the-files-are) · [Troubleshooting](#troubleshooting)
+Contents: [What an extension can do](#what-an-extension-can-do) · [Install an extension](#install-an-extension) · [The catalog](#the-catalog) · [Permissions and consent](#permissions-and-consent) · [Backends](#backends) · [Confirmations](#confirmations) · [Activity log](#activity-log) · [Manage extensions](#manage-extensions) · [Security](#security) · [Limits](#limits) · [Where the files are](#where-the-files-are) · [Troubleshooting](#troubleshooting)
 
 Want to write one? See [Writing extensions](Writing-extensions).
 
@@ -40,12 +41,13 @@ Through Sextant, an extension can:
 - read the last lines of a pod's log;
 - read one value of one Secret, only with the **Secret values** permission;
 - open the details of an object, open a page, show a short notice;
-- keep up to 1 MB of its own data on your computer.
+- keep up to 1 MB of its own data on your computer;
+- with a [backend](#backends), call the hosts you agreed to over HTTPS, with credentials you entered in Sextant.
 
 An extension **cannot**:
 
-- run code outside its frame: there are no backend extensions, no programs, no native code;
-- reach the network, your kubeconfig, tokens, Sextant's settings or any file on your disk;
+- run native code or programs: a [backend](#backends) is WebAssembly in a sandbox, with no files, no environment and no sockets;
+- reach your kubeconfig, tokens, Sextant's settings or any file on your disk, or any network host you did not agree to;
 - run commands in containers, open shells or port forwards, or use Helm;
 - change or delete the pods behind a [node shell](Using-Sextant#shell-on-a-node), whatever its permissions;
 - add tools to the [MCP server](MCP-server);
@@ -53,9 +55,13 @@ An extension **cannot**:
 
 ## Install an extension
 
-Open **Settings** (the gear at the bottom of the cluster list) and find **Extensions**. There are three ways to install one; every way ends in the same consent window (see [Permissions and consent](#permissions-and-consent)), and nothing is installed or run before you press **Install** there.
+Open **Settings** (the gear at the bottom of the cluster list) and find **Extensions**. There are four ways to install one; every way ends in the same consent window (see [Permissions and consent](#permissions-and-consent)), and nothing is installed or run before you press **Install** there.
 
 ![Settings → Extensions with two extensions installed](images/extensions-settings.png)
+
+### From the catalog
+
+The **Catalog** tab lists extensions published by others; see [The catalog](#the-catalog). **Install** downloads the package from its publisher's GitHub release, checks that it is the one the catalog lists and that it is signed with the publisher's key, and shows the consent window.
 
 ### From a file
 
@@ -96,6 +102,23 @@ Before the consent window opens, a package must pass every check, otherwise you 
 
 A checked package waits for your answer for **10 minutes**; after that, choose it again.
 
+## The catalog
+
+**Settings → Extensions → Catalog** lists extensions from [FriendsOfKubernetes/sextant-extensions](https://github.com/FriendsOfKubernetes/sextant-extensions), where each one was added by a reviewed pull request. Search by name, author or description, filter by category, and open **Details** for the repository, the publisher's key, the size, what the extension adds, what it may do (as published in the catalog; the consent window shows what the package itself asks for) and its backend, if any.
+
+What the catalog promises:
+
+- **who publishes** an extension: its entry names the GitHub repository and the publisher's signing key ([minisign](https://jedisct1.github.io/minisign/));
+- **that the package is theirs**: Sextant downloads it from the publisher's release and checks its size, its SHA-256 and the signature before anything is unpacked.
+
+What it does not promise: that the code is safe. Nobody audits every release. What an extension can do is still only what you allow in the consent window.
+
+**Updates.** An extension installed from the catalog shows **Update to X** in its row when the catalog lists a newer version. Updates are never installed by themselves, and the consent window says whether the new version asks for more. The publisher's key and repository are remembered at install: if the catalog later names another key or repository, updates are refused until you remove the extension and install it again, so a changed key is always your decision.
+
+**Withdrawn** extensions are no longer offered; one you have installed shows the reason in its row. Sextant never disables or removes it by itself.
+
+**Privacy.** Sextant reads the catalog's list from GitHub only when you open the Catalog tab, or Settings → Extensions while an extension from the catalog is installed, and at most once an hour (**Refresh** asks again). Turn off **Use the extension catalog** and Sextant asks nothing.
+
 ## Permissions and consent
 
 The consent window shows the extension's name, description, **Author**, **Version** and **Source**, then **What it adds** (its pages, sections, actions, columns, dock buttons and settings section by title) and **What it may do**.
@@ -134,6 +157,23 @@ How rules work, exactly as for AI agents:
 **Install** grants **exactly** what the manifest asks for; there is no partial consent. If you do not agree with something, press **Cancel**: nothing is installed. Sextant decides every call against what you agreed to, never against the manifest, and an extension cannot change what it was granted: the list of extensions and their permissions in `settings.json` is written only by Sextant itself, when you install, consent, enable or remove.
 
 **Permissions** in the extension's row shows what you allowed (and, for a paused extension, what it asks for now).
+
+## Backends
+
+An extension may have a **backend**: a WebAssembly program in its package that runs outside the window, when the extension's own pages call it. Sextant runs it in a sandbox:
+
+- it reaches clusters only through Sextant, with **the extension's permissions** (the same rules, confirmations and activity log as its pages);
+- it reaches the network only at the **hosts listed** in the consent window, over HTTPS; Sextant refuses any other host, any address inside your network or on your computer, and every request is written to the activity log (method, host and path, never the query string);
+- it has **no files, no environment variables and no sockets**, and nothing it does survives a call except the extension's own small storage;
+- each call is limited to 10 seconds and 64 MB of memory; at most 4 run at once; a backend that fails three times in a row is paused until you **Reload** the extension.
+
+The consent window shows a backend in its own block: **Runs its own code outside the window**, the hosts it may call, and the credentials it asks for. An update that adds a backend, a host or a credential brings the consent window back.
+
+**Credentials.** A backend may ask for credentials, such as an API token for the service it talks to. Enter them under **Credentials** in the extension's row: values are kept in your system's keyring, only this extension's backend can read them, and Sextant never shows them again (the form says **Entered** or **Not entered**). **Remove** deletes one; removing the extension deletes all of them.
+
+**Backend log** in the row shows what the backend wrote, and its failures.
+
+Neither AI agents nor other extensions can call a backend.
 
 ## Confirmations
 
@@ -220,7 +260,8 @@ When the manifest in a development folder starts asking for more than you allowe
 - **Checks in Sextant's core.** The window passes a call on; the check is made in Rust, on every call, against what you granted and the extension's current state. Secret values are removed from objects before they leave Sextant. Node shell pods are never changed or deleted by an extension; if Sextant cannot read a pod to make sure, it refuses.
 - **No code for contributions.** Menu items, buttons, columns and sections come from the manifest; Sextant registers them without running the extension.
 - **A failure stays inside.** If an extension's page throws an error, its place shows "Extension failed: … · Reload"; the rest of Sextant keeps working.
-- **Not signed.** Packages are not signed and there is no catalog. Install extensions from people you trust, and read the permissions: they are the real limit of what an extension can do.
+- **Signed in the catalog.** A package from the catalog must be signed by the publisher's key the catalog lists, and an update by the key you installed with. Packages from a file, a link or a folder are not signed; when such a package uses the id of a catalog extension, the consent window says so. Install extensions from people you trust, and read the permissions: they are the real limit of what an extension can do.
+- **Backends in a sandbox.** A backend is WebAssembly run by [wasmtime](https://wasmtime.dev) with nothing linked but Sextant's interface: no files, environment or sockets; HTTPS only to the hosts you agreed to, checked on every resolved address.
 
 ## Limits
 
@@ -240,6 +281,11 @@ When the manifest in a development folder starts asking for more than you allowe
 | Confirmation | 2 minutes, then denied |
 | Notice (`ui.notify`) | 500 characters, shown for 8 seconds, at most 4 at once |
 | Activity log | the last 2000 calls |
+| Backend component | 16 MB |
+| One backend call | 10 seconds, 64 MB of memory, 1 MB of parameters and of answer |
+| Backend calls at once | 4 per extension |
+| One HTTPS request of a backend | 30 seconds, 8 MB of answer |
+| Catalog list | read at most once an hour (unless you Refresh), 2 MB |
 
 ## Where the files are
 
@@ -251,6 +297,8 @@ In Sextant's data folder (see [[Settings]] for its place on your system):
 | `extensions-data/<id>.json` | Each extension's own data; deleted with the extension |
 | `extensions-audit.jsonl` | The extension activity log |
 | `extensions-pending/` | Packages waiting for consent; emptied when Sextant starts |
+| `extensions-compiled/<id>/` | Backends compiled at install |
+| `extension-catalog/index.json` | The catalog's list as last read |
 
 The list of installed extensions, where each came from, whether it is enabled and what you granted are in `settings.json` (`extensions`), in the settings folder.
 
@@ -267,6 +315,9 @@ The list of installed extensions, where each came from, whether it is enabled an
 | "The download took too long" / "The file could not be downloaded" | Check your connection and the link, or download the file and use **Install from file…**. |
 | "This install is no longer available" | More than 10 minutes passed since the check; choose the package again. |
 | The extension is **Failed** | Its files are missing or damaged ("install it again"), or a development folder's manifest is broken; the row says which. |
+| "The publisher's key changed in the catalog" | Remove the extension and install it again from the catalog, if you trust the new key. |
+| "The package of … is not signed with the publisher's key" | The download is not the publisher's package; do not install it, and tell the catalog's maintainers. |
+| "The backend failed three times in a row and is paused" | **Reload** the extension; if it stays, look at its **Backend log** and tell the author. |
 | The extension is **Needs your approval** | **Review permissions**, see [Paused extensions](#paused-extensions). |
 | "Extension failed: …" in place of its content | An error inside the extension; **Reload**. If it stays, tell the author with the message. |
 | The extension says Sextant denied something | It asks for something you did not allow, or you declined it. Its row's **Permissions** shows what you allowed; a wider grant comes only with a version (or folder) that asks for it. |

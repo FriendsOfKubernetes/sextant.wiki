@@ -6,7 +6,7 @@ The SDK lives in the Sextant repository, in [`sdk/`](https://github.com/FriendsO
 
 > **Use the SDK build.** It bundles your TypeScript and puts the scripts and styles inside the HTML page. A hand-written page may also load its own files with `<script src>` and `<link rel="stylesheet">` — only from its own package.
 
-Contents: [Quick start](#quick-start) · [The package](#the-package) · [The manifest](#the-manifest) · [Contributions](#contributions) · [Views and the context](#views-and-the-context) · [The API](#the-api) · [Watching objects](#watching-objects) · [Errors](#errors) · [Theme and language](#theme-and-language) · [Storage](#storage) · [Permissions and confirmations](#permissions-and-confirmations) · [Development mode and debugging](#development-mode-and-debugging) · [Testing](#testing) · [Packaging and publishing](#packaging-and-publishing) · [API versions](#api-versions-and-compatibility) · [The wire protocol](#the-wire-protocol) · [Example: hello-page](#example-hello-page) · [Example: crd-view](#example-crd-view)
+Contents: [Quick start](#quick-start) · [The package](#the-package) · [The manifest](#the-manifest) · [Contributions](#contributions) · [Views and the context](#views-and-the-context) · [The API](#the-api) · [Watching objects](#watching-objects) · [Errors](#errors) · [Theme and language](#theme-and-language) · [Storage](#storage) · [A backend](#a-backend) · [Permissions and confirmations](#permissions-and-confirmations) · [Development mode and debugging](#development-mode-and-debugging) · [Testing](#testing) · [Packaging and publishing](#packaging-and-publishing) · [Publishing to the catalog](#publishing-to-the-catalog) · [API versions](#api-versions-and-compatibility) · [The wire protocol](#the-wire-protocol) · [Example: hello-page](#example-hello-page) · [Example: crd-view](#example-crd-view)
 
 ## Quick start
 
@@ -502,6 +502,71 @@ await sextant.storage.remove("scale");
 
 Do not keep secrets there: it is a plain file.
 
+## A backend
+
+A frame has no network. When an extension needs to talk to a system around the cluster (a paging service, a ticket system, a cloud API), give it a **backend**: a WebAssembly component that Sextant runs outside the window, in a sandbox, when the extension's own frames call it. Declare it in the manifest:
+
+```json
+"backend": {
+  "module": "backend.wasm",
+  "network": { "hosts": ["api.pager.example.com"] },
+  "credentials": [{ "id": "token", "label": "Pager API token" }]
+}
+```
+
+- `module`: the component's path in the package (`.wasm`). `sextant-ext build` writes it there.
+- `network.hosts`: at most 20 lower-case host names the backend may call over HTTPS on port 443. No wildcards, IP addresses, ports or `localhost`.
+- `credentials`: at most 10 secrets the user enters in Sextant (**Credentials** in the extension's row). The backend reads them with `credentials.get`; nobody else does.
+
+Users see all of it in the consent window, and a new host or credential in an update brings the consent window back.
+
+**What a backend can do.** Its frames call it with `sextant.backend.call(method, params)` (JSON in, JSON out, 10 seconds, 1 MB each way). Inside, it has:
+
+- the extension API itself (`clusters.list`, `kinds`, `resources.*` except `watch`, `logs.tail`, `secret.value`, `storage.*`), with the extension's permissions, confirmations and activity log;
+- `credentials.get`;
+- HTTPS to the declared hosts (TypeScript's `fetch`, Rust's `wasi:http` clients);
+- a log (**Backend log** in the extension's row), where stdout and stderr go too;
+- clocks and random numbers.
+
+It has no files, no environment variables, no sockets and nothing that survives a call but `storage`; a call is limited to 10 seconds and 64 MB of memory, at most 4 run at once, and three failures in a row pause it until the user reloads the extension.
+
+The contract is the WIT world `backend` in [`sdk/wit/sextant-extension.wit`](https://github.com/FriendsOfKubernetes/sextant/blob/main/sdk/wit/sextant-extension.wit): the component exports `handle(method, params) -> result<string, string>` and imports `sextant:extension/host` (`call`, `log`).
+
+### In TypeScript
+
+Put the backend in `backend/main.ts` next to the frame's sources ([`sdk/examples/backend-ts`](https://github.com/FriendsOfKubernetes/sextant/tree/main/sdk/examples/backend-ts) is a complete project):
+
+```ts
+import { defineBackend, host } from "@sextant/extension-sdk/backend";
+
+export const handle = defineBackend({
+  async summary() {
+    const clusters = host.clusters.list().length;
+    const token = host.credentials.get("token");
+    const answer = await fetch("https://api.pager.example.com/v1/oncall", {
+      headers: token ? { authorization: `Bearer ${token}` } : {},
+    });
+    return { clusters, oncall: await answer.json() };
+  },
+});
+```
+
+`defineBackend` reads the parameters and writes the answer as JSON, and turns any error into the message the frame's call fails with. `host` calls are synchronous and throw a `SextantError` with the API's code. `sextant-ext build` bundles `backend/main.ts` and makes it a component with [componentize-js](https://github.com/bytecodealliance/ComponentizeJS) (`npm install -D @bytecodealliance/componentize-js@0.23.0` in a project of your own). The JavaScript engine travels in the component, so it is about 12 MB.
+
+### In Rust
+
+Put a crate in `backend/` ([`sdk/examples/backend-rust`](https://github.com/FriendsOfKubernetes/sextant/tree/main/sdk/examples/backend-rust)): a `cdylib` using [wit-bindgen](https://crates.io/crates/wit-bindgen) with the WIT above, and [wstd](https://crates.io/crates/wstd) for HTTP. `sextant-ext build` runs `cargo build --release --target wasm32-wasip2` (install the target with `rustup target add wasm32-wasip2`). The component is a few hundred KB.
+
+Go (through TinyGo) and other languages that build WebAssembly components can use the same WIT, but the SDK does not check them.
+
+### Trying it
+
+```sh
+cargo run -p sextant-ext-runtime --example run -- dist/backend.wasm summary '{}'
+```
+
+runs one call in Sextant's own runtime with a stand-in host (one cluster called `demo`, every HTTP request refused) and prints the answer; the backend's log goes to stderr. In Sextant, **Load unpacked folder…** on `dist/` runs it for real.
+
 ## Permissions and confirmations
 
 From the author's side:
@@ -565,9 +630,12 @@ npm run sdk:pack -- path/to/dist --dry-run             # check and list only
 
 | Command | Does |
 |---|---|
-| `sextant-ext build <project> [--out <dir>] [--no-inline]` | Checks the manifest, bundles the project's `entry` page and what it imports (TypeScript included) with Vite into `<project>/dist`, puts scripts and styles inside the HTML (unless `--no-inline`, which keeps them as separate files), turns small assets into `data:` URLs, copies `public/` and the manifest |
+| `sextant-ext build <project> [--out <dir>] [--no-inline]` | Checks the manifest, bundles the project's `entry` page and what it imports (TypeScript included) with Vite into `<project>/dist`, builds its [backend](#a-backend) if the manifest declares one, puts scripts and styles inside the HTML (unless `--no-inline`, which keeps them as separate files), turns small assets into `data:` URLs, copies `public/` and the manifest |
 | `sextant-ext pack <folder> [--out <dir>] [--dry-run]` | Checks and packs a folder |
 | `sextant-ext check <folder or manifest>` | Checks a manifest as Sextant does |
+| `sextant-ext keygen <name> [--out <dir>] [--password-env <VAR>]` | Makes a minisign key pair for signing releases |
+| `sextant-ext sign <file> (--key <file.key> \| --key-env <VAR>)` | Writes `<file>.minisig` |
+| `sextant-ext verify <file> --key <file.pub or base64>` | Checks `<file>.minisig` |
 
 In the Sextant checkout the same commands are `npm run sdk:build -- …`, `npm run sdk:pack -- …` and `node sdk/scripts/cli.mjs check …`.
 
@@ -578,6 +646,16 @@ gh release create v1.2.0 acme.widgets-1.2.0.sextant-ext --title "Widgets 1.2.0"
 ```
 
 Users install it with **Install from URL…** and the asset's link, `https://github.com/<owner>/<repo>/releases/download/v1.2.0/acme.widgets-1.2.0.sextant-ext` (at most 20 MB), or download the file and use **Install from file…**. A new version is a new release with the same `id` and a higher `version`; if it asks for more permissions, users see **New permissions** before they update.
+
+## Publishing to the catalog
+
+The [catalog](Extensions#the-catalog) lists extensions whose releases are signed by their publisher. To be listed:
+
+1. Make a signing key once: `npm run sdk:keygen -- my-extension --out ~/keys` (in a Sextant checkout). It writes `my-extension.pub` and `my-extension.key` and prints the line for your catalog entry. `minisign -G` works too.
+2. For each release, sign the package: `npm run sdk:sign -- acme.widgets-1.2.0.sextant-ext --key ~/keys/my-extension.key` writes `acme.widgets-1.2.0.sextant-ext.minisig`. Attach both files to the GitHub release, which must be neither a draft nor a pre-release, and use a plain `X.Y.Z` version.
+3. Once, open a pull request to [FriendsOfKubernetes/sextant-extensions](https://github.com/FriendsOfKubernetes/sextant-extensions) with `extensions/<id>.json`, as its [CONTRIBUTING.md](https://github.com/FriendsOfKubernetes/sextant-extensions/blob/main/CONTRIBUTING.md) describes.
+
+After the review, the catalog picks up your newest signed release automatically, once a day. Keep the key safe: an entry with a new key needs a reviewed pull request, and your users must install the extension again to trust it.
 
 ## API versions and compatibility
 
