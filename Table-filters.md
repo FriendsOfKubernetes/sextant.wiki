@@ -50,7 +50,7 @@ Text comparisons ignore case. "Does not equal", "does not contain" and **Everyth
 
 Filters are saved in the settings for each cluster and each table, so a table comes back filtered after you switch tables or restart Sextant. If the settings cannot be written, the filters still apply in this session and the table says so, with **Try saving again**.
 
-[Saved views](Views-and-workspaces) keep the table's filters; opening a view saved before 0.25.2 clears the filters of that table. The settings export (version 4) carries the views' filters and each cluster's table filters; see [Views and workspaces](Views-and-workspaces#export-and-import).
+[Saved views](Views-and-workspaces) keep the table's filters; opening a view saved before 0.25.2 clears the filters of that table. The settings export (version 4) carries the views' filters and each cluster's table filters; an import puts the file's tables over the same tables of the very same cluster (same kubeconfig file and context) and leaves your other tables alone. See [Views and workspaces](Views-and-workspaces#export-and-import).
 
 ## What they work on
 
@@ -58,11 +58,14 @@ Filters are saved in the settings for each cluster and each table, so a table co
 - A hidden column keeps filtering. When a column is not there any more (a CRD without that printer column, say), its quick conditions are paused and say so, and an advanced expression that uses it is paused as a whole rather than changed.
 - Filters work on the objects Sextant has loaded: they send no selector to the cluster. On a list that stops at the table limit ([Large clusters](Large-clusters)), the table says that filters apply to the loaded part. The selection, its actions and the row count use only the rows the filters keep.
 
-## Known limitations
+## Since 0.25.3
 
-A review after the merge found rough edges, tracked in [#294](https://github.com/FriendsOfKubernetes/sextant/issues/294). The ones you may meet:
+The rough edges found in review ([#294](https://github.com/FriendsOfKubernetes/sextant/issues/294)) are fixed:
 
-- A CPU or memory condition shows no rows while the metrics are loading or cannot be read.
-- "Greater than" and "less than" on a text column (a label, an annotation) match nothing.
-- An age picked in **Values** stops matching within a minute; use an age **condition** instead.
-- Some date columns of the ecosystem views (OLM, Argo Workflows, CloudNativePG, KubeRay, …) are compared as raw values, not as ages.
+- A CPU or memory condition never empties the table while the metrics load or fail: it uses the last values Sextant had, and before the first answer its chip shows as paused ("The values of … are not available right now").
+- "Greater than" and "less than" work on text that is a number, such as a label `replicas=3`.
+- Ages are filtered with conditions only ("older than 2 hours"); the date columns of OLM, Argo Workflows, CloudNativePG, KubeRay, External Secrets, OpenShift, storage and k3s are ages too.
+- The filter popup keeps the keyboard inside it and never covers a dialog; a second press of **Filters** closes it.
+- A [custom column](Custom-columns) on a field that holds secret material (a BuildConfig's webhook secrets, a k3s or RKE2 node's arguments) cannot be added, so such values never end up in a filter.
+
+A Controlled By condition compares the owner's kind (Job, ReplicaSet), as its value list shows, not its name.

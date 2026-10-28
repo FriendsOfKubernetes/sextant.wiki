@@ -55,7 +55,7 @@ The **Columns** menu lists the custom columns under **Custom columns**, each wit
 
 ## Secrets
 
-Secret values never appear in a column. On the Secret kind, a path that starts with `data` or `stringData` is refused with a message saying why — in the dialog, when importing a file (the column, or a view carrying it, is left out) and when reading a hand-edited `settings.json`. Even another path could not reach a value: Sextant's tables hold Secrets with their values already removed.
+Secret values never appear in a column. On the Secret kind, a path that starts with `data` or `stringData` is refused with a message saying why — in the dialog, when importing a file (the column, or a view carrying it, is left out) and when reading a hand-edited `settings.json`. Even another path could not reach a value: Sextant's tables hold Secrets with their values already removed. Since 0.25.3 the same goes for the fields where other kinds keep secrets — a Route's TLS key, a BuildConfig's webhook secrets, a HelmChart's values, an InstallPlan's manifests, a k3s or RKE2 node's argument annotations: a column on them (or on a field that holds them, such as a BuildConfig's `.spec.triggers`) is refused in the dialog and when importing, so their values never reach a [table filter](Table-filters), `settings.json` or an export.
 
 ## Limits
 
