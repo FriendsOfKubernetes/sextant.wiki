@@ -60,11 +60,11 @@ On a big cluster (hundreds of CRDs, thousands of pods) the first discovery takes
 
 ## Cloud clusters
 
-**"aws is not installed" (or `gcloud`, `az`) in the From cloud tab.**
+**"aws is not installed" (or `gcloud`, `az`, `yc`) in the From cloud tab.**
 Sextant looks for the tool in the `PATH` of the program itself, which for a program started from a launcher or the Dock can be shorter than your terminal's. Install the tool (**Installation guide** links to the vendor's page) or start Sextant from a terminal. A tool installed while Sextant is running is found the next time you open the tab or press **Find clusters**.
 
 **"… is not signed in, or the sign-in expired", with a command.**
-Sextant does not sign in for you. Run the command shown (**Copy command**, or **Open terminal**, which opens a local terminal tab in the dock with the command typed and waits for you to press Enter): `aws sso login --profile <profile>` (`aws configure --profile <profile>` for a profile with access keys), `gcloud auth login` or `az login`. Then press **Find clusters** again. The same command and buttons appear under "Cannot connect to <name>" when an already added cloud cluster fails with "The cluster did not accept the credentials (401)" or "The authentication plugin from the kubeconfig is missing or failed" because its sign-in expired; after signing in, press **Reconnect**. An SSO session usually lasts a few hours, so expect this after a night.
+Sextant does not sign in for you. Run the command shown (**Copy command**, or **Open terminal**, which opens a local terminal tab in the dock with the command typed and waits for you to press Enter): `aws sso login --profile <profile>` (`aws configure --profile <profile>` for a profile with access keys), `gcloud auth login`, `az login` or `yc init --profile <profile>`. Then press **Find clusters** again. The same command and buttons appear under "Cannot connect to <name>" when an already added cloud cluster fails with "The cluster did not accept the credentials (401)" or "The authentication plugin from the kubeconfig is missing or failed" because its sign-in expired; after signing in, press **Reconnect**. An SSO session usually lasts a few hours, so expect this after a night.
 
 **"The sign-in plugin for gcloud is not installed" (or for `az`).**
 GKE needs `gke-gcloud-auth-plugin` and AKS needs `kubelogin`; the tab shows the command to install them (`gcloud components install gke-gcloud-auth-plugin`, `az aks install-cli`). You can add the clusters without the plugin, but connecting fails with "The authentication plugin from the kubeconfig is missing or failed" until it is installed and is in the `PATH` Sextant sees.
@@ -74,6 +74,15 @@ EKS clusters are searched per region. Tick the regions the clusters live in (onl
 
 **An AKS cluster is found but will not connect.**
 Sextant signs in to AKS with the token of `az login`, which works only for clusters with Microsoft Entra ID integration. Also make sure the account you are signed in with has access to the cluster (an Azure Kubernetes Service RBAC role, or a Kubernetes role binding for your Entra ID user or group).
+
+**A Yandex Cloud cluster is listed but cannot be ticked.**
+It has no API address of the kind chosen in **API address**, or `yc` gave no certificate for it. A cluster with only an internal address needs **Internal (VPN or private network)**, and this computer must be able to reach that network. Sextant never switches to the other address by itself.
+
+**Yandex Cloud says it may not list clouds or folders.**
+The profile's account has no permission to list them. That is not an expired login. Type the folder's ID into **Folder ID**, and the clusters of that folder are searched with the same profile.
+
+**A Yandex Cloud cluster connects with the wrong account.**
+Each added cluster signs in with the profile chosen when it was added, never with `yc`'s active profile or with `YC_IAM_TOKEN`. To use another profile, choose it in the From cloud tab and add the cluster again; its entry is replaced.
 
 **The cloud tool says something else.**
 Other errors of the tools are shown as they are ("`aws` failed", with the tool's own words). A tool that does not answer within 60 seconds is stopped; check your network and try again.

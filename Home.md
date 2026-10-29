@@ -9,7 +9,7 @@
 - **Clusters from your kubeconfig**: `KUBECONFIG`, `~/.kube/config`, files you add and kubeconfig text you paste; several clusters connected at once.
 - **Image files**: browse the files of a container image straight from its registry, from a pod's container or a typed reference — no exec, no pull on a node, no local Docker; HTTPS only, credentials kept in the backend, every layer verified.
 - **Kubeconfig management**: rename a context, set its default namespace, duplicate it for another namespace, delete it, or merge files — always previewed, with a backup and an atomic write, and only in files you allow (`~/.kube/config` is untouched until you do); a warning before a client certificate or token expires, and a check of every kubeconfig you add; **View kubeconfig…** shows a context with its credentials hidden and copies it, with the credentials only after a system dialog confirms.
-- **Cloud clusters**: find your Amazon EKS, Google GKE and Azure AKS clusters through the `aws`, `gcloud` and `az` you already use, and add them in a few clicks.
+- **Cloud clusters**: find your Amazon EKS, Google GKE, Azure AKS and Yandex Cloud clusters through the `aws`, `gcloud`, `az` and `yc` you already use, and add them in a few clicks.
 - **Every resource in live tables**: workloads, config, network, storage, namespaces, events, access control, nodes and custom resources, kept up to date by watches — also on very large clusters: rows show while a long list loads, label and field filters run on the API server, and each table keeps at most 20 000 objects.
 - **Accessible**: everything works from the keyboard and with screen readers, contrast is checked in both themes, motion follows your system, and the window zooms with Ctrl+= / Ctrl+-.
 - **Details and YAML**: metadata, kind-specific fields, each container's liveness, readiness and startup probes in plain words, conditions, events, links between objects, a YAML editor with conflict detection.
@@ -60,7 +60,7 @@
 | Page | What is in it |
 |---|---|
 | [Installation](Installation) | Installers for Linux (x86_64 and arm64: AppImage, deb, rpm), macOS and Windows, package managers (coming soon), unsigned installers, optional tools, which installs update themselves |
-| [Getting started](Getting-started) | Where Sextant finds clusters, adding a kubeconfig (and the check before adding) or cloud clusters (EKS, GKE, AKS), connecting, the layout |
+| [Getting started](Getting-started) | Where Sextant finds clusters, adding a kubeconfig (and the check before adding) or cloud clusters (EKS, GKE, AKS, Yandex Cloud), connecting, the layout |
 | [Views and workspaces](Views-and-workspaces) | Saved views, favourites (pins), workspaces, export and import, **what is never exported** |
 | [Custom columns](Custom-columns) | Columns from labels, annotations and field paths: adding and removing them, the path syntax, saved views and export, Secrets, limits |
 | [Table filters](Table-filters) | Filtering a table by its columns: values, conditions, advanced AND/OR groups, clearing, how they are saved, what they work on, known limitations |

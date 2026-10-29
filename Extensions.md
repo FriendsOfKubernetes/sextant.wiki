@@ -127,7 +127,7 @@ The consent window shows the extension's name, description, **Author**, **Versio
 
 **What it may do** has two parts.
 
-**Clusters**: **All clusters** (every cluster Sextant knows, now and later), or **Only the clusters named …**. Clusters are named by their **kubeconfig context name**. A name covers **every context with that name, from every kubeconfig source** you have (your `KUBECONFIG`, `~/.kube/config`, added files, pasted kubeconfigs and [cloud clusters](Getting-started#cloud-clusters-eks-gke-aks)). If two of your sources have a context called `staging`, an extension allowed `staging` can reach both.
+**Clusters**: **All clusters** (every cluster Sextant knows, now and later), or **Only the clusters named …**. Clusters are named by their **kubeconfig context name**. A name covers **every context with that name, from every kubeconfig source** you have (your `KUBECONFIG`, `~/.kube/config`, added files, pasted kubeconfigs and [cloud clusters](Getting-started#cloud-clusters-eks-gke-aks-yandex-cloud)). If two of your sources have a context called `staging`, an extension allowed `staging` can reach both.
 
 **Access**: one line per rule, such as "Read Pod, Deployment (apps) in all namespaces" or "Modify ConfigMap in the namespace team-a". A rule has:
 

@@ -46,7 +46,7 @@ Sextant talks to the Kubernetes API itself and needs no `kubectl`. These use out
 
 - **`kubectl`** is only for you to use in Sextant's local terminal, which is already pointed at the selected cluster.
 - **[`helm`](https://helm.sh/docs/intro/install/)** is needed to install, upgrade, roll back and uninstall Helm releases and to search and install charts. Viewing releases works without it. If `helm` is not in your `PATH`, choose the binary in **Settings → Helm** (see [[Settings]]).
-- **`aws`, `gcloud` and `az`** are needed only to find and add EKS, GKE and AKS clusters (**Add cluster → From cloud**) and to sign in to them; GKE also needs `gke-gcloud-auth-plugin` and AKS needs `kubelogin`. See [Cloud clusters](Getting-started#cloud-clusters-eks-gke-aks).
+- **`aws`, `gcloud`, `az` and `yc`** are needed only to find and add EKS, GKE, AKS and Yandex Cloud clusters (**Add cluster → From cloud**) and to sign in to them; GKE also needs `gke-gcloud-auth-plugin` and AKS needs `kubelogin`. See [Cloud clusters](Getting-started#cloud-clusters-eks-gke-aks-yandex-cloud).
 
 ## Updates
 
