@@ -230,7 +230,11 @@ Both show progress (bytes, and a percentage when the size is known) and can be c
 
 ## Port forwarding
 
-**Port forward…** on a pod or service opens a dialog: choose the port to forward and a local port (a random free one, or a specific one). Active forwards are listed on the **Port Forwarding** page (under **Network**) with **Open in browser** and **Stop**, and in the details of the object. Forwards listen only on `127.0.0.1`, and they stop when you disconnect the cluster or quit Sextant. If the local port is taken, Sextant says so and offers a free one.
+**Port forward…** on a pod or service opens a dialog: choose the port to forward and a local port (a random free one, or a specific one). If the local port is taken, Sextant says so and offers a free one. The dialog also lists the forwards already running to that object and port, so you can reuse one instead of starting another. Once a forward runs, the dialog offers **Open in browser**, **Copy address** and **Stop**; closing the dialog leaves the forward running. The object's details show the same buttons for each of its forwards.
+
+The **Port Forwarding** page (under **Network**) lists the open cluster's forwards in every namespace, whatever the namespace filter of the tables says. Each row shows the object, its namespace, local → remote port, status, who started it (you, an AI agent, or Sextant itself — for example a virtual cluster's connection) and the error of a failed one. Search by name, namespace, port, source or error text, and narrow the list to active or failed forwards. Select several rows and **Stop selected** to stop them after a confirmation that lists each one. A failed forward has **Retry** (the same object and ports; if it still fails, the dialog opens with the error and lets you pick another local port) and **Remove**. Forwards Sextant opened for itself cannot be selected; stopping one asks first, and stopping a virtual cluster's forward disconnects that virtual cluster.
+
+Forwards listen only on `127.0.0.1`, and they stop when you disconnect the cluster or quit Sextant.
 
 ## Metrics
 
