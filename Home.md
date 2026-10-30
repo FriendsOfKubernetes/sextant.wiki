@@ -53,7 +53,7 @@
 - **An MCP server for AI agents**: let Claude Code, Claude Desktop or Cursor look at your clusters, with rules you set per cluster, confirmations in the window and an activity log; read-only diagnostic tools give agents the window's own answers (problems, traffic diagnosis, connectivity, permissions, recent changes, autoscaling), only from what the agent may read.
 - **A tray icon**: keep Sextant running in the tray when you close the window (an option), and an **About Sextant** window with the version and a button that copies version info for bug reports.
 - **In your language**: English, Russian, Ukrainian, German, French, Spanish, Portuguese (Brazil), Italian, Polish, Turkish, Chinese (Simplified and Traditional), Japanese and Korean, following your system by default; Kubernetes terms stay in English.
-- **Extensions**: add your own pages, details sections, actions, table columns and dock buttons, for your custom resources and processes; each extension runs isolated and reaches a cluster only with the permissions you agree to.
+- **Extensions**: add your own pages, details sections, actions, table columns, dock buttons, problem rules and metric charts, for your custom resources and processes; each extension runs isolated and reaches a cluster only with the permissions you agree to. The catalog also has Sextant's own extensions, such as Rook Ceph.
 
 ## Pages
 
@@ -97,8 +97,8 @@
 | [Gateway API](Gateway-API) | Gateways, routes and policies, explained problems, topology, the request check and the hostname map |
 | [Installing Flux and Argo CD](Installing-Flux-and-Argo-CD) | Installing them into a cluster from the app: sources and checks, rights, the preview, progress, partial installs, removing them by hand |
 | [MCP server](MCP-server) | Connecting AI agents: setup, per-cluster permissions, confirmations, the tool list, dry runs, the read-only diagnostic tools, security |
-| [Extensions](Extensions) | Installing extensions from a file, a GitHub release or a folder; permissions and consent, confirmations, the activity log, security |
-| [Writing extensions](Writing-extensions) | For authors: the SDK and template, the manifest, contributions, the API, packaging and publishing, two examples |
+| [Extensions](Extensions) | Installing extensions from the catalog, a file, a GitHub release or a folder; permissions and consent, problem rules and metric queries, confirmations, the activity log, security |
+| [Writing extensions](Writing-extensions) | For authors: the SDK and template, the manifest, contributions, problem rules, metric queries, translations, the API, packaging and publishing, examples and Rook Ceph |
 | [Large clusters](Large-clusters) | How Sextant stays responsive with tens of thousands of objects: lists in parts, limits, server-side filters, measurements |
 | [Accessibility](Accessibility) | Keyboard shortcuts, tables, dialogs, the dock and the terminal (Ctrl+Shift+E), screen readers, contrast, reduced motion, zoom |
 | [Settings](Settings) | Application settings (including language and notifications), the timeline and Cleanup page settings, the tray icon, About Sextant, cluster settings (in tabs), where the files live |

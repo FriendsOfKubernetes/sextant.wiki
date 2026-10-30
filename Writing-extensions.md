@@ -2,11 +2,11 @@
 
 This page is for authors. An extension is a folder (or a `.sextant-ext` archive of it) with a manifest, `sextant-extension.json`, and a web page: HTML, JavaScript and CSS. The manifest says what the extension adds to Sextant and what it may do in clusters; the page runs in an isolated frame and talks to Sextant by messages. How users install and control extensions is on [Extensions](Extensions).
 
-The SDK lives in the Sextant repository, in [`sdk/`](https://github.com/FriendsOfKubernetes/sextant/tree/main/sdk): the package `@sextant/extension-sdk` (types, the client for the frame, the theme helper, a test host), the command `sextant-ext` (build, pack, check), a template and two examples. It is not published to npm; you use it from a checkout of the repository.
+The SDK lives in the Sextant repository, in [`sdk/`](https://github.com/FriendsOfKubernetes/sextant/tree/main/sdk): the package `@sextant/extension-sdk` (types, the client for the frame, the theme helper, a test host), the command `sextant-ext` (build, pack, check), a template and examples. It is not published to npm; you use it from a checkout of the repository.
 
 > **Use the SDK build.** It bundles your TypeScript and puts the scripts and styles inside the HTML page. A hand-written page may also load its own files with `<script src>` and `<link rel="stylesheet">` — only from its own package.
 
-Contents: [Quick start](#quick-start) · [The package](#the-package) · [The manifest](#the-manifest) · [Contributions](#contributions) · [Views and the context](#views-and-the-context) · [The API](#the-api) · [Watching objects](#watching-objects) · [Errors](#errors) · [Theme and language](#theme-and-language) · [Storage](#storage) · [A backend](#a-backend) · [Permissions and confirmations](#permissions-and-confirmations) · [Development mode and debugging](#development-mode-and-debugging) · [Testing](#testing) · [Packaging and publishing](#packaging-and-publishing) · [Publishing to the catalog](#publishing-to-the-catalog) · [API versions](#api-versions-and-compatibility) · [The wire protocol](#the-wire-protocol) · [Example: hello-page](#example-hello-page) · [Example: crd-view](#example-crd-view)
+Contents: [Quick start](#quick-start) · [The package](#the-package) · [The manifest](#the-manifest) · [Contributions](#contributions) · [Translations](#translations) · [Views and the context](#views-and-the-context) · [The API](#the-api) · [Watching objects](#watching-objects) · [Errors](#errors) · [Theme and language](#theme-and-language) · [Storage](#storage) · [A backend](#a-backend) · [Permissions and confirmations](#permissions-and-confirmations) · [Development mode and debugging](#development-mode-and-debugging) · [Testing](#testing) · [Packaging and publishing](#packaging-and-publishing) · [Publishing to the catalog](#publishing-to-the-catalog) · [API versions](#api-versions-and-compatibility) · [The wire protocol](#the-wire-protocol) · [Example: hello-page](#example-hello-page) · [Example: crd-view](#example-crd-view) · [A full extension: Rook Ceph](#a-full-extension-rook-ceph)
 
 ## Quick start
 
@@ -119,11 +119,12 @@ Check a manifest without installing it: `node sdk/scripts/cli.mjs check <folder 
 | `version` | yes | A [semantic version](https://semver.org): `1.2.0`, `1.2.0-beta.1`, `1.2.0+build.5` (up to 64 characters). |
 | `description` | yes | Up to 500 characters (may be empty). |
 | `author` | yes | 1–100 characters, not only spaces. |
-| `sextantApi` | yes | The major version of the extension API: `1`. |
+| `sextantApi` | yes | The major version of the extension API: `1`, or `2` for [problem rules](#problems), [metric queries](#metricqueries) and [translations](#translations) (since Sextant 0.28). |
 | `entry` | yes | The HTML file (`.html` or `.htm`) every view opens, relative to the package root, such as `index.html` or `app/index.html`; up to 255 characters; no part may start with `.` or be `node_modules`. Must be in the package. |
 | `icon` | no | A name of Sextant's icon set (letters, digits and `-`, starting with a letter, up to 40), such as `customResource`, `pod`, `deployment`, `workloads`, `config`, `network`, `storage`, `overview`, `scale`, `logs`. The names are those of [`src/components/icons.tsx`](https://github.com/FriendsOfKubernetes/sextant/blob/main/src/components/icons.tsx); an unknown name shows the default icon. |
 | `permissions` | yes | What the extension may do in clusters, see below. |
 | `contributes` | yes | What it adds, see [Contributions](#contributions); may be `{}`. |
+| `translations` | no | Its texts in other languages, see [Translations](#translations). |
 
 Sextant fills what may be left out: contribution lists default to empty, `confirm` of a rule to `true`, `danger` and `multiple` of an action to `false`.
 
@@ -253,6 +254,154 @@ A section of the extension in **Settings → Extensions**, under its row (view `
 
 `clusterId` in its context is the cluster shown in the window, or `null`.
 
+### problems
+
+Rules that put problems of the extension's kinds on the **Problems** page, into the sidebar counter and into notifications (since Sextant 0.28, `sextantApi: 2`). Sextant evaluates them itself, on the watches it keeps anyway: no code of the extension runs for them, in a frame or a backend. Up to 20 rules over at most 10 kinds.
+
+```json
+"problems": [
+  {
+    "id": "health-error",
+    "title": "Ceph health error",
+    "kind": { "group": "ceph.rook.io", "kind": "CephCluster" },
+    "when": { "type": "equals", "path": ".status.ceph.health", "value": "HEALTH_ERR" },
+    "since": ".status.ceph.lastChanged",
+    "graceMinutes": 0,
+    "message": "Ceph reports {{.status.ceph.health}}: {{.status.message}}"
+  }
+]
+```
+
+| Field | Required | |
+|---|---|---|
+| `id` | yes | Unique among the rules. |
+| `title` | yes | Shown as the problem's reason; unique among the rules. |
+| `kind` | yes | One kind, `group` (`""` for the core group) and `kind`, no version. |
+| `when` | yes | The condition, below. |
+| `since` | no | A field holding an RFC 3339 time: when the state began. Without it, a `condition` gives its `lastTransitionTime`, otherwise the problem counts from when Sextant first saw it. |
+| `graceMinutes` | no | The problem counts only this long after it began, 0–1440. Default `0`. |
+| `notify` | no | `false` lists the problem without a notification. Default `true`. |
+| `message` | yes | Up to 300 characters with at most 5 placeholders `{{<path>}}`, each replaced by the string, number or boolean at that path (clipped to 100 characters; anything else shows nothing). URIs in it lose their credentials, query and fragment. |
+
+**Conditions**, by `type`:
+
+| `type` | Holds when |
+|---|---|
+| `equals` (`path`, `value`) | the value at `path` is `value`: a string, number or boolean, compared by type (`"3"` is not `3`) |
+| `in` (`path`, `values`) | the value is one of up to 20 `values` |
+| `exists` / `absent` (`path`) | the path holds a value / holds nothing or `null` |
+| `condition` (`conditionType`, `status`, optional `reason`) | an entry of `.status.conditions` of that type has `status` (`True`, `False`, `Unknown`) and `reason` |
+| `above` / `below` (`path`, `value`) | the value is a number (or text that reads as one) above / below `value` |
+| `olderThan` (`path`, `minutes`) | the time at `path` is more than `minutes` ago; the problem counts from that moment |
+| `all` / `any` (`of`) | all / any of up to 10 conditions; nested at most 3 deep, 20 conditions per rule |
+
+**Paths** are field paths, not JSONPath: `.status.phase`, `.status.items[0].name`, `.metadata.labels["app.kubernetes.io/name"]`. They have no wildcards or filters. A path is refused when the manifest is read if it points into a Secret's `data` or `stringData`, or to secret material another kind carries inline (an OpenShift Route's `spec.tls.key`, a k3s HelmChart's values, …). This applies in `when`, `since` and placeholders alike.
+
+**Where they run.** On the install (and update) screen the user sees which kinds the rules judge and agrees to them; an update that judges another kind asks again. A rule runs only in clusters and namespaces where the extension's permissions allow `read` on its kind; a cluster-scoped kind runs only where it may be read in all namespaces. The problems form a category of their own, named after the extension, after Sextant's categories on the Problems page; the user can turn its notifications off in **Settings → Notifications**. AI agents never receive extension problems. Disabling or removing the extension removes them at once.
+
+### metricQueries
+
+Prometheus-compatible queries the extension may run by id with [`metrics.query`](#metricsquery) (since Sextant 0.28, `sextantApi: 2`). The extension never sends PromQL. The queries are fixed in the manifest, signed with the package and shown word for word on the install screen; a call names a query and gives a value for each of its parameters. Up to 20 queries.
+
+```json
+"metricQueries": [
+  {
+    "id": "write-rate",
+    "title": "OSD write rate",
+    "query": "sum by (ceph_daemon) (rate(ceph_osd_op_w_in_bytes{namespace=\"{{namespace}}\"}[{{window}}]))",
+    "params": [
+      { "name": "namespace", "type": "namespace" },
+      { "name": "window", "type": "duration" }
+    ],
+    "range": { "maxHours": 24 }
+  }
+]
+```
+
+| Field | Required | |
+|---|---|---|
+| `id` | yes | Unique among the queries; what `metrics.query` names. |
+| `title` | yes | What it reads; shown on the install screen. |
+| `query` | yes | PromQL, up to 2000 characters, with `{{name}}` placeholders of `params` (no spaces inside the braces); no `#` comments. |
+| `params` | no | Up to 5 `{name, type}`; every parameter is used in the query. |
+| `range` | no | `{maxHours}`, 1–168: the query may also run over a range of up to that many hours back. Without it, instant queries only. |
+
+**Parameter types.** Sextant checks every value and puts it in itself:
+
+| `type` | Value | Where in the query |
+|---|---|---|
+| `namespace` | a namespace name (DNS-1123 label) | inside a `"…"` string |
+| `name` | an object name (DNS-1123 subdomain) | inside a `"…"` string |
+| `labelValue` | up to 256 characters without control characters | inside a `"…"` string |
+| `duration` | `1m`, `2m`, `5m`, `10m`, `15m`, `30m`, `1h`, `2h`, `6h`, `12h`, `1d` or `7d` | outside strings (`[{{window}}]`) |
+
+A value inside a string is escaped there, so a quote or backslash never ends the string; after `=~` or `!~` it is matched literally (`osd.0` matches only `osd.0`). When the manifest is read, Sextant refuses:
+- a placeholder in the wrong place;
+- a placeholder in a `'…'` or `` `…` `` string;
+- a placeholder of no parameter;
+- a parameter the query does not use.
+
+**Where they run.** The user agrees to the queries on the install screen, which says that Prometheus may answer with data of any namespace — also of namespaces where the extension may not read objects. An update that adds or changes a query asks again. A query runs in the clusters the extension's `clusters` covers, against the cluster's Prometheus-compatible source: the Prometheus or VictoriaMetrics Sextant found, or the one set in the cluster's settings (**Metrics** tab). It is reached through the API server's service proxy. AI agents never get it.
+
+## Translations
+
+Sextant's interface is in 14 languages; since Sextant 0.28 (`sextantApi: 2`) an extension can be too. Its texts come in two kinds, translated in two places.
+
+**The manifest's texts** — what Sextant itself shows: the sidebar, the details panel, tables, the Problems page, notifications and the consent screen. They are translated in the manifest's `translations`:
+
+```json
+"translations": {
+  "de": { "name": "Widgets", "pages.board.title": "Widget-Übersicht", "problems.scaled-to-zero.message": "{{.metadata.name}} verlangt {{.spec.replicas}} Replikate" },
+  "pt-BR": { "pages.board.title": "Painel de widgets" }
+}
+```
+
+- A language is a tag such as `de`, `pt-BR`, `zh-CN`, `zh-TW`, `sr-Latn` or `es-419`; at most 30 languages, 300 texts each. English is the manifest itself, so `en` is not a translation.
+- The keys name texts of the manifest:
+
+  | Key | Text |
+  |---|---|
+  | `name`, `description` | The extension's name and description |
+  | `pages.<id>.title`, `pages.<id>.sectionTitle` | A page's title and its own section's header |
+  | `detailsSections.<id>.title` | A details section's or tab's title |
+  | `actions.<id>.title`, `columns.<id>.title`, `dockActions.<id>.title` | An action's, column's or dock button's title |
+  | `settings.title` | The settings section's title |
+  | `problems.<id>.title`, `problems.<id>.message` | A problem rule's title and message |
+  | `metricQueries.<id>.title` | A metric query's title (never the query) |
+  | `backend.credentials.<id>.label` | A backend credential's label |
+
+- Each translation keeps its text's limits: 80 characters for titles and labels, 500 for the description, 300 for a message. A message keeps exactly the English message's `{{…}}` placeholders, in any order, so a translation never reads a field the English one does not. Rule titles stay unique in every language.
+- Sextant shows the translation for its UI language, chosen as it chooses its own language: the exact tag, else the same language; Chinese by script, never the other one; any Portuguese gives `pt-BR`. A text that is not translated is shown in English. Ids, kinds, paths, permissions and metric queries are never translated.
+
+**The page's own texts** are translated by the page. A frame has no network, so the catalogs are bundled with it. The SDK's `createI18n` picks the catalog for `context.language`:
+
+```ts
+import { createI18n, connect } from "@sextant/extension-sdk";
+import en from "./locales/en.json";
+import de from "./locales/de.json";
+import ru from "./locales/ru.json";
+
+const sextant = await connect();
+const i18n = createI18n({ en, de, ru }, sextant.context.language);
+i18n.t("pods", { count: 3 });                         // "pods_one" / "pods_other" in English, "_few"/"_many" in Russian
+i18n.t("hello", { name: "Ceph" });                    // "Hello, {{name}}" → "Hello, Ceph"
+i18n.formatNumber(1234.5);                            // also formatDateTime, formatList
+```
+
+- A catalog maps keys to texts. A key with plural forms has one entry per CLDR category of the language (`_one`, `_few`, `_many`, `_other`, …), as Sextant's own catalogs do. `t` picks the form for a numeric `count`.
+- `{{name}}` is replaced by the value, and numbers are formatted in the language. A missing text falls back to English, then to the key.
+- `matchLanguage(tags, available)` is Sextant's own choice of language, for a page that needs it.
+- The context changes when the user switches the language (`onContextChange`, `onThemeChange`). Draw the page again in the new language.
+
+`catalogProblems(catalogs)` checks catalogs in a test, by Sextant's own rules: English's keys and no others, the same placeholders, exactly each language's plural forms, and no empty text. It returns one line per problem:
+
+```ts
+import { catalogProblems } from "@sextant/extension-sdk";
+it("has every text in every language", () => expect(catalogProblems({ en, de, ru })).toEqual([]));
+```
+
+[Rook Ceph](#a-full-extension-rook-ceph) is translated both ways into every language Sextant has.
+
 ## Views and the context
 
 One HTML page serves every view; the context tells it where it is. With the SDK it is `sextant.context` after `connect()`, and `onContextChange` follows it.
@@ -308,6 +457,7 @@ Methods, the permission each needs, and what they return:
 | `resources.delete({ref})` | `resources.delete` | Delete | nothing |
 | `logs.tail(params)` | `logs.tail` | Logs on the Pod | the log text |
 | `secret.value({namespace, name, key})` | `secret.value` | Secret values on the Secret | the decoded value |
+| `metrics.query({id, params?, range?})` | `metrics.query` | the query agreed to, the cluster | `{resultType, series, truncated}` |
 | `storage.get(key)` / `set(key, value)` / `remove(key)` | `storage.*` | nothing | the value or `null` / nothing |
 | `ui.openDetails(ref)` | `ui.openDetails` | nothing | nothing |
 | `ui.navigate(page)` | `ui.navigate` | nothing | nothing |
@@ -409,6 +559,32 @@ const password = await sextant.secret.value({ namespace: "team-a", name: "db", k
 
 One key of one Secret, decoded; needs a rule with `secretValues` covering Secrets in that namespace. Use it only when the user expects it: the consent window warns about this permission.
 
+### metrics.query
+
+```ts
+const now = await sextant.metrics.query({ id: "write-rate", params: { namespace: "rook-ceph", window: "5m" } });
+const day = await sextant.metrics.query({
+  id: "write-rate",
+  params: { namespace: "rook-ceph", window: "5m" },
+  range: { minutes: 24 * 60, step: "5m" },
+});
+for (const s of day.series) console.log(s.labels.ceph_daemon, s.points); // [[unixSeconds, value | null], …]
+```
+
+Runs one of the manifest's [metric queries](#metricqueries). Without `range` it is an instant query now. With `range` it covers the last `minutes` (up to the query's `range.maxHours`), one point every `step` (`15s`, `30s`, `1m`, `5m`, `15m`, `30m` or `1h`), at most 1500 points.
+
+The answer has:
+- `resultType`: `vector`, `matrix` or `scalar` (a scalar is one series without labels);
+- `series`: `{labels, points}`, each point `[unix seconds, value]`, with `null` for `NaN` and `±Inf`;
+- `truncated`: more than 500 series came, and the rest were left out.
+
+An answer over 8 MiB is an error. The other errors:
+- `denied`: a query the user did not agree to;
+- `invalid`: a value of the wrong type, an unknown parameter, or a range the query does not allow;
+- `notFound`: no Prometheus-compatible source (none found, or turned off).
+
+The activity log keeps the query id and the values, never the answer.
+
 ### ui
 
 ```ts
@@ -483,7 +659,7 @@ The variables: `--color-bg`, `--color-rail`, `--color-sidebar`, `--color-main`, 
 .card .hint { color: var(--color-text-muted); }
 ```
 
-Give the page a background (the base styles do: `--color-main` for a page, `--color-panel` for details, action and settings, `--color-dock` for the dock); a transparent page shows white. The UI language is `context.language` (Sextant's interface is in English for now, `en`); the extension's texts are its own.
+Give the page a background (the base styles do: `--color-main` for a page, `--color-panel` for details, action and settings, `--color-dock` for the dock); a transparent page shows white. The UI language is `context.language`, one of Sextant's 14 (such as `de` or `pt-BR`); see [Translations](#translations).
 
 ## Storage
 
@@ -522,7 +698,7 @@ Users see all of it in the consent window, and a new host or credential in an up
 
 **What a backend can do.** Its frames call it with `sextant.backend.call(method, params)` (JSON in, JSON out, 10 seconds, 1 MB each way). Inside, it has:
 
-- the extension API itself (`clusters.list`, `kinds`, `resources.*` except `watch`, `logs.tail`, `secret.value`, `storage.*`), with the extension's permissions, confirmations and activity log;
+- the extension API itself (`clusters.list`, `kinds`, `resources.*` except `watch`, `logs.tail`, `secret.value`, `metrics.query`, `storage.*`), with the extension's permissions, confirmations and activity log;
 - `credentials.get`;
 - HTTPS to the declared hosts (TypeScript's `fetch`, Rust's `wasi:http` clients);
 - a log (**Backend log** in the extension's row), where stdout and stderr go too;
@@ -615,7 +791,7 @@ it("patches the replicas", async () => {
 });
 ```
 
-`startTestHost({context, handlers})` answers each method from `handlers` (throw a `SextantError` or `{code, message}` to refuse; a method without a handler fails with `notFound`; storage, ui and watch have defaults). The host records `calls`, `watches` (with `emit(update)` to send updates), `storage`, `notices`, `closedByFrame`, `errors` and `heights`; `setContext(patch)` sends a new context. The template and the examples have tests to copy.
+`startTestHost({context, handlers})` answers each method from `handlers` (throw a `SextantError` or `{code, message}` to refuse; a method without a handler fails with `notFound`; storage, ui and watch have defaults). The host records `calls`, `watches` (with `emit(update)` to send updates), `storage`, `notices`, `closedByFrame`, `errors` and `heights`; `setContext(patch)` sends a new context. The template and the examples have tests to copy, and `catalogProblems` checks [translations](#translations).
 
 ## Packaging and publishing
 
@@ -659,7 +835,8 @@ After the review, the catalog picks up your newest signed release automatically,
 
 ## API versions and compatibility
 
-- `sextantApi` in the manifest is the major version of the extension API the extension is written for; this Sextant supports `1` and refuses to install anything else ("extension API N is not supported; this Sextant supports 1").
+- `sextantApi` in the manifest is the major version of the extension API the extension is written for. Sextant 0.28 supports `1` and `2` and refuses anything else ("extension API N is not supported; this Sextant supports 1 to 2").
+- `2` adds [problem rules](#problems), [metric queries](#metricqueries) and [translations](#translations): a manifest with any of them needs `"sextantApi": 2`, so an older Sextant refuses it with that message rather than an unknown field. Everything else works the same in `1` and `2`.
 - Every message carries `sextant: 1`, and the context has `apiVersion: 1`.
 - A method Sextant does not know fails with `invalid`, and so does a parameter it does not know; an extension that wants to use something newer can try the call and fall back.
 - The SDK in the repository speaks the API of the Sextant next to it; build your extension with the SDK of the Sextant version you target.
@@ -768,7 +945,7 @@ npm run sdk:build -- sdk/examples/hello-page    # → sdk/examples/hello-page/di
 
 ## Example: crd-view
 
-[`sdk/examples/crd-view`](https://github.com/FriendsOfKubernetes/sextant/tree/main/sdk/examples/crd-view) ("Widgets") works with the `Widget` custom resource of the test cluster (`demo.sextant.dev/v1`, the object `demo-widget` in `sextant-demo`, created by `scripts/test-cluster.sh up`). It has no page; it adds a column, a details section, an action and a settings section, all served by one `index.html` that switches on `context.view` (`src/main.ts`).
+[`sdk/examples/crd-view`](https://github.com/FriendsOfKubernetes/sextant/tree/main/sdk/examples/crd-view) ("Widgets") works with the `Widget` custom resource of the test cluster (`demo.sextant.dev/v1`, the object `demo-widget` in `sextant-demo`, created by `scripts/test-cluster.sh up`). It has no page; it adds a column, a details section, an action, a settings section and a problem rule, its views served by one `index.html` that switches on `context.view` (`src/main.ts`).
 
 ```json
 "permissions": {
@@ -782,9 +959,17 @@ npm run sdk:build -- sdk/examples/hello-page    # → sdk/examples/hello-page/di
   "columns": [{ "kind": { "group": "demo.sextant.dev", "kind": "Widget" }, "id": "generation", "title": "Generation", "jsonPath": ".metadata.generation", "after": "Replicas" }],
   "detailsSections": [{ "id": "summary", "title": "Widget summary", "kinds": [{ "group": "demo.sextant.dev", "kind": "Widget" }], "placement": "section" }],
   "actions": [{ "id": "scale", "title": "Scale widget", "icon": "scale", "kinds": [{ "group": "demo.sextant.dev", "kind": "Widget" }] }],
-  "settings": { "title": "Widgets" }
+  "settings": { "title": "Widgets" },
+  "problems": [{
+    "id": "scaled-to-zero", "title": "Widget scaled to zero",
+    "kind": { "group": "demo.sextant.dev", "kind": "Widget" },
+    "when": { "type": "below", "path": ".spec.replicas", "value": 1 },
+    "graceMinutes": 2, "message": "{{.metadata.name}} asks for {{.spec.replicas}} replicas"
+  }]
 }
 ```
+
+It sets `"sextantApi": 2` for the problem rule.
 
 - **Column** "Generation": `.metadata.generation`, after the CRD's own "Replicas" column. No code.
 - **Details section** (`src/summary.ts`): reads the widget with `resources.get({ref: context.selection[0]})` and shows its size, replicas and generation; it reads again whenever `context.resourceVersion` changes, so it follows edits made anywhere.
@@ -794,5 +979,30 @@ npm run sdk:build -- sdk/examples/hello-page    # → sdk/examples/hello-page/di
 
   On **Allow** the page calls `ui.notify("Scaled demo-widget to 3 replicas")` and `ui.close()`; on **Deny** the `denied` error is shown in the window, which stays open.
 - **Settings section** (`src/settings.ts`): the step and maximum of the action, saved with `storage.set("scale", …)` and reset with `storage.remove("scale")`.
+- **Problem rule** "Widget scaled to zero": a widget asking for fewer than one replica for 2 minutes is on the Problems page, in a category named after the extension. No code.
 
 `src/widgets.test.ts` tests every view with the test host. Build it with `npm run sdk:build -- sdk/examples/crd-view`.
+
+## A full extension: Rook Ceph
+
+[`extensions/rook-ceph`](https://github.com/FriendsOfKubernetes/sextant/tree/main/extensions/rook-ceph) (id `sextant.rook-ceph`) is one of Sextant's own extensions, installed from the catalog. It is written only with what any extension gets ([ADR-0139](https://github.com/FriendsOfKubernetes/sextant/blob/main/docs/adr/0139-rook-ceph-is-a-first-party-extension-built-only-on-the-public-extension-api.md)): read permissions, watches, gets and lists, problem rules, metric queries, `ui.openDetails` and translations. It is a worked example of an operator view.
+
+- **Kinds only where served.** `kinds()` says which Rook kinds the cluster serves. A watch opens only for those, so a cluster without Rook shows "Rook is not installed here", with no failed watches.
+- **The operator's own words.** Status fields are read by the names in Rook's `types.go`. Pods are matched by Rook's labels (`app` with `rook_cluster`, `ceph-osd-id`) and by ceph-csi-operator's names. StorageClasses are matched to pools and filesystems by the parameters of Rook's examples (`clusterID`, `pool`, `fsName`, `objectStoreName`). Each of these is cited in the code.
+- **A page, a section, two tabs.**
+  - a page in Storage covering every CephCluster;
+  - on a CephCluster, a "Ceph status" section and the "Daemons" and "Metrics" tabs;
+  - on pools, filesystems and object stores, a "Storage classes and claims" section.
+
+  One `index.html` serves them all and switches on `context.view` and `context.contribution` (`src/main.ts`).
+- **Problems as rules.** The rules cover:
+  - HEALTH_ERR and phase `Failure`, at once;
+  - HEALTH_WARN after 15 minutes;
+  - a status Rook has not refreshed for 15 minutes (`olderThan` on `.status.ceph.lastChecked`);
+  - pools, filesystems and object stores not ready, or without a status, for 10 minutes.
+
+  A test keeps the views' "Stale" mark at the same 15 minutes.
+- **Charts from fixed queries.** `metrics.query` reads health, raw capacity, OSDs and placement groups for the cluster's namespace. Each query takes the largest value per daemon or pool first, so a second scrape counts once. `fixtures/queries.promtool.json` runs them in `promtool` over synthetic series. The tab says when there is no source or no Ceph series.
+- **Every language.** The manifest's `translations` and `src/locales/<lang>.json` cover all 14 of Sextant's languages, through `createI18n`; the page starts over when the language changes. `src/locales.test.ts` runs `catalogProblems` and checks that every key the code asks for exists. Ceph's OSD and PG state names stay English, as `ceph status` shows them.
+- **Fixtures checked against the CRDs.** `fixtures/dry-run.mjs` creates the fixtures on a test cluster and sends their status as a server-side dry run. It also walks every field against the CRD's schema: Rook's statuses keep unknown fields, so the API server alone would not catch a misspelt one.
+- **Released from the catalog repository.** The catalog repository's **Release a Sextant extension** workflow builds it at a Sextant commit, signs it with the key of Sextant's own extensions and publishes the release that its catalog entry points to.

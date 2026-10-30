@@ -30,6 +30,7 @@ An extension declares what it adds in its manifest; Sextant draws the menu items
 | **Table columns** | A column in the table of a kind, read from the object by a JSONPath (like the columns of a CRD); no extension code runs for it. |
 | **Dock buttons** | A button in the dock bar that opens a dock tab with the extension's content. |
 | **A settings section** | Under the extension's row in **Settings → Extensions**. |
+| **Problem rules** | Problems of the kinds it names on the cluster's **Problems** page, in the sidebar counter and in notifications, in a category named after the extension. Sextant evaluates the rules itself; no extension code runs for them (since 0.28). |
 
 ![A column, a details section and an action added by the "Widgets" example](images/extension-details-section.png)
 
@@ -40,6 +41,7 @@ Through Sextant, an extension can:
 - apply YAML, patch and delete objects;
 - read the last lines of a pod's log;
 - read one value of one Secret, only with the **Secret values** permission;
+- run the Prometheus-compatible queries written in its manifest, which you agreed to word for word, against the cluster's Prometheus or VictoriaMetrics (since 0.28);
 - open the details of an object, open a page, show a short notice;
 - keep up to 1 MB of its own data on your computer;
 - with a [backend](#backends), call the hosts you agreed to over HTTPS, with credentials you entered in Sextant.
@@ -50,8 +52,11 @@ An extension **cannot**:
 - reach your kubeconfig, tokens, Sextant's settings or any file on your disk, or any network host you did not agree to;
 - run commands in containers, open shells or port forwards, or use Helm;
 - change or delete the pods behind a [node shell](Using-Sextant#shell-on-a-node), whatever its permissions;
-- add tools to the [MCP server](MCP-server);
+- add tools to the [MCP server](MCP-server), or give AI agents its problems or metrics;
+- send a query of its own to Prometheus: it can only name one of the queries in its manifest and give its values;
 - do anything in a cluster you did not allow it, or anything at all while it is disabled.
+
+**Languages.** An extension's names, titles and problem messages are shown in Sextant's language when the extension translates them, otherwise in English. Its own pages follow the language too, if the extension supports it. Sextant's own extensions, such as Rook Ceph, speak every language Sextant has.
 
 ## Install an extension
 
@@ -115,6 +120,8 @@ What it does not promise: that the code is safe. Nobody audits every release. Wh
 
 **Updates.** An extension installed from the catalog shows **Update to X** in its row when the catalog lists a newer version. Updates are never installed by themselves, and the consent window says whether the new version asks for more. The publisher's key and repository are remembered at install: if the catalog later names another key or repository, updates are refused until you remove the extension and install it again, so a changed key is always your decision.
 
+**Sextant's own extensions.** Some extensions in the catalog are made by Sextant itself: optional views of particular operators and tools, which are kept out of Sextant's core. The first is **Rook Ceph** (`sextant.rook-ceph`): Ceph's health and its checks in plain words, capacity, versions, the daemons and CSI drivers, the storage classes and claims on each pool, filesystem and object store, charts from the Ceph mgr's metrics, and problems when Ceph is unhealthy or its status goes stale. It only reads. Its author is "Sextant", and its releases are signed with the key of Sextant's own extensions.
+
 **Withdrawn** extensions are no longer offered; one you have installed shows the reason in its row. Sextant never disables or removes it by itself.
 
 **Privacy.** Sextant reads the catalog's list from GitHub only when you open the Catalog tab, or Settings → Extensions while an extension from the catalog is installed, and at most once an hour (**Refresh** asks again). Turn off **Use the extension catalog** and Sextant asks nothing.
@@ -155,6 +162,10 @@ How rules work, exactly as for AI agents:
 **Secret values.** When an extension asks for Secret values, the window shows a warning box "Reads the values of Secrets" and the rule says "Can read the values of Secrets …" in the warning colour. Without that permission an extension still sees Secrets (names, keys, labels) but every value is empty, whatever else it may do. Allow it only if you trust the author.
 
 **Install** grants **exactly** what the manifest asks for; there is no partial consent. If you do not agree with something, press **Cancel**: nothing is installed. Sextant decides every call against what you agreed to, never against the manifest, and an extension cannot change what it was granted: the list of extensions and their permissions in `settings.json` is written only by Sextant itself, when you install, consent, enable or remove.
+
+**Problem rules.** When an extension has problem rules, the window lists the kinds they judge. A rule runs only in the clusters and namespaces where the extension may read its kind. An update whose rules judge another kind asks again.
+
+**Metric queries.** When an extension has metric queries, the window lists each one with its title and the query word for word. Agree only if you are fine with what they read: a Prometheus-compatible source may answer with series of any namespace, including namespaces where the extension may not read objects. An update that adds or changes a query asks again. The activity log records each query's id and values, never its answer.
 
 **Permissions** in the extension's row shows what you allowed (and, for a paused extension, what it asks for now).
 
@@ -286,6 +297,9 @@ When the manifest in a development folder starts asking for more than you allowe
 | Backend calls at once | 4 per extension |
 | One HTTPS request of a backend | 30 seconds, 8 MB of answer |
 | Catalog list | read at most once an hour (unless you Refresh), 2 MB |
+| Problem rules | 20 per extension, on at most 10 kinds |
+| Metric queries | 20 per extension; an answer of at most 500 series, 1500 points per series and 8 MB; ranges up to 7 days |
+| Translations | 30 languages of 300 texts each |
 
 ## Where the files are
 
