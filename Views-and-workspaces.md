@@ -46,6 +46,8 @@ A **workspace** is a named set of clusters, such as "prod" or "staging". The wor
 - choosing a workspace shows only its clusters in the rail (the cluster you have open stays visible), and the command palette offers only their views and pins;
 - **Manage workspaces…** creates, edits and deletes them.
 
+**Workspaces of kubeconfig folders.** For a [kubeconfig folder](Getting-started#adding-clusters) with **Show its subfolders as workspaces** ticked, every subfolder is a workspace of the clusters of its files, named after the subfolder (since 0.29). Such workspaces follow the folder: a file added to the subfolder adds its clusters, a removed one removes them. They are listed apart in **Manage workspaces…**, marked with the folder, and cannot be edited or deleted there, only used; a workspace of your own with the same name stays as it is. They are never exported.
+
 **Switching a workspace never connects or disconnects a cluster.** Clusters outside the workspace keep their connections, port forwards and shells; they are only hidden from the rail.
 
 ## Managing them

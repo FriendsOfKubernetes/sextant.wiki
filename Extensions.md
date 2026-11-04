@@ -30,7 +30,8 @@ An extension declares what it adds in its manifest; Sextant draws the menu items
 | **Table columns** | A column in the table of a kind, read from the object by a JSONPath (like the columns of a CRD); no extension code runs for it. |
 | **Dock buttons** | A button in the dock bar that opens a dock tab with the extension's content. |
 | **A settings section** | Under the extension's row in **Settings → Extensions**. |
-| **Problem rules** | Problems of the kinds it names on the cluster's **Problems** page, in the sidebar counter and in notifications, in a category named after the extension. Sextant evaluates the rules itself; no extension code runs for them (since 0.28). |
+| **Problem rules** | Problems of the kinds it names on the cluster's **Problems** page, in the sidebar counter and in notifications, in a category named after the extension. Sextant evaluates the rules itself; no extension code runs for them (since 0.28). Since 0.29 a rule can also say that an object it names is not there, leave a problem to the object's owner, or judge only the newest of a series. |
+| **Section counters** | A counter on a sidebar section of the extension's own: how many objects have a problem of its rules, counted by Sextant (since 0.29). Never on Sextant's own sections. |
 
 ![A column, a details section and an action added by the "Widgets" example](images/extension-details-section.png)
 
@@ -42,6 +43,7 @@ Through Sextant, an extension can:
 - read the last lines of a pod's log;
 - read one value of one Secret, only with the **Secret values** permission;
 - run the Prometheus-compatible queries written in its manifest, which you agreed to word for word, against the cluster's Prometheus or VictoriaMetrics (since 0.28);
+- run the commands written in its manifest, which you agreed to word for word, in a container its labels name, with only values of the types the manifest gives; a command that changes something asks you every time it runs (since 0.29);
 - open the details of an object, open a page, show a short notice;
 - keep up to 1 MB of its own data on your computer;
 - with a [backend](#backends), call the hosts you agreed to over HTTPS, with credentials you entered in Sextant.
@@ -50,9 +52,9 @@ An extension **cannot**:
 
 - run native code or programs: a [backend](#backends) is WebAssembly in a sandbox, with no files, no environment and no sockets;
 - reach your kubeconfig, tokens, Sextant's settings or any file on your disk, or any network host you did not agree to;
-- run commands in containers, open shells or port forwards, or use Helm;
+- run a command in a container that is not in its manifest, or words of its own; open shells or port forwards, or use Helm;
 - change or delete the pods behind a [node shell](Using-Sextant#shell-on-a-node), whatever its permissions;
-- add tools to the [MCP server](MCP-server), or give AI agents its problems or metrics;
+- add tools to the [MCP server](MCP-server), or give AI agents its metrics or its commands; its problems reach AI agents only when you turn that on for it in **Settings → AI agents (MCP)** (since 0.29);
 - send a query of its own to Prometheus: it can only name one of the queries in its manifest and give its values;
 - do anything in a cluster you did not allow it, or anything at all while it is disabled.
 
@@ -118,9 +120,9 @@ What the catalog promises:
 
 What it does not promise: that the code is safe. Nobody audits every release. What an extension can do is still only what you allow in the consent window.
 
-**Updates.** An extension installed from the catalog shows **Update to X** in its row when the catalog lists a newer version. Updates are never installed by themselves, and the consent window says whether the new version asks for more. The publisher's key and repository are remembered at install: if the catalog later names another key or repository, updates are refused until you remove the extension and install it again, so a changed key is always your decision.
+**Updates.** An extension installed from the catalog shows **Update to X** in its row when the catalog lists a newer version. Updates are never installed by themselves, and the consent window says whether the new version asks for more. When the newest version needs a newer Sextant, the catalog offers the newest version yours can run and says that a newer one needs a newer Sextant (since 0.29; Sextant 0.26–0.28 only say the latter). The publisher's key and repository are remembered at install: if the catalog later names another key or repository, updates are refused until you remove the extension and install it again, so a changed key is always your decision.
 
-**Sextant's own extensions.** Some extensions in the catalog are made by Sextant itself: optional views of particular operators and tools, which are kept out of Sextant's core. The first is **Rook Ceph** (`sextant.rook-ceph`): Ceph's health and its checks in plain words, capacity, versions, the daemons and CSI drivers, the storage classes and claims on each pool, filesystem and object store, charts from the Ceph mgr's metrics, and problems when Ceph is unhealthy or its status goes stale. Since 1.1.0 it also manages Rook through Rook's own objects: Ceph upgrades, the CRUSH tree and OSDs (replace, stop, remove with Rook's purge Job), a node's CRUSH location, pool, MDS and gateway settings, new pools, filesystems, object stores and StorageClasses, muted health checks and the toolbox. Each change is shown before it is sent and confirmed in Sextant's window; it never runs a `ceph` command, and updating from 1.0.0 asks for consent again because 1.1.0 asks for more. Its author is "Sextant", and its releases are signed with the key of Sextant's own extensions.
+**Sextant's own extensions.** Some extensions in the catalog are made by Sextant itself: optional views of particular operators and tools, which are kept out of Sextant's core. The first is **Rook Ceph** (`sextant.rook-ceph`): Ceph's health and its checks in plain words, capacity, versions, the daemons and CSI drivers, the storage classes and claims on each pool, filesystem and object store, charts from the Ceph mgr's metrics, and problems when Ceph is unhealthy or its status goes stale. Since 1.1.0 it also manages Rook through Rook's own objects: Ceph upgrades, the CRUSH tree and OSDs (replace, stop, remove with Rook's purge Job), a node's CRUSH location, pool, MDS and gateway settings, new pools, filesystems, object stores and StorageClasses, muted health checks and the toolbox. Since 1.2.0 (it needs Sextant 0.29) it runs `ceph` commands of its manifest in Rook's toolbox: status, health detail, the OSD tree and usage, the cluster's OSD flags, marking OSDs out or in and reweighting them, archiving crash reports, and Ceph's own `ok-to-stop` and `safe-to-destroy` checks before an OSD is stopped or removed; it has a sidebar section of its own with a problem counter. Each change is shown before it is sent and confirmed in Sextant's window, and an update that asks for more (1.1.0, 1.2.0) asks for consent again. Its author is "Sextant", and its releases are signed with the key of Sextant's own extensions. [Its documentation](https://github.com/FriendsOfKubernetes/sextant/blob/main/extensions/rook-ceph/README.md) lists everything it adds, asks for, checks and runs.
 
 **Withdrawn** extensions are no longer offered; one you have installed shows the reason in its row. Sextant never disables or removes it by itself.
 
@@ -163,7 +165,9 @@ How rules work, exactly as for AI agents:
 
 **Install** grants **exactly** what the manifest asks for; there is no partial consent. If you do not agree with something, press **Cancel**: nothing is installed. Sextant decides every call against what you agreed to, never against the manifest, and an extension cannot change what it was granted: the list of extensions and their permissions in `settings.json` is written only by Sextant itself, when you install, consent, enable or remove.
 
-**Problem rules.** When an extension has problem rules, the window lists the kinds they judge. A rule runs only in the clusters and namespaces where the extension may read its kind. An update whose rules judge another kind asks again.
+**Problem rules.** When an extension has problem rules, the window lists the kinds they judge, and apart from them the kinds Sextant lists only to tell whether an object a rule names exists. A rule runs only in the clusters and namespaces where the extension may read its kind. An update whose rules judge another kind asks again. A rule about an object that is not there is never a problem while Sextant cannot tell: a list that is still loading, refused or cut short counts as "cannot tell".
+
+**Commands.** When an extension has commands (since 0.29), the window lists each one with its title, its words as written (`{{osd}}` stands for a value the extension gives), the container and labels of the pod it runs in, and whether it **changes something**. A command runs only in the newest ready pod of those labels, in a namespace where the extension may read pods; never in a node shell or a debug copy, and never through a shell. A value is checked against its type (a whole number in a range, one of a list, a name) and put in as one word, so it cannot add words. A command that changes something asks you every time it runs, with the words it will run. An update that adds or changes a command asks again. Agree only if you are fine with what the commands print: the extension gets their output as it is.
 
 **Metric queries.** When an extension has metric queries, the window lists each one with its title and the query word for word. Agree only if you are fine with what they read: a Prometheus-compatible source may answer with series of any namespace, including namespaces where the extension may not read objects. An update that adds or changes a query asks again. The activity log records each query's id and values, never its answer.
 
@@ -213,7 +217,7 @@ Every call an extension makes to a cluster is recorded. **Extension activity** i
 | Extension | `Extension <name>` |
 | Cluster | The cluster it was about (empty for `clusters.list`) |
 | Method | The API method, such as `resources.list` or `resources.patch` |
-| Target | What it was about, such as `Pod in namespace default` or `Widget sextant-demo/demo-widget` |
+| Target | What it was about, such as `Pod in namespace default` or `Widget sextant-demo/demo-widget`; for a command, its title, namespace and the words it ran |
 | Decision | **Allowed** (the rules allow it without asking), **Denied** (no rule covers it, or the extension is not active), **Approved by you**, **Declined by you**, **No answer** |
 | Result | `ok`, or the error code (`denied`, `notFound`, `forbidden`, …) |
 | Took | How long it took |
@@ -299,6 +303,8 @@ When the manifest in a development folder starts asking for more than you allowe
 | Catalog list | read at most once an hour (unless you Refresh), 2 MB |
 | Problem rules | 20 per extension, on at most 10 kinds |
 | Metric queries | 20 per extension; an answer of at most 500 series, 1500 points per series and 8 MB; ranges up to 7 days |
+| Commands | 20 per extension, 5 parameters each; 1 to 60 seconds per run (30 by default); 256 KB of output and of errors per run |
+| Objects read in one call (`resources.getMany`) | 50 |
 | Translations | 30 languages of 300 texts each |
 
 ## Where the files are

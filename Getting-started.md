@@ -8,7 +8,8 @@ Sextant reads the same kubeconfig as `kubectl`:
 2. kubeconfig files you **add** from disk;
 3. kubeconfig text you **paste**;
 4. clusters you **find in the cloud** (Amazon EKS, Google GKE, Azure AKS, Yandex Cloud), which Sextant keeps in a kubeconfig of its own (see [Cloud clusters](#cloud-clusters-eks-gke-aks-yandex-cloud)).
-5. kubeconfig files you **merge** into Sextant's own `merged.yaml` (see [[Kubeconfig management|Kubeconfig-management]]).
+5. kubeconfig files you **merge** into Sextant's own `merged.yaml` (see [[Kubeconfig management|Kubeconfig-management]]);
+6. **folders** of kubeconfig files you add (since 0.29): every kubeconfig file in the folder and in its subfolders one level down.
 
 Every **context** is one entry in the cluster list on the left of the window ("the cluster rail"). Two contexts that point to the same server are two clusters. Sextant does not change `~/.kube/config` or any other kubeconfig of yours unless you turn on **Allow Sextant to edit** for that file, and then only after showing you a preview, with a backup before every write (see [[Kubeconfig management|Kubeconfig-management]]). Client certificates, tokens, basic authentication and exec plugins (cloud CLIs such as `aws`, `gke-gcloud-auth-plugin` or `kubelogin`) are supported.
 
@@ -21,12 +22,13 @@ If no kubeconfig is found, the welcome screen says "No clusters found" and lists
 Press **+** (Add cluster) in the cluster rail, below your clusters:
 
 - **Add kubeconfig file** opens a file chooser. Sextant remembers the path and reads the file every time; changes to the file are picked up when you press **Refresh kubeconfig** (the circular arrows below **+**).
+- **Add kubeconfig folder** opens a folder chooser. Every kubeconfig file in the folder, and in its subfolders one level down, becomes a source of its own, listed under the folder in **Settings → Clusters → Kubeconfig** (since 0.29). Files are those with no extension or one of `yaml`, `yml`, `conf`, `config`, `kubeconfig`, `json`, at most 1 MB and 500 per folder; hidden files, backups and editors' copies are left out, and so are links that lead out of the folder. Sextant looks at the folder every 3 seconds, so a file you add, change or remove shows up by itself. A cluster whose file you move to another subfolder of the same folder keeps its settings (its icon, agent access and so on). With **Show its subfolders as workspaces** ticked (the default), each subfolder becomes a [workspace](Views-and-workspaces#workspaces) of its clusters.
 - **Paste kubeconfig** takes the text of a kubeconfig. Sextant keeps a private copy in its data folder (see [[Settings]]).
 - **From cloud** finds the clusters of your cloud account and adds the ones you tick. See the next section.
 
 **Sextant checks a kubeconfig before adding it**, without connecting: that it is valid YAML and a kubeconfig, that every context's cluster and user exist, that server addresses are URLs, that certificates are valid and named files exist, that credentials have not expired, and that the login program of an exec plugin is installed (it is looked up, never run). If something is wrong, the **Kubeconfig check** dialog lists it per context, with **Check connection** to try a context once, and **Add anyway** to add the file regardless. A kubeconfig without problems is added at once. See [Checking a kubeconfig when you add it](Kubeconfig-management#checking-a-kubeconfig-when-you-add-it).
 
-To remove a source, open **Settings → Clusters → Kubeconfig** and press **Remove** next to it. Removing a file only forgets it (the file stays on disk); removing a pasted or merged source deletes Sextant's private copy. `KUBECONFIG` and `~/.kube/config` cannot be removed here.
+To remove a source, open **Settings → Clusters → Kubeconfig** and press **Remove** next to it. Removing a file or a folder only forgets it (it stays on disk, and a folder's clusters disappear from the list); a single file of a folder cannot be removed on its own; removing a pasted or merged source deletes Sextant's private copy. `KUBECONFIG` and `~/.kube/config` cannot be removed here.
 
 If one file cannot be read or parsed, the clusters from the other files still work, and the problem is shown next to the source in the cluster rail and in Settings. Fix the file and press **Refresh kubeconfig**.
 
