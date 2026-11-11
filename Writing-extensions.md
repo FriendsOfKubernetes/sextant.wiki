@@ -6,7 +6,7 @@ The SDK lives in the Sextant repository, in [`sdk/`](https://github.com/FriendsO
 
 > **Use the SDK build.** It bundles your TypeScript and puts the scripts and styles inside the HTML page. A hand-written page may also load its own files with `<script src>` and `<link rel="stylesheet">` — only from its own package.
 
-Contents: [Quick start](#quick-start) · [The package](#the-package) · [The manifest](#the-manifest) · [Contributions](#contributions) · [Translations](#translations) · [Views and the context](#views-and-the-context) · [The API](#the-api) · [Watching objects](#watching-objects) · [Errors](#errors) · [Theme and language](#theme-and-language) · [Storage](#storage) · [A backend](#a-backend) · [Permissions and confirmations](#permissions-and-confirmations) · [Development mode and debugging](#development-mode-and-debugging) · [Testing](#testing) · [Packaging and publishing](#packaging-and-publishing) · [Publishing to the catalog](#publishing-to-the-catalog) · [API versions](#api-versions-and-compatibility) · [The wire protocol](#the-wire-protocol) · [Example: hello-page](#example-hello-page) · [Example: crd-view](#example-crd-view) · [A full extension: Rook Ceph](#a-full-extension-rook-ceph)
+Contents: [Quick start](#quick-start) · [The package](#the-package) · [The manifest](#the-manifest) · [Contributions](#contributions) · [Translations](#translations) · [Views and the context](#views-and-the-context) · [The API](#the-api) · [Watching objects](#watching-objects) · [Errors](#errors) · [Theme and language](#theme-and-language) · [The UI kit](#the-ui-kit) · [Storage](#storage) · [A backend](#a-backend) · [Permissions and confirmations](#permissions-and-confirmations) · [Development mode and debugging](#development-mode-and-debugging) · [Testing](#testing) · [Packaging and publishing](#packaging-and-publishing) · [Publishing to the catalog](#publishing-to-the-catalog) · [API versions](#api-versions-and-compatibility) · [The wire protocol](#the-wire-protocol) · [Example: hello-page](#example-hello-page) · [Example: crd-view](#example-crd-view) · [Sextant's own extensions](#sextants-own-extensions) · [A full extension: Rook Ceph](#a-full-extension-rook-ceph)
 
 ## Quick start
 
@@ -68,7 +68,7 @@ dist/
 
 Rules (checked by Sextant at install and by `sextant-ext pack`):
 
-- at most **2000** files and **50 MB** in all; the manifest at most **256 KB**;
+- at most **2000** files and **50 MB** in all; the manifest at most **512 KB** (256 KB before Sextant 0.30);
 - plain relative paths only: no `..`, no absolute paths, no `\` `:` `*` `?` `"` `<` `>` `|`, no names ending with `.` or a space, no Windows device names (`nul`, `con.txt`, `com1`, …), no two names that differ only by case, no symbolic links;
 - entries whose name starts with `.` and `node_modules` folders are left out of a package and never served;
 - the files are served by Sextant at `sextant-ext://<id>/<path>` (Windows: `http://sextant-ext.localhost/<id>/<path>`), with `Content-Type` by extension (`.html`, `.js`, `.mjs`, `.css`, `.json`, `.svg`, `.png`, `.jpg`, `.gif`, `.webp`, `.avif`, `.ico`, `.woff`, `.woff2`, `.ttf`, `.otf`, `.txt`, `.md`; anything else is `application/octet-stream`) and never cached;
@@ -119,7 +119,7 @@ Check a manifest without installing it: `node sdk/scripts/cli.mjs check <folder 
 | `version` | yes | A [semantic version](https://semver.org): `1.2.0`, `1.2.0-beta.1`, `1.2.0+build.5` (up to 64 characters). |
 | `description` | yes | Up to 500 characters (may be empty). |
 | `author` | yes | 1–100 characters, not only spaces. |
-| `sextantApi` | yes | The major version of the extension API: `1`; `2` for [problem rules](#problems), [metric queries](#metricqueries) and [translations](#translations) (since Sextant 0.28); `3` for [section counters](#sectionbadges), rules across objects and [commands](#commands) (since Sextant 0.29). |
+| `sextantApi` | yes | The major version of the extension API: `1`; `2` for [problem rules](#problems), [metric queries](#metricqueries) and [translations](#translations) (since Sextant 0.28); `3` for [section counters](#sectionbadges), rules across objects and [commands](#commands) (since Sextant 0.29); `4` for listed [kinds](#listed-kinds), own [sections](#sections), computed [columns](#columns), action conditions and fixed patches, [menu items](#menuitems), [cluster settings](#clustersettings), [services](#services), [agent tools](#agenttools), [problem judges](#problemjudges), status patches and port forwards (since Sextant 0.30). |
 | `entry` | yes | The HTML file (`.html` or `.htm`) every view opens, relative to the package root, such as `index.html` or `app/index.html`; up to 255 characters; no part may start with `.` or be `node_modules`. Must be in the package. |
 | `icon` | no | A name of Sextant's icon set (letters, digits and `-`, starting with a letter, up to 40), such as `customResource`, `pod`, `deployment`, `workloads`, `config`, `network`, `storage`, `overview`, `scale`, `logs`. The names are those of [`src/components/icons.tsx`](https://github.com/FriendsOfKubernetes/sextant/blob/main/src/components/icons.tsx); an unknown name shows the default icon. |
 | `permissions` | yes | What the extension may do in clusters, see below. |
@@ -155,14 +155,18 @@ Sextant fills what may be left out: contribution lists default to empty, `confir
 | `rules` | Up to 100 rules. An empty list gives no access to any cluster data (the extension can still list its clusters, show pages and use its storage). |
 | `rules[].namespaces` | `{"type": "all"}` or `{"type": "only", "namespaces": [...]}` (1–100 names, up to 63 characters each). Objects without a namespace (Nodes, Namespaces, CRDs, …) are covered only by `all`. |
 | `rules[].kinds` | `{"type": "all"}` or `{"type": "only", "kinds": [{"group", "kind"}, ...]}` (1–100). `group` is the API group without a version, `""` for the core group (`Pod`, `ConfigMap`, `Secret`, …); kinds are compared ignoring case. |
-| `rules[].actions` | 1 or more of `read`, `modify`, `delete`, `logs`, `secretValues`, no repeats. |
+| `rules[].actions` | 1 or more of `read`, `modify`, `delete`, `logs`, `secretValues`, `portForward`, no repeats. `portForward` (since Sextant 0.30, `sextantApi: 4`) covers [port forwards](#portforward) to the Pods and Services the rule names, and, with `read`, [requests to services](#service). |
 | `rules[].confirm` | Ask the user before every `modify` and `delete` the rule allows. Default `true`; reads, logs and Secret values are never asked about. |
+| `readGroups` | Up to 10 patterns `*.<domain>`, such as `*.cluster.x-k8s.io`: `read` on every kind of the API groups under that domain, in every namespace. Only domains of custom resources, never Kubernetes' own (`k8s.io`, `kubernetes.io`). Since Sextant 0.30, `sextantApi: 4`. |
+| `statusPatches` | Up to 20 kinds whose `status` subresource the extension may patch where a rule allows `modify` (see [resources.patch](#resourcespatch)). Custom resources only: a group with a dot that is not Kubernetes' own, no wildcards. Since Sextant 0.30, `sextantApi: 4`. |
 
 A call is allowed when any rule covers it; it asks when any covering rule has `confirm: true`. The user grants exactly what the manifest asks for, at install (see [Permissions and consent](Extensions#permissions-and-consent)).
 
 ## Contributions
 
 All titles are 1–80 characters (not only spaces) and shown as written; ids are 1–40 characters of lowercase letters, digits and `-`, unique among contributions of the same type. A kind in `kinds` is `{"group": "", "kind": "Pod"}` as in rules. Every contribution shows the extension's `entry` page with `?view=<view>&id=<contribution id>` in its URL; the page learns the same from the [context](#views-and-the-context). Inside Sextant a contribution's id becomes `ext:<extension id>:<id>`.
+
+Since Sextant 0.30, `sextantApi: 4` adds contributions that need no extension code at all: [kinds](#listed-kinds) listed with Sextant's own tables, own [sections](#sections), computed [columns](#columns), actions that send a fixed patch, and [problem rules](#problems) that read more. Sextant's own Flux, Argo CD and Argo Rollouts extensions, which replaced its built-in views, are built on them.
 
 ### pages
 
@@ -178,7 +182,7 @@ A sidebar item that opens a page filling the main area (view `page`). Up to 50.
 | Field | Rules |
 |---|---|
 | `id`, `title` | As above. |
-| `section` | One of Sextant's sections, `cluster`, `nodes`, `workloads`, `config`, `network`, `storage`, `namespaces`, `events`, `helm`, `accessControl`, `flux`, `argocd`, `customResources`, or a section of the extension's own (a letter, then letters, digits and `-`, up to 40). Own sections come after Sextant's. |
+| `section` | One of Sextant's sections, `cluster`, `nodes`, `workloads`, `config`, `network`, `gatewayApi`, `storage`, `namespaces`, `events`, `helm`, `accessControl`, `volumeSnapshots`, `customResources`, or a section of the extension's own (a letter, then letters, digits and `-`, up to 40). `gatewayApi` and `volumeSnapshots` show only while the cluster serves one of their kinds. Own sections come after Sextant's, unless [`sections`](#sections) places them. Before Sextant 0.30 the list also had `flux` and `argocd`: they are now the sections of Sextant's own Flux and Argo CD extensions, which keep their old places. |
 | `sectionTitle` | The header of an own section (the first page that gives one wins); without it the section id is shown. Ignored for Sextant's sections. |
 | `icon` | Icon of the item; default: the extension's `icon`, else the default icon. |
 | `order` | −10000 to 10000, default 0; smaller comes first among the section's items. |
@@ -198,6 +202,16 @@ A section or a tab in the details panel of objects of the named kinds (view `det
 - `placement: "tab"`: the details panel gets a tab bar, **Overview** (Sextant's sections) plus one tab per such contribution; the frame fills the tab.
 - `kinds`: 1–100 kinds. `order`: −10000 to 10000.
 
+Since Sextant 0.30 (`sextantApi: 4`):
+
+| Field | Meaning |
+|---|---|
+| `kinds` | May also be one pattern: `{"group": "*", "kind": "*"}` alone (every kind), `{"group": "*.*", "kind": "*"}` (every kind of a custom resource group) or `{"group": "*.<domain>", "kind": "*"}` (every kind of the groups under that domain). Not with `when`. |
+| `when` | A [condition](#problems) on the shown object; the section or tab shows only where it holds. Only conditions that read the object itself (no `missing`, `related`, `judged`, …). |
+| `heading` | `false`: a section without a visible heading; the title stays its accessible name. Sections only. |
+| `startHidden` | The section stays hidden until its frame calls `ui.setHidden(false)`. Sections only. |
+| `certificate` | `{"secretNamePath": ".spec.secretName"}`: instead of a frame, Sextant's own TLS certificate view of the Secret named at that path, in the object's namespace. Sections only, kinds named one by one. |
+
 The context's `selection` holds the shown object (an `ObjectRef`) and `resourceVersion` its `metadata.resourceVersion`, which changes whenever the object changes: read the object again with `resources.get` (or watch it).
 
 ![A details section of the crd-view example](images/extension-details-section.png)
@@ -216,11 +230,36 @@ A button in the details panel and an item in the table's row menu for objects of
 - `danger: true` shows it in red; `multiple: true` offers it when several rows are selected (otherwise only for one object).
 - The context's `selection` holds the objects it runs on.
 
+Since Sextant 0.30 (`sextantApi: 4`) an action can say where it applies and run without a window:
+
+```json
+{
+  "id": "suspend", "title": "Suspend", "icon": "suspend",
+  "kinds": [{ "group": "kustomize.toolkit.fluxcd.io", "kind": "Kustomization" }],
+  "when": { "type": "not", "of": { "type": "equals", "path": ".spec.suspend", "value": true } },
+  "whyNot": "Already suspended.",
+  "placement": "primary",
+  "patch": { "spec": { "suspend": true } },
+  "ask": { "title": "Suspend {{kind}} {{name}}?", "text": "Flux stops reconciling {{kind}} {{name}} until it is resumed.", "confirm": "Suspend" }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `when` | A [condition](#problems) on each object; the action is offered only where it holds. Only conditions that read the object itself (no `missing`, `related`, `enteredWithin`, `judged`, …). It only shows or hides the action: every call the action then makes is still checked. |
+| `whyNot` | Why it is not offered where `when` does not hold (up to 200 characters); shown when only some selected rows can take it. Only with `when`. |
+| `placement` | `primary`: a button of the details bar, but only on kinds of the extension's own section ([`kinds`](#listed-kinds)); elsewhere it stays in the menu. `more` (default): the **Actions** menu. |
+| `requiresKinds` | 1–5 kinds the cluster must serve for the action to be offered. |
+| `patch` | A merge patch (at most 4 KiB) that Sextant sends itself to each selected object, without opening a frame: no extension code runs. Its only placeholder is a whole string value `{{now}}` (the time, RFC 3339); keys hold no placeholder and never name `sextant.dev/values-hidden`. It goes as one [`resources.patchMany`](#resourcespatchmany) per 50 objects in the extension's name, so the permissions decide it and the rules' `confirm` asks as for any patch. |
+| `ask` | With `patch`: Sextant's own question before it is sent, listing the objects: `title`, `text` (up to 300 characters) and the button `confirm` (up to 40). They may hold `{{count}}`, and on an action that is not `multiple` also `{{kind}}`, `{{namespace}}` and `{{name}}` of the object. |
+| `done` | With `patch`: the notice once every object got it (up to 200 characters). |
+| `headless` | `true`: the action's frame runs out of sight, with the context and calls a window's frame has. It ends with `ui.close()` and tells the user with `ui.notify`; a run longer than 2 minutes is ended with a notice. Not with `patch`. |
+
 ![The window of the "Scale widget" action](images/extension-action.png)
 
 ### columns
 
-A column in the table of one kind, read with a JSONPath from each object; no extension code runs. Up to 50.
+A column in the table of one kind, read from each object; no extension code runs. Up to 100 (50 before Sextant 0.30). A column has a `jsonPath`, or, since Sextant 0.30, is [computed](#computed-columns) from field paths.
 
 ```json
 "columns": [
@@ -233,6 +272,40 @@ A column in the table of one kind, read with a JSONPath from each object; no ext
 - `after`: the title of the column it goes after (compared ignoring case); at the end when it is missing or not found.
 
 ![The "Generation" column](images/extension-column.png)
+
+#### Computed columns
+
+Since Sextant 0.30 (`sextantApi: 4`) a column may read [field paths](#problems) instead of a JSONPath, and say how the value is shown, sorted and filtered:
+
+```json
+{
+  "kind": { "group": "source.toolkit.fluxcd.io", "kind": "GitRepository" },
+  "id": "suspended", "title": "Suspended", "afterColumn": "namespace",
+  "paths": [".spec.suspend"],
+  "cases": [
+    { "when": { "type": "equals", "path": ".spec.suspend", "value": true }, "text": "Yes", "tone": "warning" },
+    { "when": { "type": "not", "of": { "type": "equals", "path": ".spec.suspend", "value": true } }, "text": "No", "tone": "neutral" }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `paths` | 1–8 field paths; the first with a value gives the cell. Not with `jsonPath`. A path may end in `\|sum`, `\|count`, `\|min`, `\|max`, `\|quantity` or `\|daysLeft` to read a list's sum, a list's length, its smallest or largest value, a Kubernetes quantity, or the days until a time. |
+| `format` | `text` (default), `number`, `age` (a time), `duration` (from the time to `endPaths`, else now), `ratio` (the value over `totalPaths`; with the whole there, a missing value is 0), `list` (a list's scalars, joined in the UI language), `firstPlus` (a list's first item and `+N`), `count`, `sum`, `entries` (a map's `key=value` pairs), `cpu`, `bytes` (quantities, sorted by amount), `dateTime`. |
+| `endPaths`, `totalPaths` | 1–8 paths: the end of a `duration`, the whole of a `ratio`. |
+| `tones` | A tone per shown value: `ok`, `warning`, `error`, `neutral` or `muted` (up to 20 values). |
+| `tooltipPaths` | 1–8 paths; the first with a value is the cell's tooltip. |
+| `cases` | Up to 20 `{when, text, …}`: the text of the first case whose [condition](#problems) holds is shown instead of the value. `text` (up to 200 characters, may be empty for a blank cell) may hold up to 5 `{{<field path>}}` placeholders; a case whose placeholder has no value does not hold, so cases can try several places in turn. Each case may have a `tone`, a `tooltip` (up to 300 characters, placeholders too, with `tooltipOr` as fallbacks), a `value` the column sorts and filters by while it holds, and `pluralBy` + `textForms` to pick the text by a number's CLDR plural form. |
+| `lookup` | `{list, index, field}`: `field` of the item of `list` that the number at `index` names; with `nearestBefore: true`, else the nearest earlier item that has it; else `orElse`. Read before `paths`. |
+| `valueText` | How a `text` or `number` value is written, with the one placeholder `{{value}}`, such as `{{value}}%`. |
+| `items` | For a `list`/`firstPlus` column: each item written by the first of up to 10 `cases` that holds on the item (`{{.}}` is the item, `{{$.metadata.name}}` the object). |
+| `separator`, `sorted`, `joinPaths`, `listTooltip` | For list columns: what joins the texts (1–5 characters), items in the UI language's order, every path's items instead of the first path's, no hover text of its own. |
+| `filterBy`, `searchBy` | `"value"`: a text column with `cases` is filtered or searched by the cases' values, not the translated texts. |
+| `afterColumn` | The id of the column it goes after: Sextant's `name`, `namespace`, `age`, or one of the extension's own column ids. Unlike `after` it is the same in every language. |
+| `width` | `<n>px` (40–600) or `minmax(<n>px, <m>fr)` (`m` from 0.5 to 5). |
+
+The texts of cases, tooltips and `valueText` are translated like other texts and keep exactly the English placeholders.
 
 ### dockActions
 
@@ -256,7 +329,7 @@ A section of the extension in **Settings → Extensions**, under its row (view `
 
 ### problems
 
-Rules that put problems of the extension's kinds on the **Problems** page, into the sidebar counter and into notifications (since Sextant 0.28, `sextantApi: 2`). Sextant evaluates them itself, on the watches it keeps anyway: no code of the extension runs for them, in a frame or a backend. Up to 20 rules over at most 10 kinds.
+Rules that put problems of the extension's kinds on the **Problems** page, into the sidebar counter and into notifications (since Sextant 0.28, `sextantApi: 2`). Sextant evaluates them itself, on the watches it keeps anyway: no code of the extension runs for them, in a frame or a backend (only a [problem judge](#problemjudges), when a rule asks for one). Up to 20 rules over at most 10 kinds; with `sextantApi: 4`, 60 rules over 30 kinds.
 
 ```json
 "problems": [
@@ -283,7 +356,7 @@ Rules that put problems of the extension's kinds on the **Problems** page, into 
 | `notify` | no | `false` lists the problem without a notification. Default `true`. |
 | `toldThroughOwner` | no | `true`: the problem is not told while the object's controller (its owner reference with `controller: true`) has a problem of this extension's rules, so a failing ReplicaSet's pods are told through it (since Sextant 0.29, `sextantApi: 3`). Default `false`. |
 | `newestPer` | no | A label key: of the objects of one namespace with the same value of this label, only the newest (by `creationTimestamp`) can have the problem, as "only the latest failed Build of a BuildConfig". An object without the label is judged alone (since Sextant 0.29, `sextantApi: 3`). |
-| `message` | yes | Up to 300 characters with at most 5 placeholders `{{<path>}}`, each replaced by the string, number or boolean at that path (clipped to 100 characters; anything else shows nothing). URIs in it lose their credentials, query and fragment. |
+| `message` | yes | Up to 300 characters with at most 5 placeholders `{{<path>}}`, each replaced by the string, number or boolean at that path (clipped to 1000 characters, 100 before Sextant 0.30; anything else shows nothing). The filled message is cut at 1200 characters. URIs in it lose their credentials, query and fragment. See [placeholders](#placeholders) for what else a placeholder may hold. |
 
 **Conditions**, by `type`:
 
@@ -295,10 +368,27 @@ Rules that put problems of the extension's kinds on the **Problems** page, into 
 | `condition` (`conditionType`, `status`, optional `reason`) | an entry of `.status.conditions` of that type has `status` (`True`, `False`, `Unknown`) and `reason` |
 | `above` / `below` (`path`, `value`) | the value is a number (or text that reads as one) above / below `value` |
 | `olderThan` (`path`, `minutes`) | the time at `path` is more than `minutes` ago; the problem counts from that moment |
-| `missing` (`path`, `kind`) | the text at `path` names no object of `kind` (`group` and `kind`): in the object's namespace, or in the cluster for a kind without namespaces. Since Sextant 0.29, `sextantApi: 3`; alone or inside `all`, never inside `any`; never a `Secret`. |
-| `all` / `any` (`of`) | all / any of up to 10 conditions; nested at most 3 deep, 20 conditions per rule |
+| `missing` (`path`, `kind`) | the text at `path` names no object of `kind` (`group` and `kind`): in the object's namespace, or in the cluster for a kind without namespaces. Since Sextant 0.29, `sextantApi: 3`; alone or inside `all`, never inside `any`; never a `Secret` (from `sextantApi: 4` a Secret is looked up by name only). With `sextantApi: 4`, `path` may read a list (`[*]`): `namePath` and `namespacePath` read each item's reference and `itemWhen` picks the items that count; the message's `{{missing}}` names what was not found. |
+| `all` / `any` (`of`) | all / any of up to 10 conditions; nested at most 3 deep, 20 conditions per rule (6 deep and 40 conditions with `sextantApi: 4`) |
 
-**Across objects.** `missing`, `toldThroughOwner` and `newestPer` look at other objects, which Sextant lists for the rule. What it cannot tell is never a problem: a list that is still loading, failed, was capped at 5000 objects, or is of a namespace or kind the extension may not read, means "cannot tell". So a `missing` problem appears only once the looked-up kind is read in full there. A looked-up kind counts among the 10 kinds and is shown on the install screen: "Sextant also lists objects of these kinds".
+Since Sextant 0.30 (`sextantApi: 4`):
+
+| `type` | Holds when |
+|---|---|
+| `not` (`of`) | `of` does not hold. Around a condition that holds only from a time on (`olderThan`), it holds until that time, so "failed in the last day" ends by itself. Never around `missing`. |
+| `same` (`path`, `otherPath`) | both are the same scalar; a number and a text that reads as it (`3` and `"3"`) are the same; two missing values are not |
+| `atLeast` (`path`, `otherPath`, optional `offset`, `addPaths`) | the number at `path` (plus up to 3 `addPaths`) is at least the one at `otherPath` plus `offset`; a list counts as its length |
+| `contains` / `startsWith` / `endsWith` (`path`, `values`) | the text holds / begins with / ends with one of up to 20 values; `ignoreCase: true` compares in any case (also on `equals` and `in`) |
+| `expiring` (`path`) | the time is not yet past and no further away than the user's certificate warning days (Settings → Notifications) |
+| `enteredWithin` (`minutes`) | the object entered the rule's `source.labelSelector` less than `minutes` ago (1–10080), as Sextant saw it; never for objects already there when the list was first read. Only in rules with a `source.labelSelector`. |
+| `related` (`path`, `kind`, `when`) | the text at `path` names an object of `kind` (looked up as `missing` does) for which `when` holds |
+| `relatedBy` (`kind`, `pairs`, `when`) | an object of `kind` in the namespace has, for 1–4 `{theirs, ours}` pairs, the same text as this object, and `when` holds for it |
+| `selectsNone` (`kind`, `selector`, optional `anyNamespacesPath`, `namespacesPath`) | the label selector at `selector` picks no object of `kind` in the namespaces it covers |
+| `judged` (`judge`, `fact`, optional `each`) | the latest answer of the extension's [problem judge](#problemjudges) gives that fact for the object; `each: true` (as the rule's whole `when`) makes one problem per fact given |
+
+`exists` takes `nonEmpty: true` (an empty text counts as nothing) and `olderThan` takes `orUnreadable: true` (a value that is no time holds at once). `related`, `relatedBy`, `selectsNone` and `judged` are never inside `any` or `not`, as `missing` (an `any` of only `missing` and `related` is allowed); their `when` reads no time. A compared path (`equals`, `in`, `above`, `below`, `same`, `atLeast`) may end in `|sum`, `|count`, `|min`, `|max`, `|quantity` or `|daysLeft`.
+
+**Across objects.** `missing`, `toldThroughOwner` and `newestPer` look at other objects, which Sextant lists for the rule. What it cannot tell is never a problem: a list that is still loading, failed, was capped at 5000 objects, or is of a namespace or kind the extension may not read, means "cannot tell". So a `missing` problem appears only once the looked-up kind is read in full there. A looked-up kind counts among the rules' kinds (10, or 30 with `sextantApi: 4`) and is shown on the install screen: "Sextant also lists objects of these kinds".
 
 ```json
 {
@@ -310,7 +400,58 @@ Rules that put problems of the extension's kinds on the **Problems** page, into 
 }
 ```
 
-**Paths** are field paths, not JSONPath: `.status.phase`, `.status.items[0].name`, `.metadata.labels["app.kubernetes.io/name"]`. They have no wildcards or filters. A path is refused when the manifest is read if it points into a Secret's `data` or `stringData`, or to secret material another kind carries inline (an OpenShift Route's `spec.tls.key`, a k3s HelmChart's values, …). This applies in `when`, `since` and placeholders alike.
+**Paths** are field paths, not JSONPath: `.status.phase`, `.status.items[0].name`, `.metadata.labels["app.kubernetes.io/name"]`. Since Sextant 0.30 a step may also pick entries of a list, or values of a map in key order:
+
+- `[type="Ready"]`: the first entry whose field `type` is the text `Ready`; several pairs, `[type="Suspend",phase="Running"]`, must all match (up to 12). A field may be nested (`connector.state`) and end in `!` for "not this value" (`[type!="Ready"]`). Values are compared as text, so `"true"` matches a boolean.
+- `[<lastTransitionTime]`, or a last part `,<field` after the pairs: the matching entry with the smallest value there.
+- `[*]`, or a last part `,*`: every (matching) entry, as a list.
+
+The same grammar is read by columns, rules, conditions and placeholders alike. A path is refused when the manifest is read if it points into a Secret's `data` or `stringData`, or to secret material another kind carries inline (an OpenShift Route's `spec.tls.key`, a k3s HelmChart's values, …). This applies in `when`, `since` and placeholders alike.
+
+**More rule fields** (since Sextant 0.30, `sextantApi: 4`):
+
+```json
+{
+  "id": "failed",
+  "title": "Workflow failed",
+  "kind": { "group": "argoproj.io", "kind": "Workflow" },
+  "source": { "labelSelector": "workflows.argoproj.io/phase in (Failed,Error)", "metadataOnly": true },
+  "when": { "type": "all", "of": [
+    { "type": "in", "path": ".metadata.labels[\"workflows.argoproj.io/phase\"]", "values": ["Failed", "Error"] },
+    { "type": "enteredWithin", "minutes": 1440 }
+  ] },
+  "reason": "{{.metadata.labels[\"workflows.argoproj.io/phase\"]}}",
+  "message": "The workflow ended {{.metadata.labels[\"workflows.argoproj.io/phase\"]}}.",
+  "group": "failed",
+  "notifyAs": ".metadata.labels[\"workflows.argoproj.io/cron-workflow\"]"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `source` | Which objects of the kind the rules see: `labelSelector` (a Kubernetes label selector: `key`, `!key`, `=`, `==`, `!=`, `in`, `notin`), `fieldSelector` (fields the API server selects the kind by, such as `status.phase=Pending` on Pods), `metadataOnly: true` (only `metadata` is watched, so every path of the rule is under `.metadata` and `condition` is refused), `maxObjects` (1–20 000, default 5000). Every rule of a kind has the same source, so one watch serves them. |
+| `reason` | The problem's reason, from the object: up to 200 characters with up to 5 placeholders, not translated (it is a code), cut to 100 characters; the title when it comes out empty (or `reasonOr`). |
+| `group` | Rules with the same group notify once per object for all of them. |
+| `notifyAs` | A path; when the object has a value there, notifications are about `<kind>/<namespace>/<value>` instead of the object, so the runs of one owner notify as one. |
+| `category` | The id of one of [`problemCategories`](#problemcategories). |
+| `kindsFrom` | Instead of `kind`: the kinds read at run time from up to 20 definition objects (`kind`, `groupPath`, `kindPaths`, `max`), such as the kinds a Crossplane XRD defines. |
+| `toldThroughReferrer` | Not told while an object of the same kind that names this one in its list at `path` holds `when`. |
+| `newestBy` | With `newestPer`: the number that ranks newest instead of the creation time. |
+| `sinceOr`, `sinceUnit` | More paths tried when `since` gives no time; `seconds` when they hold seconds since 1970. |
+| `stamp`, `notifyAgainOn` | 1–4 paths: when their values change, the problem counts as first seen now, or notifies again. |
+| `about` | The object the problem is about when it is not the judged one: its kind (written out, or read with `apiVersionPath` and `kindPath`), `namePath`, `namespacePath` or `clusterScoped`. |
+| `pluralBy`, `messageForms` | The message by the CLDR plural form of the number at `pluralBy`; `message` is the `other` form. |
+
+`contributes.narrowLookups` (up to 20 kinds) lists kinds the rules only look up (with `missing`, `related`, `relatedBy`, `selectsNone`): Sextant then lists them only in the namespaces the judged objects' references name, not in every namespace.
+
+#### Placeholders
+
+A `{{…}}` in a message, a `reason` or a column's case text is a field path, filled from the object. Since Sextant 0.30 it may also be:
+
+- several paths tried in turn, `{{.message ?? .reason}}`, the last one may be a number or a quoted text: `{{.status.updated ?? 0}}`;
+- paths added before `|sum` or `|count` (`{{.a + .b|sum}}`), or multiplied with ` * ` before `|product`;
+- a path with up to two filters: `lower`, `firstLine`, `lastSegment`, `list`, `join`, `count`, `sum`, `keys`, `unique`, `countAll`, `selector`, `product`, `cpu`, `bytes`, `daysLeft`, `ruleHosts`, `clip:<1–1000>`, `after:<marker>`, `fqdn:<namespace path>`;
+- in a rule's message, `{{missing}}` (what a `missing` of a list did not find), `{{found}}` (what `related` or `relatedBy` found) and `{{fact:<name>}}` (a text a [problem judge](#problemjudges) gave).
 
 **Where they run.** On the install (and update) screen the user sees which kinds the rules judge or look up and agrees to them; an update that judges or looks up another kind asks again. A rule runs only in clusters and namespaces where the extension's permissions allow `read` on its kind; a cluster-scoped kind runs only where it may be read in all namespaces. The problems form a category of their own, named after the extension, after Sextant's categories on the Problems page; the user can turn its notifications off in **Settings → Notifications**. AI agents get extension problems only when the user turns that on for the extension (Settings → AI agents (MCP) → "Problems of extensions for agents", since Sextant 0.29), and then only for objects they may read. Disabling or removing the extension removes them at once.
 
@@ -372,8 +513,10 @@ A counter on a sidebar section of the extension's own: the number of objects wit
 
 | Field | Required | Meaning |
 |---|---|---|
-| `section` | yes | A section of the extension's own: one of its pages with this `section` has a `sectionTitle`. One counter per section. |
+| `section` | yes | A section of the extension's own: one of its pages (or, since Sextant 0.30, [listed kinds](#listed-kinds)) with this `section` has a `sectionTitle`, or [`sections`](#sections) gives it a `title`. One counter per section. |
 | `rules` | no | The ids of the problem rules it counts; left out, every rule. |
+| `label` | no | The counter's tooltip and accessible label by CLDR plural form (`zero`, `one`, `two`, `few`, `many`, `other`; `other` required), each with `{{count}}` once: `{"one": "{{count}} certificate needs attention", "other": "{{count}} certificates need attention"}`. Since Sextant 0.30, `sextantApi: 4`. |
+| `count` | no | `objects` (default): each object with an active problem once; `problems`: every active problem. Since Sextant 0.30, `sextantApi: 4`. |
 
 Up to 10 counters, and only with `contributes.problems`. A counter on one of Sextant's own sections (`workloads`, `storage`, …) or on a section another extension already counts is not shown. The [crd-view example](#example-crd-view) has one.
 
@@ -398,12 +541,180 @@ Programs the extension may run in a container, by id, with `exec.run` (since Sex
 |---|---|---|
 | `id`, `title` | yes | As other contributions; the title is shown at install and when Sextant asks. |
 | `target` | yes | `labelSelector` (`key=value` pairs separated by commas) and `container`: the command runs in that container of the newest ready pod with those labels in the namespace the call names. |
-| `argv` | yes | The program and its arguments, 1–32 words. The program is a word; any other word may be exactly `{{name}}` of a parameter, replaced by its value as one whole argument. There is no shell: `|`, `;`, `$(…)` and spaces are never read. |
+| `argv` | yes | The program and its arguments, 1–32 words. The program is a word; any other word may be exactly `{{name}}` of a parameter, replaced by its value as one whole argument. There is no shell: `\|`, `;`, `$(…)` and spaces are never read. |
 | `params` | no | Up to 5: `{ "name", "type": "int" }` (optional `min`, `max`), `{ "name", "type": "enum", "values": [...] }`, or `{ "name", "type": "name" }` (an object name). Each is used in `argv`. |
 | `changes` | no | `true`: it changes something, and Sextant asks the user every time it runs, showing the filled words. Default `false`: it only reads and runs without asking. |
 | `timeoutSeconds` | no | How long Sextant waits, 1–60. Default 30. |
 
 The extension also needs `read` on Pods in the namespaces where it runs commands: that is how it finds the pod. Node shell pods and debug copies are never chosen. An update that adds or changes a command asks the user again. The activity log keeps each run (the command and its values), never its output.
+
+### Listed kinds
+
+`contributes.kinds`: kinds listed in a sidebar section of the extension's own, with Sextant's own tables, details panel, filters and actions, instead of under **Custom resources** (since Sextant 0.30, `sextantApi: 4`). No code of the extension runs for the table; add [columns](#columns) and [actions](#actions) to it. Up to 30.
+
+```json
+"kinds": [
+  { "group": "argoproj.io", "kind": "Application", "section": "argocd", "sectionTitle": "Argo CD", "title": "Applications",
+    "icon": "argoApplication", "order": 10, "printerColumns": false, "aliases": ["app", "apps"], "searchByDefault": true }
+]
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `group`, `kind` | yes | The kind. Not the core group, no wildcards; each kind once. |
+| `section` | yes | A section of the extension's own: this entry, another listed kind or a page with this section has a `sectionTitle`, or [`sections`](#sections) gives it a `title`. |
+| `sectionTitle` | no | The section's header. |
+| `title` | no | The table's title in the sidebar; the kind's name without it. |
+| `icon`, `order` | no | As for [pages](#pages). |
+| `printerColumns` | no | `false`: the CRD's own printer columns are left out of the table. Default `true`. |
+| `aliases` | no | Up to 5 short names (1–20 lowercase letters, digits and `-`) that the command palette takes as a kind prefix (`app web`); one Sextant already uses is ignored. |
+| `searchByDefault` | no | `true`: the command palette searches the kind without a prefix, after Sextant's own kinds. |
+| `problemWhen` | no | What **Only problems** shows for this kind: the objects this [condition](#problems) holds for, instead of those with an active problem of the rules. A condition that reads the object only. |
+
+A kind the cluster does not serve is not listed, and the section's pages show only while one of its kinds is served. A kind Sextant describes itself keeps its own place; when several extensions list a kind, the one with the smallest id wins. Without `problemWhen`, **Only problems** shows the objects the extension's [rules](#problems) find.
+
+### sections
+
+Describes a sidebar section of the extension's own: a title, an icon on its header, and its place (since Sextant 0.30, `sextantApi: 4`). Up to 10.
+
+```json
+"sections": [{ "section": "acmeWidgets", "title": "Acme widgets", "icon": "customResource", "after": "workloads" }]
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `section` | yes | The section's id, as pages and kinds name it; a `title` here makes it the extension's own. |
+| `title` | no | Its header. |
+| `icon` | no | An icon shown on its header. |
+| `after` | no | The section it comes right after: one of Sextant's sections, or a section of Sextant's own extensions (`certManager`, `flux`, `argocd`, `crossplane`, …), behind the sections already placed there. Without it the section comes after Sextant's. |
+
+A section of Sextant's is never described by an extension.
+
+### menuItems
+
+Items of Sextant's menus that open the extension's window (since Sextant 0.30, `sextantApi: 4`). Up to 10.
+
+```json
+"menuItems": [{ "id": "install", "title": "Install Widgets…", "icon": "download", "menu": "cluster" }]
+```
+
+`menu` is `cluster`, a cluster's context menu: the item comes after Sextant's own items there. A click opens the extension's page in a window (view `action`, the item's id as `contribution`), with that cluster as `clusterId` and no selection; `ui.close()` closes it. The install screen lists the items.
+
+### clusterSettings
+
+A tab of the extension's in a cluster's settings (since Sextant 0.30, `sextantApi: 4`).
+
+```json
+"clusterSettings": { "title": "Widgets" }
+```
+
+The tab shows the extension's page with view `settings` and contribution `clusterSettings`; `clusterId` in its context is that cluster. Keep what the user sets in [storage](#storage), under keys of your own per cluster.
+
+### services
+
+Services inside a cluster the extension may send HTTP requests to with [`service.request`](#service), through a port forward of Sextant's own (since Sextant 0.30, `sextantApi: 4`). The user agrees to each one word for word at install; an update that changes one asks again. Up to 10.
+
+```json
+"services": [
+  {
+    "id": "argocd-server",
+    "title": "Argo CD API (argocd-server, HTTPS)",
+    "labelSelector": "app.kubernetes.io/name=argocd-server",
+    "port": "https",
+    "scheme": "https",
+    "secrets": [{ "name": "argocd-initial-admin-secret", "key": "password" }],
+    "signIn": { "fields": [{ "id": "username", "label": "User" }, { "id": "password", "label": "Password", "secret": true }] }
+  }
+]
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `id`, `title` | yes | As other contributions; the title is shown at install. |
+| `name` or `labelSelector` | one of them | The Service's name, or a label selector that picks exactly one Service in the namespace a request names (none is `notFound`, several a `conflict`). |
+| `port` | yes | The Service's port: a number (1–65535) or its name. |
+| `scheme` | yes | `https` or `http`. For `https` Sextant skips the certificate check, which is safe only because the connection goes to its own forward on 127.0.0.1; it never falls back to plain HTTP. |
+| `secrets` | no | Up to 5 Secret keys the service may receive, agreed to with it: `{name, key}`, or `{labelSelector, key}` for every Secret of the namespace the selector picks. A request uses them as a body value `{{secret:<name>/<key>}}` or as `auth: "secret:<name>/<key>"`; Sextant puts the value in, and the extension never sees it. |
+| `signIn` | no | `{fields: [{id, label, secret?}]}` (1–5): what the user types to sign in, in Sextant's own dialog ([`ui.signIn`](#ui)); `secret: true` hides it while typed. A request uses a field as a body value `{{signIn:<field>}}` or as `auth: "signIn:<field>"`. |
+
+Requests need `read` and `portForward` on Services in the namespace. Answers lose the values of any Kubernetes Secret inside them. The activity log keeps the method, the service and the path, never the query, body or answer.
+
+### agentTools
+
+Tools that AI agents get in Sextant's [MCP server](MCP-server), answered by the extension's [backend](#a-backend) (since Sextant 0.30, `sextantApi: 4`, needs a `backend`). Up to 10.
+
+```json
+"agentTools": [
+  {
+    "id": "sync",
+    "title": "Sync",
+    "description": "Starts a sync of an Argo CD Application, as `argocd app sync` does.",
+    "readOnly": false,
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cluster", "namespace", "name"],
+      "properties": {
+        "cluster": { "type": "string", "description": "The cluster id from list_clusters." },
+        "namespace": { "type": "string", "maxLength": 253 },
+        "name": { "type": "string", "maxLength": 253 }
+      }
+    }
+  }
+]
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `id`, `title` | yes | The MCP name is `ext_<extension id, dots as _>__<id>` and must fit 64 characters. The title is translated. |
+| `description` | yes | What the agent reads to choose the tool, up to 1000 characters; not translated. |
+| `inputSchema` | yes | The arguments' JSON Schema: an object, at most 4 deep and 8 KiB, with only `type`, `description`, `properties`, `required`, `additionalProperties` (a boolean), `items`, `enum`, `minimum`, `maximum`, `minLength`, `maxLength`, `minItems`, `maxItems`. |
+| `readOnly` | no | `true`: it only reads. Default `false`. |
+
+The user agrees to the tools at install, then lets agents have them in **Settings → AI agents (MCP)**; nothing is offered by default. A call runs the backend's method `agentTool:<id>` with the agent's arguments, and what it returns is the answer. Every call the backend makes meanwhile is decided twice: against the extension's permissions and against the agent's own access rules in that cluster, so an agent never gets more through an extension. Sextant asks the user when either asks, naming the agent and the extension.
+
+### problemJudges
+
+Problems that the extension's backend decides, for what rules cannot say (since Sextant 0.30, `sextantApi: 4`, needs a `backend`). The manifest declares what a judge reads and which facts it may answer; a rule's [`judged`](#problems) condition turns a fact into a problem. See [problem judges](#problem-judges) for the backend's side. Up to 5.
+
+```json
+"problemJudges": [
+  {
+    "id": "same-selector",
+    "reads": [{ "kind": { "group": "", "kind": "Service" }, "paths": [".spec.selector"] }],
+    "facts": [{ "id": "shared", "values": ["other"] }]
+  }
+],
+"problems": [
+  {
+    "id": "shared-selector",
+    "title": "Same selector",
+    "kind": { "group": "", "kind": "Service" },
+    "when": { "type": "judged", "judge": "same-selector", "fact": "shared" },
+    "message": "Selects the same pods as the Service {{fact:other}}."
+  }
+]
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `id` | yes | What `judged` names. Some rule must use the judge, and its rules belong to one problem category. |
+| `reads` | yes | 1–10 kinds, each with 1–40 `paths`: the only fields of its objects the backend gets, besides name, namespace, uid and creation time. Never a Secret; paths are refused as a rule's are. `optional: true`: a kind the cluster may not serve gives no objects instead of "cannot tell"; `partial: true`: a kind read in only some namespaces still goes, and the judge is told where it was not read. |
+| `facts` | yes | 1–20 facts, each `{id, values?}`; `values` names up to 5 texts a message shows as `{{fact:<name>}}`. |
+
+The kinds a judge reads are agreed to with the rules' kinds, and the install screen says that the extension's code runs for them. A rule's kind must be one its judge reads.
+
+### problemCategories
+
+By default an extension's problems form one category named after the extension. Since Sextant 0.30 (`sextantApi: 4`), with `contributes.problems`:
+
+```json
+"problemsTitle": "Certificates",
+"problemCategories": [{ "id": "workloads", "title": "Workloads waiting", "optIn": true }]
+```
+
+- `problemsTitle`: the title of the main category, instead of the extension's name.
+- `problemCategories`: up to 5 more categories, each with `id`, `title` and `optIn` (`true`: off until the user turns it on). A rule joins one with `category`. These categories are never given to AI agents.
 
 ## Translations
 
@@ -429,10 +740,18 @@ Sextant's interface is in 14 languages; since Sextant 0.28 (`sextantApi: 2`) an 
   | `actions.<id>.title`, `columns.<id>.title`, `dockActions.<id>.title` | An action's, column's or dock button's title |
   | `settings.title` | The settings section's title |
   | `problems.<id>.title`, `problems.<id>.message` | A problem rule's title and message |
-  | `metricQueries.<id>.title` | A metric query's title (never the query) |
+  | `metricQueries.<id>.title`, `commands.<id>.title` | A metric query's or command's title (never the query or the words) |
   | `backend.credentials.<id>.label` | A backend credential's label |
+  | `actions.<id>.whyNot`, `actions.<id>.ask.title`, `actions.<id>.ask.text`, `actions.<id>.ask.confirm`, `actions.<id>.done` | An action's reason, question and notice (since Sextant 0.30) |
+  | `columns.<id>.cases.<n>.text`, `columns.<id>.cases.<n>.tooltip`, `columns.<id>.cases.<n>.tooltipOr.<k>`, `columns.<id>.cases.<n>.textForms.<form>`, `columns.<id>.items.<n>.text`, `columns.<id>.valueText` | A computed column's texts; `<n>` is the case's place in its list |
+  | `kinds.<n>.title`, `kinds.<n>.sectionTitle` | A listed kind's titles; `<n>` is its place in `kinds` |
+  | `sections.<section>.title`, `menuItems.<id>.title`, `clusterSettings.title` | A section's, menu item's or cluster settings tab's title |
+  | `services.<id>.title`, `services.<id>.signIn.<field>.label` | A service's title and its sign-in labels |
+  | `agentTools.<id>.title` | An agent tool's title (never its description) |
+  | `sectionBadges.<section>.label.<form>`, `problems.<id>.messageForms.<form>` | A counter's label or a message by plural form: every form the language needs |
+  | `problemsTitle`, `problemCategories.<id>.title` | Problem category titles |
 
-- Each translation keeps its text's limits: 80 characters for titles and labels, 500 for the description, 300 for a message. A message keeps exactly the English message's `{{…}}` placeholders, in any order, so a translation never reads a field the English one does not. Rule titles stay unique in every language.
+- Each translation keeps its text's limits: 80 characters for titles and labels, 500 for the description, 300 for a message. A message (and since Sextant 0.30 every text with placeholders: a case text, a tooltip, a question) keeps exactly the English text's `{{…}}` placeholders, in any order, so a translation never reads a field the English one does not. Rule titles stay unique in every language.
 - Sextant shows the translation for its UI language, chosen as it chooses its own language: the exact tag, else the same language; Chinese by script, never the other one; any Portuguese gives `pt-BR`. A text that is not translated is shown in English. Ids, kinds, paths, permissions and metric queries are never translated.
 
 **The page's own texts** are translated by the page. A frame has no network, so the catalogs are bundled with it. The SDK's `createI18n` picks the catalog for `context.language`:
@@ -472,8 +791,8 @@ One HTML page serves every view; the context tells it where it is. With the SDK 
 |---|---|
 | `apiVersion` | `1` |
 | `extensionId` | The extension's id |
-| `view` | `page`, `details`, `action`, `dock` or `settings` |
-| `contribution` | The manifest id of the contribution shown (`settings` for the settings section) |
+| `view` | `page`, `details`, `action`, `dock` or `settings`. A [menu item](#menuitems) and a [headless](#actions) action open `action`, a [cluster settings](#clustersettings) tab opens `settings` |
+| `contribution` | The manifest id of the contribution shown (`settings` for the settings section, `clusterSettings` for the cluster settings tab) |
 | `clusterId` | The cluster the frame is about; pass it as `clusterId` (the SDK does). `null` when none is open |
 | `namespaces` | The namespaces selected in Sextant's namespace filter for that cluster; `null` for all namespaces (and when no cluster is open). Read-only: an extension cannot change the filter |
 | `theme` | `light` or `dark` |
@@ -481,6 +800,17 @@ One HTML page serves every view; the context tells it where it is. With the SDK 
 | `tokens` | Sextant's CSS variables and their values (see [Theme and language](#theme-and-language)) |
 | `selection` | Details: the shown object; action: the objects it runs on; otherwise empty. `ObjectRef`s only: `{kind: {group, version, kind}, namespace, name}` |
 | `resourceVersion` | Details: the shown object's `metadata.resourceVersion`; otherwise `null` |
+
+Since Sextant 0.30 the context may also have these fields; your code should work without them:
+
+| Field | Meaning |
+|---|---|
+| `uid` | Details: the shown object's `metadata.uid`, once it is read |
+| `blocks` | Details: which of the frame's blocks are open (`true`) or closed, by id (`*` for all), as Sextant remembers them (see `ui.setBlockOpen`) |
+| `certExpiryDays` | How many days before a certificate's end Sextant warns (1–365, 14 by default), so a page warns as the problems do |
+| `kindsVersion` | A number that changes when the kinds the cluster serves change (a CRD installed or removed): call `kinds` again then |
+| `columnWidths` | The widths the user gave the columns of the extension's own tables, by table id and column id (see `ui.setColumnWidth`) |
+| `texts` | Sextant's words for the SDK's controls in the UI language |
 
 Sextant sends the context when the page says it is ready, and again whenever any of it changes (theme, language, cluster, namespace filter, selection, a changed object). Sextant never sends object data on its own: read objects through the API, which checks the extension's permissions.
 
@@ -515,16 +845,29 @@ Methods, the permission each needs, and what they return:
 | `resources.get({ref})` | `resources.get` | Read | the object |
 | `resources.watch(params, handlers)` | `resources.watch` | Read | a `Watch` (see [Watching objects](#watching-objects)) |
 | `resources.apply({yaml})` | `resources.apply` | Modify, for every object | the `ObjectRef`s applied |
-| `resources.patch({ref, patch, patchType})` | `resources.patch` | Modify (and Secret values, see below) | the object as saved |
+| `resources.create({yaml})` | `resources.create` | Modify on the object | its `ObjectRef` |
+| `resources.patch({ref, patch, patchType, subresource?})` | `resources.patch` | Modify (and Secret values, see below; `statusPatches` for a status) | the object as saved |
+| `resources.patchMany({items})` | `resources.patchMany` | Modify, for every object | `{items, sent}` |
 | `resources.delete({ref})` | `resources.delete` | Delete | nothing |
+| `resources.instantiate({ref})` | `resources.instantiate` | Modify | the `ObjectRef` it made |
 | `logs.tail(params)` | `logs.tail` | Logs on the Pod | the log text |
 | `secret.value({namespace, name, key})` | `secret.value` | Secret values on the Secret | the decoded value |
 | `metrics.query({id, params?, range?})` | `metrics.query` | the query agreed to, the cluster | `{resultType, series, truncated}` |
+| `exec.run({id, namespace, params?})` | `exec.run` | the command agreed to, Read on Pods | `{pod, stdout, stderr, exitCode, truncated, timedOut}` |
+| `portForward.start(params)` / `list()` / `stop(id)` | `portForward.*` | Port forward on the Pod or Service | the forward / its forwards / nothing |
+| `service.request(params)` | `service.request` | the service agreed to, Read and Port forward on Services | `{status, body, notSent?}` |
+| `service.forget` / `secrets` / `signInState` | `service.*` | the service agreed to (`secrets`, `signInState`: Read on Services) | nothing / Secret names / `saved`, `session` or `none` |
 | `storage.get(key)` / `set(key, value)` / `remove(key)` | `storage.*` | nothing | the value or `null` / nothing |
+| `backend.call(method, params)` | `backend.call` | a `backend` in the manifest | the backend's answer |
 | `ui.openDetails(ref)` | `ui.openDetails` | nothing | nothing |
-| `ui.navigate(page)` | `ui.navigate` | nothing | nothing |
+| `ui.navigate(page, {closeDetails?})` | `ui.navigate` | nothing | nothing |
 | `ui.notify(text)` | `ui.notify` | nothing | nothing |
-| `ui.close()` | `ui.close` | nothing | nothing |
+| `ui.close({failed?})` | `ui.close` | nothing | nothing |
+| `ui.openLogs(params)` | `ui.openLogs` | Logs on the Pods | nothing |
+| `ui.openUrl(url)` | `ui.openUrl` | the user's yes, every time | `true` when opened |
+| `ui.openCluster({host, port, node?})` | `ui.openCluster` | the user's choice | `{opened, found?}` |
+| `ui.signIn({namespace, service})` | `ui.signIn` | a service with `signIn` | `true` once signed in |
+| `ui.setHidden(hidden)`, `ui.revealSection(id)`, `ui.setBlockOpen(id, open)`, `ui.setColumnWidth(table, column, width)`, `ui.icon(name)` | `ui.*` | nothing | nothing (`ui.icon`: SVG markup or `null`) |
 | `refreshContext()` | `context.get` | nothing | the context |
 | `call(method, params)` | any of the above, by name | | |
 
@@ -599,6 +942,14 @@ const applied = await sextant.resources.apply({ yaml: "apiVersion: v1\nkind: Con
 
 Server-side apply (field manager `sextant`) of one or more YAML documents (`---`). Every document is read and every object checked (Modify) before anything is sent, and the user is asked once for all of them when a rule says so; documents are then applied in order, each within 30 seconds. A Secret read through the API (with the `sextant.dev/values-hidden` annotation) is refused; pods of a node shell are refused.
 
+### resources.create
+
+```ts
+const ref = await sextant.resources.create({ yaml: backupYaml });
+```
+
+Creates the one object of `yaml` and never changes one that exists: a name already taken fails with `conflict` (since Sextant 0.30). It needs Modify on the object, decided on the document as sent, and is sent once. Use it for anything that must be new: a Velero Backup or Restore, a snapshot.
+
 ### resources.patch
 
 ```ts
@@ -611,6 +962,24 @@ await sextant.resources.patch({
 
 A JSON patch must be a list whose operations each have a `path` (and `from`, where used) starting with `/`. On a core `Secret`, a JSON patch with operations other than `add`, `replace` and `remove` (such as `copy`, `move`, `test`) also needs **Secret values**, because it could read them. Pods of a node shell are never patched. The change is limited to 30 seconds.
 
+**A status** (since Sextant 0.30, `sextantApi: 4`): with `subresource: "status"` the patch goes to the object's `status` subresource, as a controller writes it:
+
+```ts
+await sextant.resources.patch({ ref: rolloutRef, patch: { status: { abort: false } }, patchType: "merge", subresource: "status" });
+```
+
+The kind must be one of the manifest's `permissions.statusPatches` (otherwise `denied`), and it is decided as Modify on the object, with the usual confirmation. A kind that has no status subresource is `notFound` before the user is asked; any other `subresource` is `invalid`.
+
+### resources.patchMany
+
+```ts
+const { items, sent } = await sextant.resources.patchMany({
+  items: selection.map((ref) => ({ ref, patch: { spec: { suspend: true } }, patchType: "merge" })),
+});
+```
+
+1–50 patches under one decision and one confirmation (since Sextant 0.30). Every item is checked before anything is sent, and the user is asked once for all of them when a rule says so. They are sent in order, and the first failure stops the rest. Each item of the answer is `{object}` or the `{error}` that stopped the call; `sent` counts the items sent. Items take `subresource: "status"` as `resources.patch` does.
+
 ### resources.delete
 
 ```ts
@@ -618,6 +987,14 @@ await sextant.resources.delete({ ref });
 ```
 
 Limited to 30 seconds. Pods of a node shell are never deleted.
+
+### resources.instantiate
+
+```ts
+const build = await sextant.resources.instantiate({ ref: { kind: { group: "build.openshift.io", kind: "BuildConfig" }, namespace, name } });
+```
+
+OpenShift's `oc start-build` of a BuildConfig, or `oc rollout latest` of a DeploymentConfig (since Sextant 0.30). Sextant builds the request from the name alone, asks as for any change (Modify), and answers the Build or ReplicationController it made. Nothing else is posted to a subresource.
 
 ### logs.tail
 
@@ -670,6 +1047,47 @@ const out = await sextant.exec.run({ id: "osd-out", namespace: "rook-ceph", para
 
 Runs a [command](#commands) of the manifest by id (since Sextant 0.29). A value its type refuses is `invalid` and nothing runs; an id the user did not agree to is `denied`; no ready pod with the labels is `notFound`; a command with `changes: true` the user declines is `denied`. stdout and stderr are cut at 256 KiB each (`truncated`); after the timeout Sextant stops waiting (`timedOut`, `exitCode: null`), though the process may go on in the container. A backend calls it as `host.exec.run`.
 
+### portForward
+
+```ts
+const forward = await sextant.portForward.start({ namespace: "monitoring", kind: "Service", name: "grafana", port: 3000 });
+// { id, cluster, target, remotePort, localPort, status, source, address: "127.0.0.1:41234" }
+await sextant.portForward.stop(forward.id);
+```
+
+Port forwards to a Pod or Service (since Sextant 0.30, `sextantApi: 4`), with the `portForward` action of a rule covering it. `localPort` may be left out for a free port on 127.0.0.1; one in use is `portInUse`. The forwards show on Sextant's port-forward page as the extension's, where the user can stop them. `list()` gives only the extension's own, and `stop` stops only those. At most 8 at once. Never to a node shell pod or a pod on the node's network. They end when the extension is disabled, removed or given other permissions.
+
+### service
+
+```ts
+const answer = await sextant.service.request({
+  namespace: "argocd",
+  service: "argocd-server",
+  method: "POST",
+  path: "/api/v1/session",
+  body: { username: "{{signIn:username}}", password: "{{signIn:password}}" },
+  capture: ".token",
+});
+if (answer.status === 401) await sextant.ui.signIn({ namespace: "argocd", service: "argocd-server" });
+const apps = await sextant.service.request({ namespace: "argocd", service: "argocd-server", method: "GET", path: "/api/v1/applications", auth: "session" });
+```
+
+`service.request` sends one HTTP request to a [service of the manifest](#services) in `namespace` (since Sextant 0.30, `sextantApi: 4`). Frames and the extension's backend may call it; agents never directly.
+
+- `method`: `GET`, `POST`, `PUT`, `PATCH` or `DELETE`. `path`: a plain absolute path of up to 2048 characters, without query, `#`, `.` or `..` segments. `query`: up to 50 parameters, encoded by Sextant. `body`: JSON, at most 1 MiB.
+- A body string value that is exactly `{{secret:<name>/<key>}}` or `{{signIn:<field>}}` is filled in by Sextant with a Secret key the service may receive, or a field the user typed in `ui.signIn`.
+- `auth`: `session` (the token a `capture` kept), `signIn:<field>` or `secret:<name>/<key>`, sent as the bearer token.
+- `capture`: a field path of a 2xx JSON answer that holds a token. Sextant keeps it in memory as the session of that service, and the answer shows `<hidden>` there. A 401 drops it.
+- The answer is `{status, body}` with any status (a 401 is an answer, not an error), JSON or text, up to 8 MiB within 30 seconds; Secrets inside it come without their values. When the service already refused the same credentials in this run, Sextant does not send them again and answers `{status: 401, notSent: true}` until they change or the user signs in.
+
+The extension never holds a session token, a Secret value or what the user typed: they stay in Sextant and never reach the frame, the backend, a log or the activity log.
+
+| Method | Does |
+|---|---|
+| `service.forget({namespace, service, saved?})` | Signs out: drops the session token and the remembered sign-in; with `saved: true` only the sign-in kept in the keyring. |
+| `service.secrets({namespace, service})` | The names of the Secrets the service's labelled `secrets` entries pick there and that hold the key: `[{name, key}]`, never a value. |
+| `service.signInState({namespace, service})` | `saved` (in the keyring for this cluster), `session` (typed for this run) or `none`. |
+
 ### ui
 
 ```ts
@@ -686,6 +1104,25 @@ await sextant.ui.close();
 - `notify` shows a short notice with the extension's name (at most 500 characters; it stays 8 seconds).
 - `close` closes the action's window or the dock tab; elsewhere it does nothing.
 - Without an open cluster, `openDetails` and `navigate` fail with `invalid`.
+
+Since Sextant 0.30:
+
+```ts
+await sextant.ui.close({ failed: "The rollout changed meanwhile: nothing was sent." }); // Sextant's own failure dialog
+await sextant.ui.openLogs({ namespace: "ray", labelSelector: "ray.io/cluster=demo", title: "raycluster/demo" });
+const opened = await sextant.ui.openUrl("https://grafana.example.com/d/abc");
+const signedIn = await sextant.ui.signIn({ namespace: "argocd", service: "argocd-server" });
+await sextant.ui.setHidden(true);   // a details section with nothing to show
+```
+
+- `navigate(page, {closeDetails: true})` also closes the details panel.
+- `close({failed})`: the action failed; Sextant shows its own failure dialog with the action's title and this text (up to 1000 characters).
+- `openLogs` opens Sextant's logs tab of a pod (`{namespace, pod, container?}`), or the merged logs of the pods a label selector picks (`{namespace, labelSelector, title?}`), when the extension may read their logs. Nothing of the log goes back to the page.
+- `openUrl` asks the user, every time, in Sextant's own dialog that shows the whole address, and opens it in the browser on yes: an `http` or `https` address of up to 2048 characters without a user or password. One question per extension at a time.
+- `openCluster({host, port, node?})` offers the clusters Sextant has with that API server address (a Cluster API workload cluster's `controlPlaneEndpoint`) and connects the one the user picks, with `node` that Node's details. The page learns only `opened`, or `found: 0` when Sextant has none (then nothing is asked).
+- `signIn` shows Sextant's sign-in dialog for a [service](#services) with `signIn`. What the user types goes to Sextant, never to the page; "Remember" keeps it in the keyring for that cluster.
+- `setHidden(hidden)` hides a details section, title included, while it has nothing to show (tabs ignore it); `revealSection(id)` opens and scrolls to a section of the same details panel, Sextant's by its id or the extension's own.
+- `setBlockOpen(id, open)` and `setColumnWidth(table, column, width)` keep a block's open state and a column's width in Sextant's memory, as the context's `blocks` and `columnWidths` tell next time; the [UI kit](#the-ui-kit) calls them for you. `icon(name)` gives one of Sextant's icons as SVG markup, or `null`.
 
 ## Watching objects
 
@@ -704,7 +1141,7 @@ await watch.started;   // rejects when the watch is refused
 await watch.unwatch();
 ```
 
-Parameters: `kind`, `namespaces` (a list; without it, every namespace the extension may read), `labelSelector`, `fieldSelector`, `metadataOnly` (only `{apiVersion, kind, metadata}` of each object). The updates (`WatchUpdate`) are:
+Parameters: `kind`, `namespaces` (a list; without it, every namespace the extension may read), `labelSelector`, `fieldSelector`, `metadataOnly` (only `{apiVersion, kind, metadata}` of each object), and since Sextant 0.30 `maxObjects` (keep at most 1 to 20 000 objects; the others are only counted, and the handler `onCapped(total)` and `watch.capped` say how many match in all). The updates (`WatchUpdate`) are:
 
 | `type` | Fields | Meaning |
 |---|---|---|
@@ -722,7 +1159,7 @@ A failed call rejects with a `SextantError` (`code`, `message`, `method`); `isSe
 
 | Code | When |
 |---|---|
-| `denied` | Outside the extension's permissions, the user pressed **Deny** or did not answer in 2 minutes, the extension is disabled, paused or removed, or the object is a node shell pod. The message says what was refused and where the user can allow it. |
+| `denied` | Outside the extension's permissions, the user pressed **Deny** or did not answer in 2 minutes, the extension is disabled, paused or removed, or the object is a node shell pod. The message says what was refused and where the user can allow it. Since Sextant 0.30 the error has `reason: "declined"` when the user said no in Sextant's confirmation, so a page can stay quiet then; `isDeclined(err)` tests for it. |
 | `invalid` | Bad parameters (an unknown field, a missing namespace or name, a malformed patch), an unknown method, a 33rd watch, storage over 1 MB, YAML without objects or with a Secret read without its values |
 | `notFound` | No such cluster, kind (the cluster does not serve it), object or page |
 | `forbidden` | The cluster's own access control (RBAC) refused the user's credentials |
@@ -730,6 +1167,7 @@ A failed call rejects with a `SextantError` (`code`, `message`, `method`); `isSe
 | `conflict` | The cluster reported a conflict (for example a field another manager owns, in an apply) |
 | `timeout` | No answer in time: Sextant's limit (30 seconds for a read or a change) or the SDK's (60 seconds for reads, 180 for changes) |
 | `unreachable` | The cluster cannot be reached |
+| `portInUse` | The local port of a `portForward.start` is taken |
 | `authPlugin`, `kubeconfig` | The user's kubeconfig or its credential plugin failed |
 | `other` | Anything else |
 
@@ -737,7 +1175,7 @@ A failed call rejects with a `SextantError` (`code`, `message`, `method`); `isSe
 
 `connect()` applies Sextant's look to your page and follows its changes: it sets the context's `tokens` as CSS variables on `<html>`, `data-theme` (`light` or `dark`) and the matching `color-scheme` (so native controls and scrollbars follow the theme), `data-view` (the view) and `lang`, and adds a few base styles (body font and colour, buttons, inputs, tables, links; classes `primary`, `danger`, `muted`, `error`) first in `<head>`, so your own styles win. `connect({theme: false})` turns it off; `applyTheme(context, options)` and `addBaseStyles()` do it by hand; `sextant.onThemeChange(listener)` is called when the theme, language or tokens change.
 
-The variables: `--color-bg`, `--color-rail`, `--color-sidebar`, `--color-main`, `--color-panel`, `--color-dock`, `--color-dock-header`, `--color-text`, `--color-text-muted`, `--color-border`, `--color-hover`, `--color-selected`, `--color-accent`, `--color-accent-text`, `--color-danger`, `--color-warning`, `--color-success`, `--shadow-panel`, `--control-height`, `--control-height-compact`, `--control-font-size`, `--icon-size`, `--font-family`, `--font-mono`.
+The variables: `--color-bg`, `--color-rail`, `--color-sidebar`, `--color-main`, `--color-panel`, `--color-dock`, `--color-dock-header`, `--color-text`, `--color-text-muted`, `--color-border`, `--color-hover`, `--color-selected`, `--color-accent`, `--color-accent-text`, `--color-danger`, `--color-warning`, `--color-success`, `--color-focus`, `--color-on-status`, `--shadow-panel`, `--control-height`, `--control-height-compact`, `--control-font-size`, `--icon-size`, `--font-family`, `--font-mono`.
 
 ```css
 .card { background: var(--color-panel); border: 1px solid var(--color-border); color: var(--color-text); }
@@ -745,6 +1183,26 @@ The variables: `--color-bg`, `--color-rail`, `--color-sidebar`, `--color-main`, 
 ```
 
 Give the page a background (the base styles do: `--color-main` for a page, `--color-panel` for details, action and settings, `--color-dock` for the dock); a transparent page shows white. The UI language is `context.language`, one of Sextant's 14 (such as `de` or `pt-BR`); see [Translations](#translations).
+
+## The UI kit
+
+Since Sextant 0.30 the SDK's `ui` builds the pieces of Sextant's details panel as plain DOM, in its classes and theme tokens, keyboard and screen readers included, so a page looks like Sextant's own views without styles of its own:
+
+```ts
+import { connect, ui } from "@sextant/extension-sdk";
+
+const sextant = await connect();
+root.replaceChildren(
+  ui.block("Status", ui.fields([["Phase", ui.status("Ready", "success")], ["Hosts", ui.chips(hosts)]]), { collapsible: true }),
+  ui.block("Pods", ui.table(["Name", "Node"], pods.map((p) => [ui.objectLink(sextant, refOf(p)), p.spec.nodeName]), { id: "pods", sextant })),
+);
+```
+
+- Blocks: `block` (a titled block, collapsible, with `actions` in its head; `blockOpen(context.blocks, id)` reads what Sextant remembers), `fields`, `table` (with `id` and `sextant`, resizable columns whose widths Sextant keeps), `status`, `chips`, `muted`, `pre`, `inline`, `objectLink` (opens the object's details).
+- States: `empty`, `errorState`, `loading`.
+- Controls: `button` (with one of Sextant's icons), `checkbox`, `searchInput`, `tabs`, and `namespaceSelect` (the cluster's namespaces when the extension may list them, else those of Sextant's filter).
+
+Texts are yours, so pass them translated. [Sextant's own extensions](#sextants-own-extensions) use the kit.
 
 ## Storage
 
@@ -762,6 +1220,8 @@ await sextant.storage.remove("scale");
 - it is deleted when the extension is removed, and kept across updates.
 
 Do not keep secrets there: it is a plain file.
+
+Since Sextant 0.30, `{session: true}` (`storage.set(key, value, {session: true})`, and the same on `get` and `remove`) uses a second store of this run only: kept in memory apart from the stored data, also at most 1 MB, and gone when Sextant quits.
 
 ## A backend
 
@@ -783,13 +1243,15 @@ Users see all of it in the consent window, and a new host or credential in an up
 
 **What a backend can do.** Its frames call it with `sextant.backend.call(method, params)` (JSON in, JSON out, 10 seconds, 1 MB each way). Inside, it has:
 
-- the extension API itself (`clusters.list`, `kinds`, `resources.*` except `watch`, `logs.tail`, `secret.value`, `metrics.query`, `storage.*`), with the extension's permissions, confirmations and activity log;
+- the extension API itself (`clusters.list`, `kinds`, `resources.*` except `watch`, `logs.tail`, `secret.value`, `metrics.query`, `exec.run`, `storage.*`, and since Sextant 0.30 `portForward.*` and `service.*`), with the extension's permissions, confirmations and activity log; `host.call(method, params)` reaches any of them by name;
 - `credentials.get`;
 - HTTPS to the declared hosts (TypeScript's `fetch`, Rust's `wasi:http` clients);
 - a log (**Backend log** in the extension's row), where stdout and stderr go too;
 - clocks and random numbers.
 
 It has no files, no environment variables, no sockets and nothing that survives a call but `storage`; a call is limited to 10 seconds and 64 MB of memory, at most 4 run at once, and three failures in a row pause it until the user reloads the extension.
+
+Besides the frames, Sextant itself calls a backend for two things (since Sextant 0.30): the [agent tools](#agenttools) of the manifest, as the method `agentTool:<id>` with the agent's arguments, and its [problem judges](#problem-judges), as `problemJudge:<id>`.
 
 The contract is the WIT world `backend` in [`sdk/wit/sextant-extension.wit`](https://github.com/FriendsOfKubernetes/sextant/blob/main/sdk/wit/sextant-extension.wit): the component exports `handle(method, params) -> result<string, string>` and imports `sextant:extension/host` (`call`, `log`).
 
@@ -828,6 +1290,31 @@ cargo run -p sextant-ext-runtime --example run -- dist/backend.wasm summary '{}'
 
 runs one call in Sextant's own runtime with a stand-in host (one cluster called `demo`, every HTTP request refused) and prints the answer; the backend's log goes to stderr. In Sextant, **Load unpacked folder…** on `dist/` runs it for real.
 
+### Problem judges
+
+A judge decides problems that rules cannot express, such as an Istio route to a host no Service has (since Sextant 0.30, `sextantApi: 4`). The manifest declares it in [`problemJudges`](#problemjudges); the backend answers it as a pure function:
+
+```ts
+import { defineBackend, type JudgedFact, type JudgedObject } from "@sextant/extension-sdk/backend";
+
+function sameSelector(services: JudgedObject[]): JudgedFact[] {
+  // services[i] = { apiVersion, kind, metadata: { name, namespace, uid, creationTimestamp }, values: { ".spec.selector": … } }
+  const facts: JudgedFact[] = [];
+  // … group by namespace and selector …
+  facts.push({ uid: service.metadata.uid, fact: "shared", values: { other: other.metadata.name } });
+  return facts;
+}
+
+export const handle = defineBackend({ /* the frames' methods */ }, { problemJudges: { "same-selector": sameSelector } });
+```
+
+- **What it gets.** Sextant reads the objects on its own watches and sends, for each object of a declared kind, only its name, namespace, uid, creation time and `values` at the declared paths (a path that leads nowhere is left out). Only namespaces the extension may read, at most 5000 objects a kind and 8 MiB. The second argument's `partial` says where a `partial` read was not read; `isRead(input, kind, namespace)` answers it.
+- **What it answers.** A list of `{uid, fact, values?}`: a uid among those sent, a declared fact, only the fact's declared value names (texts are cleaned and clipped to 1000 characters). An answer with more than 10 000 facts is refused whole. A fact may add `needs` (up to 20): the objects or lists it rests on, so an agent that may read those is told the problem. Anything else is left out and counted in the backend's log.
+- **Pure.** While it runs every `host` call, `credentials.get` included, and every `fetch` fails; a call is limited to 10 seconds. It is not in the activity log, and failures are logged by code only, never with object content.
+- **When it runs.** When the objects it would get change, at most once every 5 seconds, never two calls at once; a failed call is tried again after a minute. While a read list is not read in full, is too large, or the last call failed or timed out, the judge "cannot tell" and its rules give no problem: an earlier answer is never kept past a failure.
+
+[`sdk/examples/backend-ts`](https://github.com/FriendsOfKubernetes/sextant/tree/main/sdk/examples/backend-ts) has this judge; Sextant's [service mesh extension](https://github.com/FriendsOfKubernetes/sextant/tree/main/extensions/mesh) judges Istio's configuration with it.
+
 ## Permissions and confirmations
 
 From the author's side:
@@ -838,7 +1325,9 @@ From the author's side:
 - **Changes ask by default.** With `confirm` left out (or `true`), every `apply`, `patch` and `delete` waits for the user's **Allow** in Sextant's window (up to 2 minutes). Your promise stays pending meanwhile: show that something is waiting, and handle `denied` (the user said no). `"confirm": false` runs without asking, and the consent window shows the rule as **Runs without asking**.
 - **A YAML with several objects** is checked whole and confirmed once.
 - **Granted, not requested.** Calls are checked against what the user granted. A development folder whose manifest asks for more is paused until the user agrees; one that asks for less keeps what was granted until it is loaded again.
-- **Never available:** commands in containers, shells, port forwards, Helm, changing or deleting node shell pods.
+- **A batch is confirmed once.** `resources.patchMany` and an action's fixed `patch` list every object in one question.
+- **Agents get no more through you.** While your backend answers an [agent tool](#agenttools), each of its calls must also be allowed by the agent's own access rules.
+- **Never available:** shells, Helm, changing or deleting node shell pods, the status of Kubernetes' own kinds, `service.request` to a Service not named in `services`, and commands or port forwards beyond what the manifest declares ([`commands`](#commands), the `portForward` action).
 
 ## Development mode and debugging
 
@@ -922,8 +1411,11 @@ After the review, the catalog picks up your newest signed release automatically,
 **Older Sextants (since 0.29).** When a release needs a newer extension API (`sextantApi`), the catalog also keeps the newest earlier release for each older API. A Sextant that cannot run the newest release installs the newest one it can, and its card says the newer one needs a newer Sextant. Keep your earlier releases published, signed and not marked as pre-releases. Sextant 0.26–0.28 still show only "needs a newer Sextant".
 ## API versions and compatibility
 
-- `sextantApi` in the manifest is the major version of the extension API the extension is written for. Sextant 0.29 supports `1` to `3` and refuses anything else ("extension API N is not supported; this Sextant supports 1 to 3"); Sextant 0.28 supports `1` and `2`.
-- `2` adds [problem rules](#problems), [metric queries](#metricqueries) and [translations](#translations): a manifest with any of them needs `"sextantApi": 2`, so an older Sextant refuses it with that message rather than an unknown field. `3` adds [section counters](#sectionbadges) the same way. Everything else works the same in every version.
+- `sextantApi` in the manifest is the major version of the extension API the extension is written for. Sextant 0.30 supports `1` to `4` and refuses anything else ("extension API N is not supported; this Sextant supports 1 to 4"); Sextant 0.29 supports `1` to `3`, Sextant 0.28 `1` and `2`.
+- `2` adds [problem rules](#problems), [metric queries](#metricqueries) and [translations](#translations): a manifest with any of them needs `"sextantApi": 2`, so an older Sextant refuses it with that message rather than an unknown field. `3` adds [section counters](#sectionbadges), rules across objects and [commands](#commands) the same way.
+- `4` (Sextant 0.30) adds [listed kinds](#listed-kinds), [sections](#sections), [computed columns](#computed-columns), action conditions, fixed patches and headless actions, more problem rule fields and conditions (`not`, `same`, `atLeast`, `enteredWithin`, `related`, `judged`, …), rule sources, [menu items](#menuitems), [cluster settings](#clustersettings), [services](#services), [agent tools](#agenttools), [problem judges](#problemjudges), problem categories, `readGroups`, `statusPatches` and the `portForward` action. A manifest of `4` also gets larger limits: 60 rules over 30 kinds, conditions 6 deep and 40 to a rule, 20 cases a column. Older manifests keep the older limits, since an older Sextant reads only those.
+- The [path steps](#problems) `[field="value"]`, `[<field]` and `[*]` and the new [placeholder](#placeholders) forms came with Sextant 0.30 but are not tied to a `sextantApi`. Sextant 0.29 refuses a manifest that uses them, so give such a manifest `"sextantApi": 4`: then an older Sextant and the catalog say it needs a newer Sextant.
+- Everything else works the same in every version.
 - Every message carries `sextant: 1`, and the context has `apiVersion: 1`.
 - A method Sextant does not know fails with `invalid`, and so does a parameter it does not know; an extension that wants to use something newer can try the call and fall back.
 - The SDK in the repository speaks the API of the Sextant next to it; build your extension with the SDK of the Sextant version you target.
@@ -947,8 +1439,9 @@ Sextant's CI runs extensions released by earlier SDKs against every change to pr
 - the 0.6.0 examples;
 - the 0.26.0 Rust backend;
 - the catalog's examples;
-- Rook Ceph 1.0.0 and 1.1.1;
-- the crd-view example 1.1.0 built by the 0.29 SDK (`sextantApi` 3).
+- Rook Ceph 1.0.0, 1.1.1 and 1.2.0;
+- the crd-view example 1.1.0 built by the 0.29 SDK (`sextantApi` 3);
+- Argo Rollouts 1.4.0 and cert-manager 1.0.0, released with Sextant 0.30 (`sextantApi` 4).
 
 ## The wire protocol
 
@@ -1094,6 +1587,19 @@ It sets `"sextantApi": 3` for the section counter (the problem rule alone would 
 - **Problem rule** "Widget scaled to zero": a widget asking for fewer than one replica for 2 minutes is on the Problems page, in a category named after the extension. No code.
 
 `src/widgets.test.ts` tests every view with the test host. Build it with `npm run sdk:build -- sdk/examples/crd-view`.
+
+## Sextant's own extensions
+
+The 32 extensions in [`extensions/`](https://github.com/FriendsOfKubernetes/sextant/tree/main/extensions) of the Sextant repository are complete examples of API 4. They are built only on what any extension gets, released through the catalog, and each has a `README.md` that lists what it adds and every permission it asks for. Places to look:
+
+- **Flux** (`extensions/flux`): listed kinds in an own section, computed columns with `cases` and `tones`, actions with `when`, `whyNot`, `placement` and fixed patches with `ask`, a headless action, and agent tools.
+- **Argo CD** (`extensions/argo-cd`): `services` with `signIn` and `secrets`, `service.request` with `capture` and `auth`, `ui.signIn`, and agent tools answered by its backend.
+- **Argo Rollouts** (`extensions/argo-rollouts`): `statusPatches` and `subresource: "status"`, primary actions, `resources.patchMany`.
+- **Argo Workflows** (`extensions/argo-workflows`): rules with a label-selected, metadata-only `source`, `enteredWithin`, `group` and `notifyAs`.
+- **cert-manager** (`extensions/cert-manager`): `problemsTitle`, a counter with a plural `label` and the `expiring` condition. **Traefik** (`extensions/traefik`) has a `certificate` details section.
+- **Service mesh** (`extensions/mesh`): Istio and Linkerd in two sections, with problem judges in its backend.
+
+Every one of them is type-checked, tested and built by `npm run sdk:check`, and its manifest is parsed by Sextant's own tests.
 
 ## A full extension: Rook Ceph
 

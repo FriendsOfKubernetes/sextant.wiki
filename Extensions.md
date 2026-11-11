@@ -1,6 +1,6 @@
 # Extensions
 
-An extension adds to Sextant what it does not have out of the box: a page for your own custom resources, a panel in the details of an object, an action in its menu, a column in a table, a button in the dock, a section in Settings. Extensions are small web pages (HTML, JavaScript, CSS), sometimes with a **backend** (a sandboxed WebAssembly program that talks to systems Sextant does not know, such as a paging or ticket service). You install them from the **catalog**, from a file, from a GitHub release or from a folder on your disk.
+An extension adds to Sextant what it does not have out of the box: a page for your own custom resources, a sidebar section of their kinds with Sextant's own tables, a panel in the details of an object, an action in its menu, a column in a table, a button in the dock, a section in Settings. Since 0.30 the views of cluster tools such as Flux, Argo CD and cert-manager are [Sextant's own extensions](#sextants-own-extensions) too. Extensions are small web pages (HTML, JavaScript, CSS), sometimes with a **backend** (a sandboxed WebAssembly program that talks to systems Sextant does not know, such as a paging or ticket service). You install them from the **catalog**, from a file, from a GitHub release or from a folder on your disk.
 
 You stay in control:
 
@@ -14,7 +14,7 @@ You stay in control:
 
 ![A page added by an extension: the pods of a namespace, live](images/extension-page.png)
 
-Contents: [What an extension can do](#what-an-extension-can-do) · [Install an extension](#install-an-extension) · [The catalog](#the-catalog) · [Permissions and consent](#permissions-and-consent) · [Backends](#backends) · [Confirmations](#confirmations) · [Activity log](#activity-log) · [Manage extensions](#manage-extensions) · [Security](#security) · [Limits](#limits) · [Where the files are](#where-the-files-are) · [Troubleshooting](#troubleshooting)
+Contents: [What an extension can do](#what-an-extension-can-do) · [Install an extension](#install-an-extension) · [The catalog](#the-catalog) · [Sextant's own extensions](#sextants-own-extensions) · [Permissions and consent](#permissions-and-consent) · [Backends](#backends) · [Confirmations](#confirmations) · [Activity log](#activity-log) · [Manage extensions](#manage-extensions) · [Security](#security) · [Limits](#limits) · [Where the files are](#where-the-files-are) · [Troubleshooting](#troubleshooting)
 
 Want to write one? See [Writing extensions](Writing-extensions).
 
@@ -26,11 +26,15 @@ An extension declares what it adds in its manifest; Sextant draws the menu items
 |---|---|
 | **Pages** | An item in the cluster's sidebar, in one of Sextant's sections (Workloads, Config, Custom Resources, …) or in a section of the extension's own, below Sextant's. The page fills the main area. |
 | **Details sections and tabs** | In the details panel of the kinds it names: a section among Sextant's own (between the conditions and the YAML), or a tab next to **Overview**. |
-| **Actions** | A button in the details panel and an item in the row menu of the table, for the kinds it names. Running it opens a window with the extension's content. |
-| **Table columns** | A column in the table of a kind, read from the object by a JSONPath (like the columns of a CRD); no extension code runs for it. |
+| **Actions** | A button in the details panel and an item in the row menu of the table, for the kinds it names. Running it opens a window with the extension's content. Since 0.30 an action can say when it applies (and why not, greyed out otherwise), put its button first on the kinds of its own section, be one click (a change written in its manifest, which Sextant shows you and sends itself) or run without a window. |
+| **Kinds in a section of its own** | The kinds it lists, in a sidebar section of its own with an icon, placed after one of Sextant's sections: Sextant's own tables, filters, search, **Only problems** and details, as for any kind (since 0.30). They are also found in the command palette, by their short names too. |
+| **Table columns** | A column in the table of a kind, read from the object by a JSONPath (like the columns of a CRD); no extension code runs for it. Since 0.30 a column can also be computed: the first of several fields, a number, an age, a duration or a ratio, a list, a coloured status with its own tooltip. |
 | **Dock buttons** | A button in the dock bar that opens a dock tab with the extension's content. |
 | **A settings section** | Under the extension's row in **Settings → Extensions**. |
-| **Problem rules** | Problems of the kinds it names on the cluster's **Problems** page, in the sidebar counter and in notifications, in a category named after the extension. Sextant evaluates the rules itself; no extension code runs for them (since 0.28). Since 0.29 a rule can also say that an object it names is not there, leave a problem to the object's owner, or judge only the newest of a series. |
+| **A cluster settings tab** | A tab in a cluster's settings (since 0.30). |
+| **Cluster menu items** | Items in a cluster's context menu in the cluster list, opening a window with the extension's content (since 0.30). |
+| **Tools for AI agents** | Tools in Sextant's [MCP server](MCP-server), answered by the extension's backend, only when you turn them on (since 0.30; see [Tools for AI agents](#permissions-and-consent)). |
+| **Problem rules** | Problems of the kinds it names on the cluster's **Problems** page, in the sidebar counter and in notifications, in a category named after the extension. Sextant evaluates the rules itself; no extension code runs for them (since 0.28). Since 0.29 a rule can also say that an object it names is not there, leave a problem to the object's owner, or judge only the newest of a series. Since 0.30 the extension's backend can decide some problems itself, from the fields Sextant gives it (see [Problem judges](#permissions-and-consent)). |
 | **Section counters** | A counter on a sidebar section of the extension's own: how many objects have a problem of its rules, counted by Sextant (since 0.29). Never on Sextant's own sections. |
 
 ![A column, a details section and an action added by the "Widgets" example](images/extension-details-section.png)
@@ -39,12 +43,17 @@ Through Sextant, an extension can:
 
 - list the clusters it was allowed and the kinds they serve;
 - list, read and watch objects (Secrets always without their values);
-- apply YAML, patch and delete objects;
+- apply YAML, create, patch and delete objects; since 0.30, change the status of the custom kinds you allowed it, and send several changes under one confirmation;
 - read the last lines of a pod's log;
 - read one value of one Secret, only with the **Secret values** permission;
 - run the Prometheus-compatible queries written in its manifest, which you agreed to word for word, against the cluster's Prometheus or VictoriaMetrics (since 0.28);
 - run the commands written in its manifest, which you agreed to word for word, in a container its labels name, with only values of the types the manifest gives; a command that changes something asks you every time it runs (since 0.29);
 - open the details of an object, open a page, show a short notice;
+- open Sextant's logs tab for a pod or a label selector; it never gets the log lines that way (since 0.30);
+- start port forwards to pods and Services, with the **Port forward** permission; they are shown on the cluster's port-forward page as the extension's, where you can stop them (since 0.30);
+- ask to open a link in your browser: Sextant shows you the whole address and opens it only when you say so, every time (since 0.30);
+- send requests to the Services its manifest names, inside a cluster, through a port forward of Sextant's own; sign in to them through Sextant's own dialog, whose values it never sees (since 0.30; see [Services](#permissions-and-consent));
+- give AI agents tools of its own, once you turn them on (since 0.30);
 - keep up to 1 MB of its own data on your computer;
 - with a [backend](#backends), call the hosts you agreed to over HTTPS, with credentials you entered in Sextant.
 
@@ -52,13 +61,14 @@ An extension **cannot**:
 
 - run native code or programs: a [backend](#backends) is WebAssembly in a sandbox, with no files, no environment and no sockets;
 - reach your kubeconfig, tokens, Sextant's settings or any file on your disk, or any network host you did not agree to;
-- run a command in a container that is not in its manifest, or words of its own; open shells or port forwards, or use Helm;
+- run a command in a container that is not in its manifest, or words of its own; open shells, or use Helm;
+- send requests to a Service its manifest does not name, or see a session token, a value you typed into Sextant's sign-in dialog or a Secret value Sextant put into a request for it;
 - change or delete the pods behind a [node shell](Using-Sextant#shell-on-a-node), whatever its permissions;
-- add tools to the [MCP server](MCP-server), or give AI agents its metrics or its commands; its problems reach AI agents only when you turn that on for it in **Settings → AI agents (MCP)** (since 0.29);
+- give AI agents its tools, its metrics or its commands without you: its tools reach agents only when you turn them on in **Settings → AI agents (MCP)** (since 0.30), and its problems only when you turn those on there (since 0.29); an agent never gets more through a tool than its own access allows;
 - send a query of its own to Prometheus: it can only name one of the queries in its manifest and give its values;
 - do anything in a cluster you did not allow it, or anything at all while it is disabled.
 
-**Languages.** An extension's names, titles and problem messages are shown in Sextant's language when the extension translates them, otherwise in English. Its own pages follow the language too, if the extension supports it. Sextant's own extensions, such as Rook Ceph, speak every language Sextant has.
+**Languages.** An extension's names, titles and problem messages are shown in Sextant's language when the extension translates them, otherwise in English. Its own pages follow the language too, if the extension supports it. Sextant's own extensions speak every language Sextant has.
 
 ## Install an extension
 
@@ -100,8 +110,8 @@ Entries whose name starts with `.` (such as `.git`) and `node_modules` folders a
 
 Before the consent window opens, a package must pass every check, otherwise you get an error and nothing is installed:
 
-- `sextant-extension.json` is at the top of the package (not in a folder inside it), at most 256 KB, and valid; an error names the field, for example `sextant-extension.json: contributes.pages[0].id: …`;
-- the manifest's `sextantApi` is one this Sextant supports (now `1`);
+- `sextant-extension.json` is at the top of the package (not in a folder inside it), at most 512 KB (256 KB before 0.30), and valid; an error names the field, for example `sextant-extension.json: contributes.pages[0].id: …`;
+- the manifest's `sextantApi` is one this Sextant supports (now `1` to `4`);
 - the manifest's `entry` file is in the package;
 - every path is a plain relative path inside the package: no `..`, no absolute path or drive letter, no `\` or `:`, no symbolic links, no two names that differ only by case, no names Windows reserves (`nul`, `con`, `com1`, …);
 - at most **2000** files and **50 MB** unpacked (counted while unpacking, not from what the archive claims); encrypted archives are refused;
@@ -122,11 +132,23 @@ What it does not promise: that the code is safe. Nobody audits every release. Wh
 
 **Updates.** An extension installed from the catalog shows **Update to X** in its row when the catalog lists a newer version. Updates are never installed by themselves, and the consent window says whether the new version asks for more. When the newest version needs a newer Sextant, the catalog offers the newest version yours can run and says that a newer one needs a newer Sextant (since 0.29; Sextant 0.26–0.28 only say the latter). The publisher's key and repository are remembered at install: if the catalog later names another key or repository, updates are refused until you remove the extension and install it again, so a changed key is always your decision.
 
-**Sextant's own extensions.** Some extensions in the catalog are made by Sextant itself: optional views of particular operators and tools, which are kept out of Sextant's core. The first is **Rook Ceph** (`sextant.rook-ceph`): Ceph's health and its checks in plain words, capacity, versions, the daemons and CSI drivers, the storage classes and claims on each pool, filesystem and object store, charts from the Ceph mgr's metrics, and problems when Ceph is unhealthy or its status goes stale. Since 1.1.0 it also manages Rook through Rook's own objects: Ceph upgrades, the CRUSH tree and OSDs (replace, stop, remove with Rook's purge Job), a node's CRUSH location, pool, MDS and gateway settings, new pools, filesystems, object stores and StorageClasses, muted health checks and the toolbox. Since 1.2.0 (it needs Sextant 0.29) it runs `ceph` commands of its manifest in Rook's toolbox: status, health detail, the OSD tree and usage, the cluster's OSD flags, marking OSDs out or in and reweighting them, archiving crash reports, and Ceph's own `ok-to-stop` and `safe-to-destroy` checks before an OSD is stopped or removed; it has a sidebar section of its own with a problem counter. Each change is shown before it is sent and confirmed in Sextant's window, and an update that asks for more (1.1.0, 1.2.0) asks for consent again. Its author is "Sextant", and its releases are signed with the key of Sextant's own extensions. [Its documentation](https://github.com/FriendsOfKubernetes/sextant/blob/main/extensions/rook-ceph/README.md) lists everything it adds, asks for, checks and runs.
-
 **Withdrawn** extensions are no longer offered; one you have installed shows the reason in its row. Sextant never disables or removes it by itself.
 
 **Privacy.** Sextant reads the catalog's list from GitHub only when you open the Catalog tab, or Settings → Extensions while an extension from the catalog is installed, and at most once an hour (**Refresh** asks again). Turn off **Use the extension catalog** and Sextant asks nothing.
+
+## Sextant's own extensions
+
+Some extensions in the catalog are made by Sextant itself: the views of particular operators and tools, kept out of Sextant's core so that Sextant stays small and each view is updated on its own. Their author is "Sextant", their releases are signed with the key of Sextant's own extensions, and they use only the public API, so each one is also an example for authors. [The list](https://github.com/FriendsOfKubernetes/sextant/blob/main/extensions/README.md) names all 32, each with its documentation: everything it adds, asks for, checks and runs.
+
+**Since 0.30.0** the views that used to be built in are among them: Flux, Argo CD, Argo Rollouts, Argo Workflows, Velero, Istio and Linkerd (one extension, *Service mesh*), Knative, Traefik, Contour, Crossplane, Kyverno, CloudNativePG, Strimzi, External Secrets, Sealed Secrets, Prometheus Operator, cert-manager, Trivy, KEDA, Karpenter, Vertical Pod Autoscaler, Cluster API, k3s / RKE2, Dynamic Resource Allocation, NVIDIA GPU Operator, Kueue, JobSet, KubeRay, KServe, Operator Lifecycle Manager and OpenShift. **Rook Ceph** was the first, in 0.28.
+
+After you update to 0.30, their sections are not shown until you install them:
+
+- the **What's new** window after the update lists them with **Install**;
+- the sidebar of a cluster that runs one of these tools offers its extension (**Install**, **Not now**, or **Don't offer again**);
+- or install them from the **Catalog** tab as any other.
+
+Each install asks for your consent like any extension. Your notification settings for their problems were kept; agents get their problems and tools only when you turn them on in **Settings → AI agents (MCP)**. The MCP tool `gitops_action` is gone: the Flux and Argo CD extensions give agents Reconcile, Suspend and Resume, and Sync, Refresh and Hard refresh.
 
 ## Permissions and consent
 
@@ -151,6 +173,7 @@ The consent window shows the extension's name, description, **Author**, **Versio
   | **Delete** | Delete objects |
   | **Logs** | Read pod logs ("Read the logs of …") |
   | **Secret values** | Read the value of a Secret key (shown with a warning, see below) |
+  | **Port forward** | Start port forwards to pods and Services, and send requests to the Services its manifest names (since 0.30) |
 
 - whether it **asks before running**: a badge **Asks before running** or **Runs without asking** next to rules that Modify or Delete. Rules ask by default; an extension has to say otherwise in its manifest, and you see it here.
 
@@ -159,7 +182,7 @@ How rules work, exactly as for AI agents:
 - a call is allowed when **any** rule covers its namespace, kind and action, and the cluster is one of the extension's clusters;
 - if **any** covering rule asks before running, Sextant asks;
 - objects that belong to **no namespace** (Nodes, Namespaces, PersistentVolumes, CRDs, …) are covered only by rules for **all namespaces**;
-- an extension can never get **Exec / shell** or **Port forward**: those actions do not exist for extensions.
+- an extension can never get **Exec / shell**: that action does not exist for extensions; it runs only the [commands](#permissions-and-consent) written in its manifest. Its port forwards never reach a node shell or a pod on the node's network, and it may have at most 8 at once.
 
 **Secret values.** When an extension asks for Secret values, the window shows a warning box "Reads the values of Secrets" and the rule says "Can read the values of Secrets …" in the warning colour. Without that permission an extension still sees Secrets (names, keys, labels) but every value is empty, whatever else it may do. Allow it only if you trust the author.
 
@@ -168,6 +191,14 @@ How rules work, exactly as for AI agents:
 **Problem rules.** When an extension has problem rules, the window lists the kinds they judge, and apart from them the kinds Sextant lists only to tell whether an object a rule names exists. A rule runs only in the clusters and namespaces where the extension may read its kind. An update whose rules judge another kind asks again. A rule about an object that is not there is never a problem while Sextant cannot tell: a list that is still loading, refused or cut short counts as "cannot tell".
 
 **Commands.** When an extension has commands (since 0.29), the window lists each one with its title, its words as written (`{{osd}}` stands for a value the extension gives), the container and labels of the pod it runs in, and whether it **changes something**. A command runs only in the newest ready pod of those labels, in a namespace where the extension may read pods; never in a node shell or a debug copy, and never through a shell. A value is checked against its type (a whole number in a range, one of a list, a name) and put in as one word, so it cannot add words. A command that changes something asks you every time it runs, with the words it will run. An update that adds or changes a command asks again. Agree only if you are fine with what the commands print: the extension gets their output as it is.
+
+**Status changes.** When an extension may change the status of some of its custom kinds (since 0.30), the window says "May change the status of: …". It works only where its rules also let it modify that kind; the status of Kubernetes' own kinds is never open to an extension.
+
+**Problem judges.** When the extension's backend decides some of its problems (since 0.30), the problem block lists the kinds it gets and the only fields of them it gets. While it decides, the backend can reach neither the clusters nor the network, and nothing of it is written to the activity log; a decision that fails or takes too long gives no problem.
+
+**Services.** When an extension sends requests to Services inside a cluster (since 0.30), the window lists each Service by name and port, and the Secret keys Sextant may put into its requests. A request goes only to a Service listed there, only in namespaces where the extension may read and port-forward to Services, through a port forward of Sextant's own. A session token Sextant takes from an answer stays in Sextant until you disconnect. A value of a Secret key listed there is put into a request by Sextant itself (a key of any other Secret only with **Secret values** there); the extension sees neither the token nor the value. The activity log keeps the method and path, never the query, body or answer. What a Service answers reaches the extension, with the values of any Kubernetes Secret in it removed. When a Service needs a sign-in, Sextant asks in its own dialog: what you type goes only to that Service, and **Remember for this cluster** keeps it in your system's keyring.
+
+**Tools for AI agents.** When an extension offers tools to AI agents (since 0.30), the window lists them. Agents get them only after you tick the extension under **Tools of extensions for agents** in **Settings → AI agents (MCP)**. Whatever a tool does in a cluster needs both the extension's permissions and the agent's own access there, and asks you when either asks.
 
 **Metric queries.** When an extension has metric queries, the window lists each one with its title and the query word for word. Agree only if you are fine with what they read: a Prometheus-compatible source may answer with series of any namespace, including namespaces where the extension may not read objects. An update that adds or changes a query asks again. The activity log records each query's id and values, never its answer.
 
@@ -203,7 +234,11 @@ When a call needs your approval, Sextant shows **An extension asks to act** in i
 - After you press **Allow**, Sextant checks the extension and its permissions once more: if you disabled or removed it meanwhile, the call is still refused.
 - Reloading or closing the window declines whatever is waiting.
 
-The extension gets a `denied` error when you deny or do not answer, and can show you why.
+The extension gets a `denied` error when you deny or do not answer, and can show you why (since 0.30 the error's reason tells your "no", `declined`, from a refusal by its rules).
+
+**One-click actions.** An action whose change is written in its manifest (since 0.30) asks in the same dialog, with the object's kind, name and how many objects, and Sextant sends exactly the change shown. A change of several objects under one confirmation stops at the first one that fails.
+
+**Links and sign-in.** **Open a link?** shows the whole address an extension wants to open in your browser; nothing opens unless you press **Open**, every time. **Sign in to …** is Sextant's own dialog for a Service an extension talks to; see [Services](#permissions-and-consent).
 
 ## Activity log
 
@@ -249,7 +284,7 @@ An extension's settings section, if it has one, is shown under its row while it 
 
 ### When an extension goes away
 
-When you disable or remove an extension, or it gets paused, everything it added disappears at once: sidebar items, details sections and tabs, actions, columns and dock buttons; its open action windows and dock tabs close, and if one of its pages was open, Sextant shows the cluster overview instead. Its running watches stop, and a change it is still waiting to have confirmed is refused even if you press **Allow**.
+When you disable or remove an extension, or it gets paused, everything it added disappears at once: sidebar items, details sections and tabs, actions, columns and dock buttons; its open action windows and dock tabs close, and if one of its pages was open, Sextant shows the cluster overview instead. Its running watches stop, its port forwards and sessions with Services end, and a change it is still waiting to have confirmed is refused even if you press **Allow**.
 
 ### Updates
 
@@ -284,7 +319,7 @@ When the manifest in a development folder starts asking for more than you allowe
 |---|---|
 | Package | 2000 files, 50 MB unpacked; a package file up to 58 MB |
 | Download from a GitHub release | 20 MB, 60 seconds |
-| `sextant-extension.json` | 256 KB |
+| `sextant-extension.json` | 512 KB (256 KB before 0.30) |
 | A checked package waits for consent | 10 minutes |
 | Development folder | looked at every second |
 | An extension's own data (`storage`) | 1 MB in all |
@@ -301,7 +336,15 @@ When the manifest in a development folder starts asking for more than you allowe
 | Backend calls at once | 4 per extension |
 | One HTTPS request of a backend | 30 seconds, 8 MB of answer |
 | Catalog list | read at most once an hour (unless you Refresh), 2 MB |
-| Problem rules | 20 per extension, on at most 10 kinds |
+| Problem rules | 20 per extension, on at most 10 kinds; with `sextantApi` 4, 60 on at most 30 kinds |
+| Problem judges | 5 per extension, 10 kinds each; 10 seconds per decision |
+| Kinds in a section of its own | 30 per extension, in up to 10 sections |
+| Port forwards an extension starts | 8 at once |
+| Services | 10 per extension; a request of up to 1 MB, an answer of up to 8 MB within 30 seconds |
+| Tools for AI agents | 10 per extension |
+| Cluster menu items | 10 per extension |
+| An action without a window | 2 minutes |
+| A link to open | 2048 characters, `http` or `https`, no user or password |
 | Metric queries | 20 per extension; an answer of at most 500 series, 1500 points per series and 8 MB; ranges up to 7 days |
 | Commands | 20 per extension, 5 parameters each; 1 to 60 seconds per run (30 by default); 256 KB of output and of errors per run |
 | Objects read in one call (`resources.getMany`) | 50 |
@@ -327,7 +370,7 @@ The list of installed extensions, where each came from, whether it is enabled an
 | What you see | What to do |
 |---|---|
 | "This package cannot be installed" with `sextant-extension.json: <field>: …` | The manifest is wrong at that field; tell the author (or see [Writing extensions](Writing-extensions#the-manifest)). |
-| "extension API N is not supported; this Sextant supports 1" | The extension needs another Sextant version. |
+| "extension API N is not supported; this Sextant supports 1 to 4" | The extension needs a newer Sextant. |
 | "sextant-extension.json must be at the top of the package, not in a folder inside it" | The archive has an extra folder level; the author must pack the folder's content. |
 | "The package is not safe to install: …" | A symbolic link, `..` or another unsafe path in the package. |
 | "Another extension with this id is already installed" | It is installed from another kind of source (a folder or a package); remove it first. |
