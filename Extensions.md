@@ -111,7 +111,7 @@ Entries whose name starts with `.` (such as `.git`) and `node_modules` folders a
 Before the consent window opens, a package must pass every check, otherwise you get an error and nothing is installed:
 
 - `sextant-extension.json` is at the top of the package (not in a folder inside it), at most 512 KB (256 KB before 0.30), and valid; an error names the field, for example `sextant-extension.json: contributes.pages[0].id: …`;
-- the manifest's `sextantApi` is one this Sextant supports (now `1` to `4`);
+- the manifest's `sextantApi` is one this Sextant supports (now `1` to `5`);
 - the manifest's `entry` file is in the package;
 - every path is a plain relative path inside the package: no `..`, no absolute path or drive letter, no `\` or `:`, no symbolic links, no two names that differ only by case, no names Windows reserves (`nul`, `con`, `com1`, …);
 - at most **2000** files and **50 MB** unpacked (counted while unpacking, not from what the archive claims); encrypted archives are refused;
@@ -193,6 +193,8 @@ How rules work, exactly as for AI agents:
 **Commands.** When an extension has commands (since 0.29), the window lists each one with its title, its words as written (`{{osd}}` stands for a value the extension gives), the container and labels of the pod it runs in, and whether it **changes something**. A command runs only in the newest ready pod of those labels, in a namespace where the extension may read pods; never in a node shell or a debug copy, and never through a shell. A value is checked against its type (a whole number in a range, one of a list, a name) and put in as one word, so it cannot add words. A command that changes something asks you every time it runs, with the words it will run. An update that adds or changes a command asks again. Agree only if you are fine with what the commands print: the extension gets their output as it is.
 
 **Status changes.** When an extension may change the status of some of its custom kinds (since 0.30), the window says "May change the status of: …". It works only where its rules also let it modify that kind; the status of Kubernetes' own kinds is never open to an extension.
+
+**Masked values.** When an extension asks to see some kinds' secret fields masked (since 0.30.1), the window names those kinds: k3s and RKE2 node arguments and Helm chart values. Sextant gives it copies with every secret value replaced (`********`, `<hidden>`), computed before anything leaves Sextant; a value it cannot read safely stays empty. Without it, the extension sees those fields empty. AI agents never get the copies.
 
 **Problem judges.** When the extension's backend decides some of its problems (since 0.30), the problem block lists the kinds it gets and the only fields of them it gets. While it decides, the backend can reach neither the clusters nor the network, and nothing of it is written to the activity log; a decision that fails or takes too long gives no problem.
 
@@ -336,7 +338,7 @@ When the manifest in a development folder starts asking for more than you allowe
 | Backend calls at once | 4 per extension |
 | One HTTPS request of a backend | 30 seconds, 8 MB of answer |
 | Catalog list | read at most once an hour (unless you Refresh), 2 MB |
-| Problem rules | 20 per extension, on at most 10 kinds; with `sextantApi` 4, 60 on at most 30 kinds |
+| Problem rules | 20 per extension, on at most 10 kinds; with `sextantApi` 4, 60 on at most 30 kinds; with `sextantApi` 5, 100 on at most 30 kinds |
 | Problem judges | 5 per extension, 10 kinds each; 10 seconds per decision |
 | Kinds in a section of its own | 30 per extension, in up to 10 sections |
 | Port forwards an extension starts | 8 at once |
