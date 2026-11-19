@@ -119,7 +119,7 @@ Check a manifest without installing it: `node sdk/scripts/cli.mjs check <folder 
 | `version` | yes | A [semantic version](https://semver.org): `1.2.0`, `1.2.0-beta.1`, `1.2.0+build.5` (up to 64 characters). |
 | `description` | yes | Up to 500 characters (may be empty). |
 | `author` | yes | 1–100 characters, not only spaces. |
-| `sextantApi` | yes | The major version of the extension API: `1`; `2` for [problem rules](#problems), [metric queries](#metricqueries) and [translations](#translations) (since Sextant 0.28); `3` for [section counters](#sectionbadges), rules across objects and [commands](#commands) (since Sextant 0.29); `4` for listed [kinds](#listed-kinds), own [sections](#sections), computed [columns](#columns), action conditions and fixed patches, [menu items](#menuitems), [cluster settings](#clustersettings), [services](#services), [agent tools](#agenttools), [problem judges](#problemjudges), status patches and port forwards (since Sextant 0.30); `5` for the additions in [API 5](#what-api-5-adds) (since Sextant 0.30.1). |
+| `sextantApi` | yes | The major version of the extension API: `1`; `2` for [problem rules](#problems), [metric queries](#metricqueries) and [translations](#translations) (since Sextant 0.28); `3` for [section counters](#sectionbadges), rules across objects and [commands](#commands) (since Sextant 0.29); `4` for listed [kinds](#listed-kinds), own [sections](#sections), computed [columns](#columns), action conditions and fixed patches, [menu items](#menuitems), [cluster settings](#clustersettings), [services](#services), [agent tools](#agenttools), [problem judges](#problemjudges), status patches and port forwards (since Sextant 0.30); `5` for the additions in [API 5](#what-api-5-adds) (since Sextant 0.30.1); `6` for the additions in [API 6](#what-api-6-adds) (since Sextant 0.30.5). |
 | `entry` | yes | The HTML file (`.html` or `.htm`) every view opens, relative to the package root, such as `index.html` or `app/index.html`; up to 255 characters; no part may start with `.` or be `node_modules`. Must be in the package. |
 | `icon` | no | A name of Sextant's icon set (letters, digits and `-`, starting with a letter, up to 40), such as `customResource`, `pod`, `deployment`, `workloads`, `config`, `network`, `storage`, `overview`, `scale`, `logs`. The names are those of [`src/components/icons.tsx`](https://github.com/FriendsOfKubernetes/sextant/blob/main/src/components/icons.tsx); an unknown name shows the default icon. |
 | `permissions` | yes | What the extension may do in clusters, see below. |
@@ -1459,12 +1459,42 @@ Some kinds keep secrets outside a Secret: the arguments of a k3s or RKE2 node, t
 
 Credentials in URIs are removed from every other value. Anything Sextant cannot read safely stays blank. `sextant.dev/values-masked` names the masked fields, and a node's `node-env` is always blank. An agent never gets the copies, not even through the extension's own agent tools.
 
+## What API 6 adds
+
+Sextant 0.30.5 (`"sextantApi": 6`). The last things Sextant's own extensions needed to show everything their former built-in views showed (#417). As in API 5, Sextant evaluates all of it; only a [problem judge](#problemjudges) runs extension code.
+
+### Columns
+
+- **`|sumOf:`** in a text: `{{.spec.groups[suspend!="true",*]|sumOf:.replicas ?? .minReplicas ?? 0 * .numOfHosts>0 ?? 1}}`.
+  - Each item of the list adds the product of its factors: 1 to 4 factors joined by ` * `.
+  - A factor's alternatives (1 to 4, joined by ` ?? `) are item paths or numbers; the first that reads a number counts. `>0` after a path counts only a positive number.
+  - An item that has no number for a factor adds nothing. A missing list gives nothing; an empty one gives `0`.
+- **An item case's `value`**: what a list item gives the column's value (its sort, and with `filterBy` or `searchBy: "value"` its filter and search). The `text` is still what shows: `{"text": "latest {{.percent}}%", "value": " {{.percent}}%"}`.
+- **`judged` in a column's case**, with `{{fact:<name>}}` in its `text` and `tooltip`: the cell shows what the extension's [problem judge](#problemjudges) answered for the row.
+  - A judge only columns ask runs with the extension's main problem category, which needs at least one rule.
+  - The cell is blank until the judge has answered, and a case whose judge gives no fact does not hold.
+- **`sortAs: "time"`** on an `age` column: it sorts by the time itself, the oldest first, and still shows and filters the age.
+- **`blank: true`** on a case (with `"text": ""`): while it holds, the cell has no value. It shows nothing, sorts last and filters as nothing, also in a `number` or `sum` column.
+
+### Paths
+
+- **One of several values**: `[status=("DEPLOY_FAILED","UNHEALTHY")]` matches any of 1 to 12 values, `[status!=("A","B")]` none of them. `~` compares trimmed, as for one value.
+- **`^`** as a match step's last part: `[status="UNHEALTHY",^]` takes, of a map's matching values, the first in the UI language's order of its keys. A list keeps its order.
+
+### Problem rules
+
+- **A compared path's default**: the path of `equals`, `in`, `above`, `below`, `same` or `atLeast` may end in ` ?? 0` or ` ?? "text"`. The condition reads that value where the path holds nothing: `{"type": "atLeast", "path": ".status.count ?? 0", "otherPath": ".spec.max ?? 7"}`.
+- **`isTime`** `{path}`: the text at the path reads as a time.
+- **`unless: true`** on a `related` or `relatedBy`: the rule holds unless the named object is found and its `when` holds. It also holds while that object is not there, its list cannot be read, or nothing is named. Not with `optional`, `givesSince` or `newest`.
+- **`each: true`** on a `relatedBy`: one problem for each object it finds, each named alone by `{{found}}` and notified apart. Not with `optional`, `givesSince`, `newest` or `unless`.
+
 ## API versions and compatibility
 
-- `sextantApi` in the manifest is the major version of the extension API the extension is written for. Sextant 0.30.1 supports `1` to `5` and refuses anything else ("extension API N is not supported; this Sextant supports 1 to 5"); Sextant 0.30.0 supports `1` to `4`, 0.29 `1` to `3`, 0.28 `1` and `2`.
+- `sextantApi` in the manifest is the major version of the extension API the extension is written for. Sextant 0.30.5 supports `1` to `6` and refuses anything else ("extension API N is not supported; this Sextant supports 1 to 6"); Sextant 0.30.1 to 0.30.4 support `1` to `5`, 0.30.0 `1` to `4`, 0.29 `1` to `3`, 0.28 `1` and `2`.
 - `2` adds [problem rules](#problems), [metric queries](#metricqueries) and [translations](#translations): a manifest with any of them needs `"sextantApi": 2`, so an older Sextant refuses it with that message rather than an unknown field. `3` adds [section counters](#sectionbadges), rules across objects and [commands](#commands) the same way.
 - `4` (Sextant 0.30) adds [listed kinds](#listed-kinds), [sections](#sections), [computed columns](#computed-columns), action conditions, fixed patches and headless actions, more problem rule fields and conditions (`not`, `same`, `atLeast`, `enteredWithin`, `related`, `judged`, …), rule sources, [menu items](#menuitems), [cluster settings](#clustersettings), [services](#services), [agent tools](#agenttools), [problem judges](#problemjudges), problem categories, `readGroups`, `statusPatches` and the `portForward` action. A manifest of `4` also gets larger limits: 60 rules over 30 kinds, conditions 6 deep and 40 to a rule, 20 cases a column. Older manifests keep the older limits, since an older Sextant reads only those.
 - `5` (Sextant 0.30.1) adds what is listed in [What API 5 adds](#what-api-5-adds), and up to 100 rules. Every field, condition, path step and placeholder there is refused below `5` with "needs sextantApi 5 or later", and every API-4 field and path step is refused below `4` the same way (0.30.0 accepted some of them in an older manifest, which 0.29 then refused).
+- `6` (Sextant 0.30.5) adds what is listed in [What API 6 adds](#what-api-6-adds). Every field, condition, path step and placeholder there is refused below `6` with "needs sextantApi 6 or later".
 - The [path steps](#problems) `[field="value"]`, `[<field]` and `[*]` and the new [placeholder](#placeholders) forms came with Sextant 0.30. Since 0.30.1 they need `"sextantApi": 4`, so an older Sextant and the catalog say the extension needs a newer Sextant.
 - Everything else works the same in every version.
 - Every message carries `sextant: 1`, and the context has `apiVersion: 1`.
@@ -1642,7 +1672,7 @@ It sets `"sextantApi": 3` for the section counter (the problem rule alone would 
 
 ## Sextant's own extensions
 
-The 32 extensions in [`extensions/`](https://github.com/FriendsOfKubernetes/sextant/tree/main/extensions) of the Sextant repository are complete examples of API 4 and 5. They are built only on what any extension gets, released through the catalog, and each has a `README.md` that lists what it adds and every permission it asks for. Places to look:
+The 32 extensions in [`extensions/`](https://github.com/FriendsOfKubernetes/sextant/tree/main/extensions) of the Sextant repository are complete examples of API 4, 5 and 6. They are built only on what any extension gets, released through the catalog, and each has a `README.md` that lists what it adds and every permission it asks for. Places to look:
 
 - **Flux** (`extensions/flux`): listed kinds in an own section, computed columns with `cases` and `tones`, actions with `when`, `whyNot`, `placement` and fixed patches with `ask`, a headless action, and agent tools.
 - **Argo CD** (`extensions/argo-cd`): `services` with `signIn` and `secrets`, `service.request` with `capture` and `auth`, `ui.signIn`, and agent tools answered by its backend.
@@ -1654,6 +1684,10 @@ The 32 extensions in [`extensions/`](https://github.com/FriendsOfKubernetes/sext
 - **Prometheus Operator** 1.1.0 (`extensions/prometheus-operator`, API 5): `selectedByNone`, `selectsNone.selectedBy` and `namedOnly`, `{{selectsNone:namespaces}}`, `problemRules`, `|uniqueKey`.
 - **Karpenter** 1.1.0 (`extensions/karpenter`, API 5): an `entries` column with `items` and `with`, `{{value}}` in a case, `atLeast` with `eachKey`, `|quantity`.
 - **k3s / RKE2** 1.1.0 (`extensions/k3s`, API 5): `maskedSecrets`, `relatedBy` with `newest`, `prefer`, `optional` and `givesSince`, `{{related:…}}`, `served`, `fits`, `|cut`, `lookupSources`.
+- **KubeRay** 1.1.0 (`extensions/kuberay`, API 6): `|sumOf:`, a match of several values and `^`.
+- **Knative** 1.2.0 (`extensions/knative`, API 6): a column case `judged` by its backend, an item case's `value`.
+- **External Secrets** 1.1.0, **KServe** 1.1.0 (API 6): `sortAs: "time"`; a `blank` case in a `sum` column.
+- **Strimzi** 1.1.0 (API 6): compared paths' defaults and `isTime`. **VPA** 1.1.0: `relatedBy` with `each`. **Cluster API** 1.1.0: `related` with `unless`.
 
 Every one of them is type-checked, tested and built by `npm run sdk:check`, and its manifest is parsed by Sextant's own tests.
 
